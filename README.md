@@ -52,12 +52,12 @@ Deploy (Firebase Hosting): `python prototype/app-v1/stage-preview.py` then `fire
 
 ## Layout
 
-- `prototype/app-v1/`: the app (`index.html`), offline service worker (`sw.js`), voice membrane (`voice-orb.js`, procedural WebGL, no video or extra AI calls), UI checks
-- `prototype/voice-orb/`: standalone demo of the voice membrane states
+- `prototype/app-v1/`: the production Rebranch app served at the live URL (`index.html`), offline service worker (`sw.js`), voice membrane (`voice-orb.js`, procedural WebGL, no video or extra AI calls), UI checks. The folder name is historical; deploy and cache paths depend on it.
+- `prototype/voice-orb/`: design playground for the voice membrane states
 - `build/ai/`: Firebase AI Logic runtime, routing client, schemas, mock, tests
 - `brand/`: Rebranch logo files
 
-Rebranch is a prototype, not a medical device. It does not diagnose, prescribe or change a plan.
+Rebranch is not a medical device. It does not diagnose, prescribe or change a plan; it follows the plan the patient's therapist gave them.
 
 ## License
 
