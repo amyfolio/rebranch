@@ -368,8 +368,8 @@ with sync_playwright() as p:
         actual = audit.locator(".home-list b").all_text_contents()
         check(f"{label}: Today matches the expected plan", set(actual) == set(expected) and len(actual) == len(expected))
         if not expected:
-            check(f"{label}: Published NHS handout is available without an active exercise plan",
-                  audit.get_by_role("link", name="View NHS stroke exercise handout (PDF)").count() == 1 and
+            check(f"{label}: no bundled plan or sheet link without a personal plan",
+                  audit.locator("#phone a[href$='.pdf'], #phone a[href*='.pdf#']").count() == 0 and
                   audit.evaluate("App._state.plan === null && !App._state.reviewing"))
         if label == "Legacy untouched example":
             check("Old fictional log rows are removed while personal history is kept", audit.evaluate("App._state.entries.map(x=>x.sessionId)") == ["personal-session"])
