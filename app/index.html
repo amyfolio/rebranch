@@ -528,6 +528,10 @@ h1{letter-spacing:-.02em}
   .body.home>h1,.body.home>.home-date{grid-column:1 / -1}
   .body.home>.home-routine{grid-column:1;align-self:start}
   .body.home>.home-list{grid-column:2;margin-top:0}
+.body.home.home-slots{grid-template-columns:repeat(auto-fit,minmax(380px,1fr));column-gap:24px}
+.body.home.home-slots>.slot-card{grid-column:auto;align-self:start;margin-top:22px}
+.body.home.home-slots>.link{grid-column:1 / -1;justify-self:start}
+.body.home.home-empty{grid-template-columns:minmax(0,560px)}
   .body.plan-body:has(>.mysheet){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:28px;align-content:start}
   .body.plan-body:has(>.mysheet)>*{grid-column:1}
   .body.plan-body:has(>.mysheet)>.titlebar{grid-column:1 / -1}
@@ -696,19 +700,21 @@ h1{letter-spacing:-.02em}
 .lib.gallery{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0;margin:14px 0 28px}
 @media (min-width:761px){.lib.gallery{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}}
 .lib.gallery li{padding:0;background:none;border-radius:20px;display:block}
-.lib.gallery li button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;border-radius:20px;background:var(--paper);overflow:hidden;cursor:pointer;box-shadow:0 6px 18px rgba(20,40,50,.06);transition:transform .15s ease,box-shadow .15s ease}
-.lib.gallery li button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,40,50,.1)}
-.lib.gallery li button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.gart{position:relative;aspect-ratio:4/3;width:100%;flex:none;background:var(--tint);display:grid;place-items:center;color:var(--accent);overflow:hidden}
-.gart img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
+.lib.gallery li button{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-rows:auto 1fr;gap:12px;width:100%;height:100%;padding:12px 12px 18px;border-radius:24px;cursor:pointer;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border:1px solid rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(15,63,76,.06),0 12px 32px -12px rgba(15,63,76,.18);transition:transform .2s ease,box-shadow .2s ease}
+.lib.gallery li button:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(15,63,76,.06),0 20px 40px -14px rgba(7,87,106,.28)}
+.lib.gallery li button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.gart{position:relative;aspect-ratio:4/3;width:100%;border-radius:16px;background:radial-gradient(120% 90% at 50% 40%,#fff 0%,#eef3f5 70%);display:grid;place-items:center;color:var(--accent);overflow:hidden}
+.gart img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain}
 .gart svg{width:44px;height:44px}
-.gtext{padding:10px 12px 14px;display:flex;flex-direction:column;gap:6px}
-.gtext b{font-size:17px;line-height:1.25}
-.gtext small{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:14px;line-height:1.3}
+.gtext{padding:0 6px;display:flex;flex-direction:column;gap:6px}
+.gtext b{font:600 18px/1.25 var(--font);color:#0f3f4c}
+.gtext small{display:flex;align-items:center;gap:6px;color:#4a5f66;font-size:15px;line-height:1.3}
 .lib.gallery li .thumb{width:18px;height:18px;flex:none;background:none;display:inline-grid;place-items:center;border-radius:0}
 .lib.gallery li .thumb svg{width:18px;height:18px}
 .gal-areas{margin-top:4px}
-.fc-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;background:var(--tint);color:var(--accent);font:700 13px var(--font)}
+.lib-search{margin:12px 0 4px;max-width:560px}
+.lib.gallery li[hidden]{display:none}
+.fc-badge{position:absolute;top:20px;left:20px;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.88);color:#0f3f4c;font:600 13px var(--font);box-shadow:0 2px 8px rgba(15,63,76,.08)}
 @keyframes drawerIn{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:1100px){
   .area-bg,.lib-drawer-bg{justify-content:flex-end;align-items:stretch}
@@ -1614,10 +1620,16 @@ const scopeLabel = () => s.libScope && s.libScope !== 'all' ? areaById(s.libScop
 function libGallery(list, scope) {
   return `<ul class="lib gallery">${list.map(l => {
     const area = scope && scope !== 'all' ? scope : l.areas[0], art = illusFor(l);
-    return `<li class="gcard"><button onclick="App.lib('${l.id}')" aria-label="${esc(l.name)}"><span class="gart">${art ? `<img src="${art}" alt="" loading="lazy" decoding="async">` : libraryAreaIcon(area)}</span><span class="gtext"><b>${esc(l.name)}</b><small><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span>${esc(areaById(area)?.label || '')} · ${esc(libMeta(l))}</small>${formCheckCapability(l) ? `<span class="fc-badge">${ico('cam', 14)} Form check</span>` : ''}</span></button></li>`;
+    return `<li class="gcard" data-id="${l.id}"${libMatch(l) ? '' : ' hidden'}><button onclick="App.lib('${l.id}')" aria-label="${esc(l.name)}"><span class="gart">${art ? `<img src="${art}" alt="" loading="lazy" decoding="async">` : libraryAreaIcon(area)}</span><span class="gtext"><b>${esc(l.name)}</b><small><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span>${esc(areaById(area)?.label || '')} · ${esc(libMeta(l))}</small></span>${formCheckCapability(l) ? `<span class="fc-badge">${ico('cam', 14)} Form check</span>` : ''}</button></li>`;
   }).join('')}</ul>`;
 }
-const libModeToggle = () => `<div class="mode-toggle" role="group" aria-label="Library view">${[['gallery', 'Gallery', 'grid'], ['map', 'Body map', 'person']].map(([k, label, i]) => `<button class="${(s.libMode || 'gallery') === k ? 'on' : ''}" aria-pressed="${(s.libMode || 'gallery') === k}" onclick="App.libMode('${k}')">${ico(i, 18)}${label}</button>`).join('')}</div>`;
+const libMatch = l => (s.libQuery || '').toLowerCase().split(/\s+/).filter(Boolean).every(w => pickText(l).includes(w));
+function applyLibFilter() {
+  let shown = 0;
+  document.querySelectorAll('#phone .lib.gallery li[data-id]').forEach(li => { const L = libById(li.dataset.id), ok = !!L && libMatch(L) && ((s.galArea || 'all') === 'all' || L.areas.includes(s.galArea)); li.hidden = !ok; if (ok) shown++; });
+  const e = document.querySelector('#phone .lib-empty-search'); if (e) e.hidden = shown > 0;
+}
+const libModeToggle = () => `<div class="mode-toggle" role="group" aria-label="Library view">${[['map', 'Body'], ['gallery', 'Gallery']].map(([k, label]) => `<button class="${(s.libMode || 'map') === k ? 'on' : ''}" aria-pressed="${(s.libMode || 'map') === k}" onclick="App.libMode('${k}')">${label}</button>`).join('')}</div>`;
 function libListScreen() {
   const list = inArea(s.libScope);
   return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body libgal"><h1>${esc(scopeLabel())}</h1><p class="liblist-count">${list.length} exercises</p>${libGallery(list, s.libScope)}</div>${tabs('library')}</div>`;
@@ -1683,12 +1695,13 @@ function fitLibrarySel() {
   body.style.transform = `translateY(${Math.round(dy)}px)`;
 }
 function libraryMapScreen() {
-  const mode = s.libMode || 'gallery';
-  const head = `<div class="titlebar"><h1>Library</h1><div class="hacts">${libModeToggle()}</div></div><p class="home-date">${mode === 'map' ? 'Tap an area' : `${BROWSE_EXERCISES.length} exercises`}</p>`;
+  const mode = s.libMode || 'map';
+  const head = `<div class="titlebar"><h1>Library</h1><div class="hacts">${libModeToggle()}</div></div><p class="home-date">${mode === 'map' ? 'Tap an area, or search' : `${BROWSE_EXERCISES.length} exercises`}</p><label class="pick-search lib-search">${ico('search', 22)}<input type="search" value="${esc(s.libQuery || '')}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.libSearch(this.value)" enterkeyhint="search"></label>`;
   if (mode === 'gallery') {
     const g = s.galArea || 'all';
     const chips = `<div class="areas pick-areas gal-areas" role="group" aria-label="Body area">${[['all', 'All'], ...BODY_AREAS.map(a => [a.id, a.label])].map(([id, label]) => `<button class="${g === id ? 'on' : ''}" aria-pressed="${g === id}" onclick="App.galArea('${id}')">${label}</button>`).join('')}</div>`;
-    return `<div class="stage">${top('',{tabbed:true})}<div class="body libgal">${head}${chips}${libGallery(inArea(g), g)}</div>${tabs('library')}</div>`;
+    const shown = inArea(g).filter(libMatch);
+    return `<div class="stage">${top('',{tabbed:true})}<div class="body libgal">${head}${chips}${libGallery(inArea(g), g)}<p class="pick-empty lib-empty-search"${shown.length ? ' hidden' : ''}>No exercises found</p></div>${tabs('library')}</div>`;
   }
   const map = `<section class="card bodycard" aria-label="Body map">${bodyMap()}</section>`;
   const sheet = s.libSel ? areaSheet() : '';
@@ -1704,7 +1717,7 @@ function view() {
       const status = s.listening ? 'Listening…' : s.micError === 'none' ? 'Dictation is unavailable on this browser.' : s.micError ? MIC_HELP[s.micError] || 'Dictation did not work. Try again.' : '';
       return `<div class="stage"><div class="top note-top"><button class="link" onclick="App.cancelNote()">Cancel</button><button id="noteSave" class="pillbtn" onclick="App.saveNote()" ${s.noteDraft.trim() ? '' : 'disabled'}>Save note</button></div><div class="body note-editor"><h1>${s.noteIndex === null ? 'Add a note' : 'Edit note'}</h1><label for="noteText">Your note</label><textarea id="noteText" placeholder="Write your note…" oninput="App.updateNote(this.value)">\n${esc(s.noteDraft)}</textarea><button class="link note-dictate" onclick="${s.listening ? 'App.stopNote()' : 'App.recordNote()'}">${ico(s.listening ? 'pause' : 'mic', 20)} ${s.listening ? 'Stop dictation' : 'Dictate'}</button><p class="sub note-status" role="status">${esc(status)}</p>${s.notice ? `<p class="notice" role="alert">${esc(s.notice)}</p>` : ''}</div></div>`;
     }
-    case 'add': return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' }))}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>My routine</h2></div><p class="sub">No plan yet</p><button class="cta second plan-setup" onclick="App.tab('plan')">${ico('sheet', 22)} Set up my plan</button></section>${voice('<b>“Scan”</b> or <b>“Library”</b>')}</div>${tabs('today')}</div>`;
+    case 'add': return `<div class="stage">${top('',{tabbed:true})}<div class="body home home-empty"><h1>Today</h1><p class="home-date">${esc(new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' }))}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>My routine</h2></div><p class="sub">No plan yet</p><button class="cta second plan-setup" onclick="App.tab('plan')">${ico('sheet', 22)} Set up my plan</button></section>${voice('<b>“Scan”</b> or <b>“Library”</b>')}</div>${tabs('today')}</div>`;
     case 'posture': {
       const P = s.pose || {}, quad = P.mode === 'quad-set';
       return `<div class="stage dark pose-stage"><div class="pose-wrap"><video id="posecam" autoplay playsinline muted></video><canvas id="posecanvas"></canvas>
@@ -1743,7 +1756,7 @@ function view() {
       const finished = list.length > 0 && left === 0;
       const date = new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
       const action = !list.length ? 'Review my plan' : finished ? 'Start again' : completed ? 'Keep going' : 'Start my routine';
-      if (hasSlots()) return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p>${planList().map(([k]) => k).filter(k => (s.plan || []).some(e => e.slot === k)).map(slotCard).join('')}${planList().map(([k]) => k).every(k => slotDone(k)) ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</div>${tabs('today')}</div>`;
+      if (hasSlots()) return `<div class="stage">${top('',{tabbed:true})}<div class="body home home-slots"><h1>Today</h1><p class="home-date">${esc(date)}</p>${planList().map(([k]) => k).filter(k => (s.plan || []).some(e => e.slot === k)).map(slotCard).join('')}${planList().map(([k]) => k).every(k => slotDone(k)) ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</div>${tabs('today')}</div>`;
       return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>${activeSlot() ? `${planName(activeSlot())} routine` : 'My routine'}</h2><span>${completed} of ${list.length} done</span></div>${hasSlots() ? `<div class="slot-switch" role="group" aria-label="Routine">${planList().map(([k, label]) => `<button class="${activeSlot() === k ? 'on' : ''}" aria-pressed="${activeSlot() === k}" onclick="App.slot('${k}')">${label}</button>`).join('')}</div>` : ''}${!list.length || finished ? `<p class="sub">${finished ? (activeSlot() ? `${planName(activeSlot())} routine done` : 'All done for today') : 'Plan details needed'}</p>` : ''}<div class="home-progress" role="progressbar" aria-label="Exercises completed today" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${completed}"><i style="width:${list.length ? completed / list.length * 100 : 0}%"></i></div><button class="cta huge" onclick="${!list.length ? "App.tab('plan')" : 'App.routine()'}">${!list.length ? ico('sheet') : ico('play')}${action}</button>${finished ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</section>${list.length ? `<ul class="list home-list" aria-label="Today's exercises">${[...list.filter(x => !doneToday(x)), ...list.filter(doneToday)].map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.routine(${playable().indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</div>${tabs('today')}</div>`;
     }
     case 'library': return libraryMapScreen();
@@ -2447,6 +2460,15 @@ window.App = {
   },
   libMode(m) { stopListening(); s.libMode = m === 'map' ? 'map' : 'gallery'; s.libSel = null; go('library'); },
   galArea(id) { s.galArea = id; render(); },
+  libSearch(q) {
+    s.libQuery = q;
+    if ((s.libMode || 'map') === 'map' && q.trim()) {  // searching shows results as cards
+      s.libMode = 'gallery'; s.libSel = null; render();
+      const f = document.querySelector('#phone .lib-search input'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+      return;
+    }
+    applyLibFilter();
+  },
   slot(k) { s.slotView = planName(k) ? k : null; render(); },
   startSlot(k, at) { s.slotView = planName(k) ? k : null; App.routine(at); },
   editOwn() {
