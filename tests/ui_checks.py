@@ -161,7 +161,11 @@ with sync_playwright() as p:
     t = phone()
     check("Sheet plan has its own screen: every exercise, Edit, Scan a new sheet", "Example heel slide" in t and "Example seated knee extension" in t and btn("Edit").count() == 1 and btn("Scan a new sheet").count() == 1)
     check("Plan rows open the library (no separate How to do it links)", pg.locator("#phone .list li.tap").count() >= 2 and pg.locator("#phone button.link", has_text="How to do it").count() == 0)
-    pg.locator("#phone .tabs button", has_text="Library").click(); pg.wait_for_function("App._state.screen==='library'"); shot("20-library")
+    pg.locator("#phone .tabs button", has_text="Library").click(); pg.wait_for_function("App._state.screen==='library'"); shot("20-library-gallery")
+    check("Library opens as a gallery: every exercise with its illustration", pg.locator("#phone .lib.gallery li").count() == 28 and pg.locator("#phone .lib.gallery .gart img").count() == 28 and pg.locator("#phone .mode-toggle button.on").inner_text().strip() == "Gallery")
+    pg.locator("#phone .gal-areas button", has_text="Knee").click()
+    check("Gallery area chip filters the cards", 0 < pg.locator("#phone .lib.gallery li").count() < 28)
+    pg.locator("#phone .mode-toggle button", has_text="Body map").click(); pg.wait_for_function("document.querySelector('#phone .bodymap')"); shot("20-library")
     check("Library: one sketch image + 7 focusable SVG hotspots (13 points, bilateral areas)", pg.locator("#phone .bodymap img").count() == 1 and pg.locator("#phone .bodymap .hs[tabindex]").count() == 7 and pg.locator("#phone .bodymap .hs").count() == 13)
     align = pg.evaluate("""(()=>{const m=document.querySelector('#phone .bodymap').getBoundingClientRect();const [W,H]=App._lib.BODY_FRAME,im=document.querySelector('#phone .bodymap img').getBoundingClientRect();return Math.abs(im.width/im.height-W/H)<.01&&App._lib.BODY_AREAS.every(a=>[...document.querySelectorAll(`#phone .hs[data-area=${a.id}] .dot`)].every((d,i)=>{const r=d.getBoundingClientRect();return Math.abs((r.x+r.width/2-m.x)/m.width*W-a.pts[i][0])<2&&Math.abs((r.y+r.height/2-m.y)/m.height*H-a.pts[i][1])<2}))})()""")
     check("Library: hotspots stay aligned with the sketch at 390px", align)
@@ -177,7 +181,7 @@ with sync_playwright() as p:
     check("Performance: selecting/closing body areas updates in place (0 full-screen rebuilds)", rebuilds == 0)
     pg.evaluate("App.bodyArea('knee')"); btn("View knee exercises").click(); pg.wait_for_function("App._state.screen==='liblist'")
     check("Area action filters both the exercises and their icons", pg.locator("#phone .lib li").count() == pg.locator("#phone .lib [data-icon-area=knee] svg").count() == knee and knee > 0)
-    pg.evaluate("App.tab('library')"); btn("View full library").click(); shot("20c-library-all")
+    pg.evaluate("App.libList('all')"); shot("20c-library-all")
     check("View full library: every source-backed exercise, with a local icon", pg.locator("#phone .lib li").count() == pg.locator("#phone .lib .thumb svg").count() == pg.evaluate("App._lib.NSA_VIDEOS.length") == 28)
     check("Every body area has a different SVG", pg.evaluate("""() => {
         const icons = new Map([...document.querySelectorAll('#phone .lib [data-icon-area]')].map(tile => [tile.dataset.iconArea, tile.querySelector('svg').innerHTML]));
@@ -311,8 +315,15 @@ with sync_playwright() as p:
                   side:getComputedStyle(n).flexDirection==='column'&&nr.left<40&&nr.height>400&&parseFloat(getComputedStyle(n.querySelector('.tabpill button')).fontSize)>=16}})()"""))
     shot("40-desktop-log")
     check("Desktop 1440: no tab screen overflows sideways; left sidebar nav with visible labels", all(not w["over"] and w["side"] for w in wide))
-    pg.evaluate("App.lib('sit-to-stand')"); pg.wait_for_timeout(100)
-    check("Desktop 1440: Library shows list and detail side by side", pg.locator("#phone .split-row .lib li").count() == 28 and pg.locator("#phone .split-row .library-detail").count() == 1)
+    pg.evaluate("App.libMode('gallery')"); pg.wait_for_timeout(100)
+    check("Desktop 1440: Library gallery fills the page, no empty side pane", pg.locator("#phone .lib.gallery li").count() == 28 and pg.locator("#phone .lib-empty, #phone .lib-right").count() == 0)
+    pg.evaluate("App.lib('sit-to-stand')"); pg.wait_for_timeout(300)
+    check("Desktop 1440: exercise slides in as a panel over the gallery", pg.locator("#phone .lib.gallery li").count() == 28 and pg.locator("#phone .lib-drawer .library-detail").count() == 1 and pg.locator("#phone .lib-drawer").bounding_box()["width"] >= 480)
+    pg.evaluate("App.libBack()"); pg.wait_for_timeout(100)
+    check("Desktop 1440: closing the panel returns to the gallery", pg.locator("#phone .lib-drawer").count() == 0 and st()["screen"] == "library")
+    pg.evaluate("App.libMode('map'); App.bodyArea('knee')"); pg.wait_for_timeout(200)
+    check("Desktop 1440: body area slides in from the right with all its exercises", pg.locator("#phone .area-sheet").bounding_box()["width"] >= 480 and pg.locator("#phone .area-sheet .lib li").count() == pg.evaluate("App._lib.inArea('knee').length"))
+    pg.evaluate("App.closeArea(); App.libMode('gallery')")
     pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("App.tab('today')"); pg.wait_for_timeout(100)
     check("Phone 390: bottom glass tab pill still used, no desktop split", pg.evaluate("(()=>{const n=document.querySelector('#phone .tabs');const r=n.getBoundingClientRect();return getComputedStyle(n).flexDirection==='row'&&r.bottom>innerHeight-120&&r.width>300})()") and pg.locator("#phone .split-row").count() == 0)
     # ---------- offline reopen (service worker) ----------
@@ -325,10 +336,13 @@ with sync_playwright() as p:
     except Exception: reopened = False
     check("Offline: app reopens with no connection (cached by sw.js)", reopened and off.locator("#phone .stage").count() >= 1)
     if reopened:
-        off.evaluate("App.tab('library')")
+        off.evaluate("App.libMode('map')")
         off.wait_for_function("document.querySelector('.bodymap img')?.naturalWidth > 0")
         off.evaluate("App.libList('all')")
         check("Offline reopen: the body image and all Library rows render locally", off.locator("#phone .lib .thumb svg").count() == 28)
+        off.evaluate("App.libMode('gallery')")
+        off.wait_for_function("[...document.querySelectorAll('#phone .gart img')].length === 28 && [...document.querySelectorAll('#phone .gart img')].every(i => i.complete)", timeout=15000)
+        check("Offline reopen: all 28 illustrations load from the device", off.evaluate("[...document.querySelectorAll('#phone .gart img')].every(i => i.naturalWidth > 0)"))
     ctx.close()
 
     legacy_names = ["Heel slides", "Seated knee extension", "Standing heel raises (hold a chair)", "Sit to stand"]

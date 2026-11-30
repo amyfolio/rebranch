@@ -686,6 +686,34 @@ h1{letter-spacing:-.02em}
 .pick-slot button.on,.slot-switch button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .slot-switch{margin:4px 0 10px}
 .slot-switch button{min-height:40px;font-size:15px}
+.mode-toggle{display:flex;gap:4px;padding:4px;border-radius:26px;background:rgba(0,0,0,.06)}
+.mode-toggle button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;font:600 16px var(--font);color:var(--ink);cursor:pointer;white-space:nowrap}
+.mode-toggle button.on{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:420px){.mode-toggle button{padding:0 10px;font-size:15px}.mode-toggle button svg{display:none}}
+.lib.gallery{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0;margin:14px 0 28px}
+@media (min-width:761px){.lib.gallery{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}}
+.lib.gallery li{padding:0;background:none;border-radius:20px;display:block}
+.lib.gallery li button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;border-radius:20px;background:var(--paper);overflow:hidden;cursor:pointer;box-shadow:0 6px 18px rgba(20,40,50,.06);transition:transform .15s ease,box-shadow .15s ease}
+.lib.gallery li button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,40,50,.1)}
+.lib.gallery li button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.gart{position:relative;aspect-ratio:4/3;width:100%;flex:none;background:var(--tint);display:grid;place-items:center;color:var(--accent);overflow:hidden}
+.gart img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
+.gart svg{width:44px;height:44px}
+.gtext{padding:10px 12px 14px;display:flex;flex-direction:column;gap:6px}
+.gtext b{font-size:17px;line-height:1.25}
+.gtext small{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:14px;line-height:1.3}
+.lib.gallery li .thumb{width:18px;height:18px;flex:none;background:none;display:inline-grid;place-items:center;border-radius:0}
+.lib.gallery li .thumb svg{width:18px;height:18px}
+.gal-areas{margin-top:4px}
+@keyframes drawerIn{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+@media (min-width:1100px){
+  .area-bg,.lib-drawer-bg{justify-content:flex-end;align-items:stretch}
+  .area-bg .area-sheet,.lib-drawer{width:max(480px,40%);max-width:660px;height:100%;box-sizing:border-box;border-radius:28px 0 0 28px;overflow:auto;animation:drawerIn .22s ease-out}
+  .area-bg .grab{display:none}
+}
+.lib-drawer:not(.anim){animation:none}
+.drawer-top{display:flex;justify-content:flex-end}
+@media (prefers-reduced-motion: reduce){.area-sheet,.lib-drawer{animation:none!important}.lib.gallery li button{transition:none}}
 .plan-cards .plan-card{gap:14px}
 .plan-card b{display:block;font-size:20px}.plan-card small{color:var(--soft);font-size:16px}
 .plan-more{display:flex;flex-direction:column;gap:10px;margin-top:14px}
@@ -1087,6 +1115,8 @@ const ico = (n, z = 26) => {
     next:'<path d="M6 5l9 7-9 7z" fill="currentColor" stroke="none"/><path d="M18 5v14" stroke-width="2.6"/>',
     pause:'<path d="M8 5v14M16 5v14" stroke-width="3.2"/>',
     check:'<path d="M5 12.5l4.5 4.5L19 7" stroke-width="2.8"/>',
+    grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    person:'<circle cx="12" cy="5" r="2.4"/><path d="M12 8.5v6.5M7.5 11h9M12 15l-3 5.5M12 15l3 5.5"/>',
     search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
     lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -1514,7 +1544,12 @@ function libraryDetailScreen(l) {
   const mine = onPlan(l);
   const asked = todaysNotes().some(n => n.note === `Can I do ${l.name.toLowerCase()}?`);
   const inner = `<h1>${esc(l.name)}</h1>${illusFor(l) ? `<img class="ex-art" src="${illusFor(l)}" alt="Drawing of ${esc(l.name)}" decoding="async">` : ''}${l.video ? videoBlock(l) : ''}${safetyNote(l) ? `<p class="safety">${ico('hand', 20)} ${esc(safetyNote(l))}</p>` : ''}${mine ? (isOwn(mine) && !mine.page ? `<div class="library-dose own-dose"><div><small>In my plan${planName(mine.slot) ? ` · ${esc(planName(mine.slot))}` : ''}</small><b>${esc(dose(mine) || 'Reps not set')}</b>${mine.doseSource === 'video' && mine.doseQuote ? `<small class="dose-src">From the video: “${esc(mine.doseQuote)}”</small>` : ''}</div><button class="pillbtn" onclick="App.editOwn()">${dose(mine) ? 'Change' : 'Set reps'}</button></div>` : `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>`) : `<div class="lib-status"><span>Not on my plan</span><button class="pillbtn" onclick="App.addFromLibrary('${l.id}')">${ico('plus', 20)} Add to my plan</button>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="link" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
-  if (WIDE.matches) return librarySplit(l.id, `<div class="body library-detail">${inner}</div>`);
+  if (WIDE.matches) {
+    const base = s.libFrom === 'list' ? libListScreen() : s.libFrom === 'plan' && planLabel(s.planId) ? planScreen() : libraryMapScreen();
+    const anim = Date.now() - (s.drawerAt || 0) < 500 ? ' anim' : '';
+    const drawer = `<div class="sheetbg lib-drawer-bg" onclick="if(event.target===this)App.libBack()"><aside class="sheetpanel lib-drawer${anim}" role="dialog" aria-modal="true" aria-label="${esc(l.name)}"><div class="drawer-top"><button class="round" onclick="App.libBack()" aria-label="Close">${ico('x', 24)}</button></div><div class="library-detail">${inner}</div></aside></div>`;
+    return base.replace(/<\/div>$/, `${drawer}</div>`);
+  }
   return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body library-detail">${inner}</div>${tabs('library')}</div>`;
 }
 // Only exercise detail loads a thumbnail. The player loads after a tap.
@@ -1550,6 +1585,18 @@ const exerciseAreaIcon = name => {
 };
 const scopeLabel = () => s.libScope && s.libScope !== 'all' ? areaById(s.libScope)?.label : 'All exercises';
 // Wide screens (>=1100px): list and detail side by side, no back button needed.
+// Library gallery (Mobbin: Uxcel, MasterClass): illustration tile, name, body area and video length.
+function libGallery(list, scope) {
+  return `<ul class="lib gallery">${list.map(l => {
+    const area = scope && scope !== 'all' ? scope : l.areas[0], art = illusFor(l);
+    return `<li class="gcard"><button onclick="App.lib('${l.id}')" aria-label="${esc(l.name)}"><span class="gart">${art ? `<img src="${art}" alt="" loading="lazy" decoding="async">` : libraryAreaIcon(area)}</span><span class="gtext"><b>${esc(l.name)}</b><small><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span>${esc(areaById(area)?.label || '')} · ${esc(libMeta(l))}</small></span></button></li>`;
+  }).join('')}</ul>`;
+}
+const libModeToggle = () => `<div class="mode-toggle" role="group" aria-label="Library view">${[['gallery', 'Gallery', 'grid'], ['map', 'Body map', 'person']].map(([k, label, i]) => `<button class="${(s.libMode || 'gallery') === k ? 'on' : ''}" aria-pressed="${(s.libMode || 'gallery') === k}" onclick="App.libMode('${k}')">${ico(i, 18)}${label}</button>`).join('')}</div>`;
+function libListScreen() {
+  const list = inArea(s.libScope);
+  return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body libgal"><h1>${esc(scopeLabel())}</h1><p class="liblist-count">${list.length} exercises</p>${libGallery(list, s.libScope)}</div>${tabs('library')}</div>`;
+}
 function librarySplit(active, detail) {
   const list = inArea(s.libScope);
   return `<div class="stage">${top('',{tabbed:true})}<div class="split-row"><div class="body lib-pane"><div class="titlebar"><h1>${esc(scopeLabel())}</h1><div class="hacts"><button class="round" onclick="App.tab('library')" aria-label="Back to the body map">${ico('back', 22)}</button></div></div><p class="liblist-count">${list.length} exercises</p>${libList(list, s.libScope, active)}</div>${detail}</div>${tabs('library')}</div>`;
@@ -1567,7 +1614,7 @@ function bodyMap() {
 // Preview of the selected area, with a link to its full set of exercises.
 function areaPreview(inSheet) {
   const a = areaById(s.libSel), list = inArea(a.id);
-  return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div>${inSheet ? `<button class="round" onclick="App.closeArea()" aria-label="Close">${ico('x', 20)}</button>` : ''}</div>${libList(list.slice(0, inSheet ? 2 : 3), a.id)}<div class="peek-acts"><button class="pillbtn" onclick="App.libList('${a.id}')">View ${esc(a.label.toLowerCase())} exercises</button></div>`;
+  return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div>${inSheet ? `<button class="round" onclick="App.closeArea()" aria-label="Close">${ico('x', 20)}</button>` : ''}</div>${libList(list.slice(0, inSheet && !WIDE.matches ? 2 : list.length), a.id)}<div class="peek-acts"><button class="pillbtn" onclick="App.libList('${a.id}')">View ${esc(a.label.toLowerCase())} exercises</button></div>`;
 }
 const areaSheet = () => `<div class="sheetbg area-bg" onclick="if(event.target===this)App.closeArea()"><div class="sheetpanel area-sheet" role="dialog" aria-modal="true" aria-labelledby="areaTitle"><div class="grab"></div>${areaPreview(true)}</div></div>`;
 const libEmptyPane = () => `<div class="hero-icon">${ico('book', 56)}</div><h2>Tap an area</h2><p class="sub">See exercise videos for that part of the body.</p>`;
@@ -1597,17 +1644,28 @@ function applyAreaSel() {
 }
 // Phone: the sheet covers the lower screen, so slide the map up until the selected (glowing) area sits above it.
 function fitLibrarySel() {
-  if (s.screen !== 'library' || !s.libSel || WIDE.matches) return;
+  if (s.screen !== 'library' || !s.libSel) return;
   const body = document.querySelector('#phone .libmap'), panel = document.querySelector('#phone .area-sheet'), dot = document.querySelector('#phone .hs.on .dot');
   if (!body || !panel || !dot) return;
+  if (WIDE.matches) {  // desktop: the panel slides in from the right, so move the map into the space left of it
+    const card = body.querySelector('.bodycard'), st = body.closest('.stage').getBoundingClientRect(), pl = panel.getBoundingClientRect().left;
+    const c = card ? card.getBoundingClientRect() : null; if (!c) return;
+    body.style.transform = `translateX(${Math.round(Math.min(0, (st.left + pl) / 2 - (c.left + c.width / 2)))}px)`;
+    return;
+  }
   const stageTop = body.closest('.stage').getBoundingClientRect().top, sheetTop = panel.getBoundingClientRect().top, d = dot.getBoundingClientRect();
   const dy = Math.min(0, stageTop + (sheetTop - stageTop) * 0.55 - (d.top + d.height / 2));
   body.style.transform = `translateY(${Math.round(dy)}px)`;
 }
 function libraryMapScreen() {
-  const head = `<div class="titlebar"><h1>Library</h1><div class="hacts"><button class="round" onclick="App.libList('all')" aria-label="View full library">${ico('list', 22)}</button></div></div><p class="home-date">Tap an area</p>`;
+  const mode = s.libMode || 'gallery';
+  const head = `<div class="titlebar"><h1>Library</h1><div class="hacts">${libModeToggle()}</div></div><p class="home-date">${mode === 'map' ? 'Tap an area' : `${BROWSE_EXERCISES.length} exercises`}</p>`;
+  if (mode === 'gallery') {
+    const g = s.galArea || 'all';
+    const chips = `<div class="areas pick-areas gal-areas" role="group" aria-label="Body area">${[['all', 'All'], ...BODY_AREAS.map(a => [a.id, a.label])].map(([id, label]) => `<button class="${g === id ? 'on' : ''}" aria-pressed="${g === id}" onclick="App.galArea('${id}')">${label}</button>`).join('')}</div>`;
+    return `<div class="stage">${top('',{tabbed:true})}<div class="body libgal">${head}${chips}${libGallery(inArea(g), g)}</div>${tabs('library')}</div>`;
+  }
   const map = `<section class="card bodycard" aria-label="Body map">${bodyMap()}</section>`;
-  if (WIDE.matches) return `<div class="stage">${top('',{tabbed:true})}<div class="split-row"><div class="body lib-pane libmap">${head}${map}</div><div class="body lib-right ${s.libSel ? 'library-detail lib-preview' : 'lib-empty'}">${s.libSel ? areaPreview(false) : libEmptyPane()}</div></div>${tabs('library')}</div>`;
   const sheet = s.libSel ? areaSheet() : '';
   const bg = s.libSel ? ' inert' : '';  // modal sheet: map, header and tabs leave the focus order while it is open
   return `<div class="stage">${top('',{tabbed:true})}<div class="body libmap"${bg}>${head}${map}</div>${bg ? tabs('library').replace('<nav ', '<nav inert ') : tabs('library')}${sheet}</div>`;
@@ -1665,9 +1723,7 @@ function view() {
     }
     case 'library': return libraryMapScreen();
     case 'liblist': {
-      const list = inArea(s.libScope);
-      if (WIDE.matches) return librarySplit(null, `<div class="body lib-empty"><div class="hero-icon">${ico('book', 56)}</div><h2>Pick an exercise</h2><p class="sub">Watch how it's done.</p></div>`);
-      return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body"><h1>${esc(scopeLabel())}</h1><p class="liblist-count">${list.length} exercises</p>${libList(list, s.libScope)}</div>${tabs('library')}</div>`;
+      return libListScreen();
     }
     case 'libitem': return libraryDetailScreen(libById(s.libItem));
     case 'planview': { const v = planScreen(); if (v) return v; s.screen = 'plan'; }
@@ -2239,7 +2295,7 @@ window.App = {
   libList(scope) { stopListening(); s.libScope = scope && scope !== 'all' && areaById(scope) ? scope : 'all'; s.libSel = null; go('liblist'); const n = inArea(s.libScope).length; speak(`${scopeLabel()}. ${n} exercises. Say a name to open one.`, () => s.voiceMode && listen(command)); },
   libBack() { stopListening(); if (s.screen === 'libitem' && s.libFrom === 'plan' && planLabel(s.planId)) { s.videoOn = null; go('planview'); } else if (s.screen === 'libitem' && s.libFrom === 'list') { s.videoOn = null; go('liblist'); } else App.tab('library'); },
   playVideo(id) { if (!NSA_BY_ID[id]) return; stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.videoOn = navigator.onLine === false ? null : id; render(); document.querySelector('#phone [data-video]')?.focus({ preventScroll: true }); },
-  lib(id) { const l = libById(id); if (!l) return; stopListening(); s.libFrom = s.screen === 'planview' || (s.screen === 'libitem' && s.libFrom === 'plan') ? 'plan' : s.screen === 'liblist' || (s.screen === 'libitem' && s.libFrom === 'list') ? 'list' : 'map'; if (s.screen === 'library' && s.libSel) s.libScope = s.libSel; s.libItem = id; s.libSel = null; s.videoOn = null; go('libitem'); const mine = onPlan(l); speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} ${l.steps?.length ? 'Say read it, to hear how.' : 'Tap Watch video to see how.'}`, () => s.voiceMode && listen(command)); },
+  lib(id) { const l = libById(id); if (!l) return; stopListening(); s.libFrom = s.screen === 'planview' || (s.screen === 'libitem' && s.libFrom === 'plan') ? 'plan' : s.screen === 'liblist' || (s.screen === 'libitem' && s.libFrom === 'list') ? 'list' : 'map'; if (s.screen === 'library' && s.libSel) s.libScope = s.libSel; s.libItem = id; s.libSel = null; s.videoOn = null; if (s.screen !== 'libitem') s.drawerAt = Date.now(); go('libitem'); const mine = onPlan(l); speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} ${l.steps?.length ? 'Say read it, to hear how.' : 'Tap Watch video to see how.'}`, () => s.voiceMode && listen(command)); },
   hear() { stopListening(); const l = libById(s.libItem); if (l?.steps?.length) speak(`${l.name}. ${l.steps.join(' ')}`, () => listen(command), true); else if (l) speak(`${l.name}. Tap Watch video to see how it is done.`, () => listen(command), true); },
   askAbout() { stopListening(); const l = libById(s.libItem); if (!l) return; const q = `Can I do ${l.name.toLowerCase()}?`; if (!s.notes.some(n => n.note === q && new Date(n.at).toDateString() === today())) { s.notes.push({ note: q, at: new Date().toISOString() }); persist(); } s.notice = 'Added to My log for your therapist.'; render(); speak('I added that question for your therapist.'); },
   addNote(index = null) {
@@ -2364,6 +2420,8 @@ window.App = {
     s.pick = []; s.ownAdd = null; s.pickTarget = null; s.planView = 'exercises'; s.planId = k; s.planEdit = false; go('planview');
     toast(`Added ${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'} to ${planName(k)}`);
   },
+  libMode(m) { stopListening(); s.libMode = m === 'map' ? 'map' : 'gallery'; s.libSel = null; go('library'); },
+  galArea(id) { s.galArea = id; render(); },
   slot(k) { s.slotView = planName(k) ? k : null; render(); },
   startSlot(k, at) { s.slotView = planName(k) ? k : null; App.routine(at); },
   editOwn() {
