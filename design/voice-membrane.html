@@ -67,7 +67,7 @@ pre{background:#0b2630;color:#cfe9ea;border-radius:14px;padding:12px;font-size:1
 </head>
 <body>
 <header>
-  <h1>Rebranch voice membrane — isolated prototype</h1>
+  <h1>Rebranch voice membrane — state playground</h1>
   <p>Procedural WebGL (SDF morph + domain-warped gradient), driven by real voice events. Not connected to the app. Brand: petrol #07576A, mint #80D9CD, ice #D5F5FA, lavender #D8DAFF.</p>
 </header>
 
@@ -101,7 +101,7 @@ pre{background:#0b2630;color:#cfe9ea;border-radius:14px;padding:12px;font-size:1
     </div>
   </div>
 
-  <section class="panel" aria-label="Prototype controls">
+  <section class="panel" aria-label="Playground controls">
     <div>
       <h2>State</h2>
       <div class="row" id="states"></div>
@@ -136,7 +136,7 @@ pre{background:#0b2630;color:#cfe9ea;border-radius:14px;padding:12px;font-size:1
   </section>
 </div>
 
-<script src="../app-v1/voice-orb.js"></script>
+<script src="../app/voice-orb.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const tab = new VoiceOrb($('tabmic').querySelector('canvas'), { dark: false });

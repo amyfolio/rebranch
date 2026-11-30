@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '../client.js';
-import * as mock from '../planpocket-ai.mock.js';
-import * as live from '../planpocket-ai.js';
+import * as mock from '../rebranch-ai.mock.js';
+import * as live from '../rebranch-ai.js';
 import { firebaseConfig, appCheckSiteKey, cloudModel } from '../config.js';
 
 const photo = () => new Blob(['fictional test bytes'], { type: 'image/png' });

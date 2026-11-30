@@ -110,7 +110,7 @@ if __name__ == '__main__':
     with sync_playwright() as p:
         browser=p.chromium.launch(channel='msedge',headless=True)
         page=browser.new_page(viewport={'width':390,'height':844})
-        page.goto('http://127.0.0.1:8765/prototype/app-v1/index.html?ai=mock&review=1',wait_until='domcontentloaded')
+        page.goto('http://127.0.0.1:8765/app/index.html?ai=mock&review=1',wait_until='domcontentloaded')
         page.wait_for_function('window.App && App._ready')
         page.evaluate('async()=>{await App.resetAll();App._state.audio=false}')
         run_pose_checks(page,check)

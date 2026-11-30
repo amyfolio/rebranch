@@ -13,8 +13,8 @@
 <button id="voice">Run real fictional voice turn</button>
 <pre id="output" aria-live="polite">No checks run.</pre>
 <script type="module">
-import * as ai from './planpocket-ai.js';
-import * as mock from './planpocket-ai.mock.js';
+import * as ai from './rebranch-ai.js';
+import * as mock from './rebranch-ai.mock.js';
 const output = document.querySelector('#output');
 const show = value => output.textContent = JSON.stringify(value, null, 2);
 let diagnostic = null;

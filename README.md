@@ -1,64 +1,151 @@
-# Rebranch — guided home rehab
+<div align="center">
 
-Rebranch helps people over 50 keep doing the home exercises their physiotherapist gave them. It reads the paper or PDF exercise sheet they already have (HEP2go, PhysiApp, MedBridge or a clinic printout), reads it back aloud, counts each rep by voice, and keeps a log the person can show their therapist. Voice first, buttons as a fallback, nothing to type.
+<img src="brand/rebranch-app-icon-v2.png" alt="Rebranch app icon" width="112">
 
-**Value:** the plan stays with the patient, not inside one clinic's app. Doses are never guessed. A field the sheet doesn't state clearly stays empty, and the patient confirms it against a crop of their own sheet. An imported sheet is never treated as current until the patient confirms it is still their plan.
+# Rebranch
 
-Live demo: https://buildhybridai-7c036.web.app (Google Chrome desktop for on-device AI).
+**Your physio's home exercises, read aloud, counted with you, and kept in your hands.**
+Voice-first home rehab for people over 50, built on hybrid on-device + cloud AI with Firebase AI Logic.
 
-## How Firebase AI Logic is used (hybrid on-device + cloud)
+[![Live app](https://img.shields.io/badge/Live_app-buildhybridai--7c036.web.app-07576A)](https://buildhybridai-7c036.web.app)
+[![Firebase AI Logic](https://img.shields.io/badge/Firebase_AI_Logic-hybrid_inference-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/docs/ai-logic/hybrid-on-device-inference)
+[![Gemini Nano](https://img.shields.io/badge/Gemini_Nano-on--device-4285F4?logo=googlegemini&logoColor=white)](https://developer.chrome.com/docs/ai/built-in)
+[![App Check](https://img.shields.io/badge/App_Check-reCAPTCHA_Enterprise-34A853)](https://firebase.google.com/docs/app-check)
+[![Tests](https://img.shields.io/badge/checks-266_passing-2ea44f)](#tests)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+<img src="docs/screens/hero.png" alt="Rebranch screens: Today, My plan, voice mode, session count, My log" width="100%">
+
+</div>
+
+## Built for #BuildHybridAI 2026
+
+Rebranch uses **Firebase AI Logic hybrid inference** as its core, not as an add-on. Every AI job picks its route on purpose:
+
+| Firebase AI Logic feature | Where it's used |
+|---|---|
+| `getAI()` with `GoogleAIBackend` and `getGenerativeModel()` | [`ai/rebranch-ai.js`](ai/rebranch-ai.js), the single entry point the app imports |
+| `InferenceMode.PREFER_IN_CLOUD`, `PREFER_ON_DEVICE`, `ONLY_ON_DEVICE`, `ONLY_IN_CLOUD` | Chosen per job and per connectivity in [`ai/client.js`](ai/client.js) |
+| Structured output: `responseSchema` (cloud) and `responseConstraint` (on-device), the same JSON schema for both | [`ai/schemas.js`](ai/schemas.js) |
+| Multimodal on-device input (`expectedInputs: image`) | Offline reading of a photographed exercise sheet |
+| Firebase App Check with reCAPTCHA Enterprise | Every cloud call; requests fail closed without a token |
+| Firebase Hosting + service worker | Web app that reopens offline after the first visit |
+
+**Why hybrid matters here:** a physio session happens on the floor, often with no free hands and patchy Wi-Fi. The spoken check-in ("I stopped at five, it was hard") must work instantly and offline, so it runs on **Gemini Nano on-device**. Reading a photographed sheet with handwriting and crossed-out doses needs a stronger model, so it **prefers the cloud** and falls back to on-device when offline.
+
+## The problem
+
+After physiotherapy, people go home with a paper sheet or a PDF from HEP2go, PhysiApp or MedBridge. Older patients lose the sheet, can't read the small print mid-exercise, lose count, and forget what to tell their therapist next visit. Clinic apps lock the plan inside one provider's system and assume screen confidence.
+
+## The solution
+
+Rebranch turns the sheet the patient already has into a guided, voice-led session they control:
+
+1. **Show the sheet.** Rebranch reads the exercises, sets, reps, holds and side, then reads them back aloud.
+2. **Confirm, never guess.** If the sheet is unclear or two doses conflict, the field stays empty. The patient picks from a crop of their own sheet. An imported sheet only becomes the current plan after "Is this still your plan?".
+3. **Exercise hands-free.** Rebranch counts each rep aloud, times holds and switches sides. Saying "pause" or "next" works hands-free.
+4. **Say how it went.** "I stopped at five, my knee hurt" is understood on-device and saved as 5 done, hard, some pain, with counts kept only if they were actually said.
+5. **Bring it to the therapist.** My log shows the week and the patient's own voice notes, ready to show or send at the next visit.
+
+## Key features
+
+- **Voice first, buttons as fallback.** No typing, no settings, large type. Designed for users over 50.
+- **Voice membrane.** A procedural WebGL orb ([`app/voice-orb.js`](app/voice-orb.js)) shows listening, thinking and speaking, and stretches with every counted rep. No video files, no extra AI calls, reduced-motion aware.
+- **Works offline.** The app and the on-device model keep working with no connection after the first visit.
+- **Plan provenance.** Every plan shows where it came from (clinic, issue date, sheet format) and whether the patient has confirmed it.
+- **Form check (experimental).** Camera-based knee angle tracking for seated knee extension, clearly labelled as an estimate.
+
+## How it works
 
 ```mermaid
 flowchart LR
-  A["Sheet photo"] -->|online + consent| B["Cloud Gemini<br/>PREFER_IN_CLOUD"]
+  A["Sheet photo"] -->|online + consent| B["Gemini (cloud)<br/>PREFER_IN_CLOUD"]
   A -->|offline| C["Gemini Nano<br/>ONLY_ON_DEVICE"]
   D["Spoken check-in"] --> C
   E["Voice command"] -->|PREFER_ON_DEVICE| C
-  B --> F["Validated JSON plan"]
+  B --> F["Schema-validated JSON"]
   C --> F
   F --> G["Patient confirms"]
+  G --> H["Local plan + log"]
 ```
 
-The runtime is in [`build/ai/planpocket-ai.js`](build/ai/planpocket-ai.js). It imports the Firebase JS SDK (`firebase-app`, `firebase-app-check`, `firebase-ai`), calls `getAI(app, { backend: new GoogleAIBackend() })` and `getGenerativeModel(ai, { mode: InferenceMode[...], inCloudParams, onDeviceParams })` with a JSON response schema for both routes. App Check (reCAPTCHA Enterprise) protects cloud calls. Routing per job is in [`build/ai/client.js`](build/ai/client.js):
-
-| Job | Mode | Why |
+| Job | Route | Why |
 |---|---|---|
-| `extractPlan`: read the exercise sheet | `PREFER_IN_CLOUD` when online and consented, else `ONLY_ON_DEVICE` (side dropped to "check side") | Handwriting and mixed print need the cloud model; offline still works |
-| `parseCheckIn`: "I stopped at five, it was hard" | `ONLY_ON_DEVICE` | Short, private, must work offline mid-session |
-| `voiceTurn`: free voice commands | `PREFER_ON_DEVICE`, `ONLY_ON_DEVICE` offline | Low latency, words stay local when possible |
-| `visitSummary`: note for the therapist | `ONLY_IN_CLOUD` | Longer patient-owned summary, no clinical advice |
+| `extractPlan`: read the exercise sheet | `PREFER_IN_CLOUD` when online and consented, else `ONLY_ON_DEVICE` | Handwriting and mixed print need the cloud model; on-device drafts drop the side to "check side" because the small model guessed it |
+| `parseCheckIn`: "I stopped at five, it was hard" | `ONLY_ON_DEVICE` | Short, private, must work mid-session offline |
+| `voiceTurn`: free-form voice commands | `PREFER_ON_DEVICE`, `ONLY_ON_DEVICE` offline | Low latency; words stay local when possible |
+| `visitSummary`: note for the therapist | `ONLY_IN_CLOUD` | Longer patient-owned summary with no clinical advice (AI module; wired to the share flow next) |
 
-All model output is validated against schemas in [`build/ai/schemas.js`](build/ai/schemas.js); counts are kept only when the person actually said them.
+**Safety rules enforced in code** ([`ai/client.js`](ai/client.js), covered by [`ai/tests`](ai/tests)): model output is validated against the schema before use. A dose that isn't on the sheet stays `null`. Conflicting doses are never resolved by the model. A completed count is kept only when the person said it. A cloud failure never turns into an invented local result.
 
-## Run it
+## Privacy
+
+- Plans, logs and notes stay in the browser on the patient's device. There is no account and no server database.
+- A sheet photo goes to the cloud model only after the patient agrees on screen. Without consent, exercises are added by voice instead.
+- The service worker caches app files only and never caches AI requests.
+- The extraction prompt forbids returning access codes, patient names, phone numbers, emails or addresses printed on a sheet.
+
+## Limitations
+
+- On-device inference needs Google Chrome desktop with Gemini Nano available. On other browsers the app uses the cloud route or simple voice commands.
+- On low-memory GPUs, on-device sheet reading can fail, so online sheet reading prefers the cloud.
+- The speaking animation follows word timing from the browser's speech engine, which doesn't expose its audio.
+- Rebranch is not a medical device. It does not diagnose, prescribe or change a plan; it follows the plan the patient's therapist gave them.
+
+## Quick start
+
+**Prerequisites:** Python 3 (static server), Node 18+ (AI tests), Google Chrome 139+ desktop for on-device AI.
 
 ```bash
-# from the repository root
+git clone https://github.com/amyfolio/rebranch.git
+cd rebranch
 python -m http.server 8765 --bind 127.0.0.1
-# open http://127.0.0.1:8765/prototype/app-v1/?ai=real   (real Firebase AI Logic)
-#      http://127.0.0.1:8765/prototype/app-v1/?ai=mock   (no network, mocked AI)
 ```
 
-On-device inference needs Google Chrome desktop 139+ with Gemini Nano available. Fictional test sheets are in `prototype/app-v1/test-sheets/`.
+Open:
 
-Tests:
+- `http://127.0.0.1:8765/app/?ai=real`: real Firebase AI Logic (cloud + Gemini Nano)
+- `http://127.0.0.1:8765/app/?ai=mock&demo=1`: no network, mocked AI, populated example week
+
+Fictional exercise sheets to try are in [`app/test-sheets/`](app/test-sheets/). To use your own Firebase project, set `firebaseConfig`, `appCheckSiteKey` and `cloudModel` in [`ai/config.js`](ai/config.js). For localhost testing with App Check, register a [debug token](https://firebase.google.com/docs/app-check) in the browser console and never commit it.
+
+## Tests
 
 ```bash
-cd build/ai && node --test tests/*.test.js          # AI client: routing, validation, safety
-python prototype/app-v1/checks.py                   # end-to-end UI checks (Playwright, needs the server above)
+cd ai && node --test tests/*.test.js      # 64 tests: routing, schema validation, safety rules
+cd .. && python tests/ui_checks.py        # 150 end-to-end checks (Playwright, server above running)
+python tests/pose_checks.py               # 52 form-check and camera-control checks
 ```
 
-Deploy (Firebase Hosting): `python prototype/app-v1/stage-preview.py` then `firebase deploy --only hosting --config firebase.preview.json`.
+## Deploy
 
-## Layout
+```bash
+python tools/stage_hosting.py             # stages app/ and ai/ into preview-site/, refuses debug tokens
+npx firebase-tools deploy --only hosting --config firebase.preview.json --project <your-project>
+```
 
-- `prototype/app-v1/`: the production Rebranch app served at the live URL (`index.html`), offline service worker (`sw.js`), voice membrane (`voice-orb.js`, procedural WebGL, no video or extra AI calls), UI checks. The folder name is historical; deploy and cache paths depend on it.
-- `prototype/voice-orb/`: design playground for the voice membrane states
-- `build/ai/`: Firebase AI Logic runtime, routing client, schemas, mock, tests
-- `brand/`: Rebranch logo files
+## Project structure
 
-Rebranch is not a medical device. It does not diagnose, prescribe or change a plan; it follows the plan the patient's therapist gave them.
+```text
+app/                 the Rebranch web app
+  index.html         screens, voice flow, session player, local storage
+  sw.js              offline cache (app files only)
+  voice-orb.js       procedural WebGL voice membrane
+  test-sheets/       fictional exercise sheets
+ai/                  Firebase AI Logic runtime
+  rebranch-ai.js     getAI / getGenerativeModel / App Check
+  client.js          per-job hybrid routing, validation, safety rules
+  schemas.js         JSON schemas shared by cloud and on-device
+  rebranch-ai.mock.js  offline mock with the same contract
+  contract.json      frontend-backend contract
+  tests/             node:test suite
+tests/               Playwright UI and form-check checks
+tools/               hosting stage script
+design/              voice membrane state playground
+docs/screens/        screenshots
+brand/               logo files
+```
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 amyfolio

@@ -569,7 +569,7 @@ h1{letter-spacing:-.02em}
 </div>
 <script src="voice-orb.js"></script>
 <script type="module">
-// ---------- AI: contract v0.2 (build/ai-contract.json) ----------
+// ---------- AI: contract v0.2 (ai-contract.json) ----------
 const params = new URLSearchParams(location.search);
 const REVIEW = params.get('review') === '1';
 const REAL_AI = !(REVIEW && params.get('ai') === 'mock');
@@ -577,12 +577,12 @@ document.getElementById('review').hidden = !REVIEW;
 let AI, aiSource;
 async function loadAI() {
   if (REAL_AI) {
-    try { AI = await import('../../build/ai/planpocket-ai.js'); aiSource = 'build/ai/planpocket-ai.js (real Firebase AI Logic module)'; return; }
+    try { AI = await import('../ai/rebranch-ai.js'); aiSource = 'ai/rebranch-ai.js (real Firebase AI Logic module)'; return; }
     catch (e) { aiSource = 'AI connection unavailable'; AI = Object.fromEntries(['extractPlan','parseCheckIn','visitSummary','voiceTurn'].map(job => [job, async () => ({ok:false, route:null, error:{code:'blocked',say:'I could not connect. Please try again.'}})])); return; }
   }
-  try { AI = await import('../../build/ai/planpocket-ai.mock.js'); aiSource = aiSource || 'build/ai/planpocket-ai.mock.js (backend mock)'; }
+  try { AI = await import('../ai/rebranch-ai.mock.js'); aiSource = aiSource || 'ai/rebranch-ai.mock.js (backend mock)'; }
   catch {
-    aiSource = 'inline copy of the mock (open via a local server to load build/ai)';
+    aiSource = 'inline copy of the mock (open via a local server to load ai)';
     const r = d => ({ ok:true, route:'local-rule', ms:0, error:null, simulated:true, ...d });
     AI = {
       extractPlan: async () => r({ exercises:[
@@ -606,7 +606,7 @@ async function call(job, input) {
   // Never replace a real sheet with fictional data: reading a sheet shows the real refusal (copyright filter, App Check, etc.).
   // Only jobs whose cloud use is not yet consented (the therapist note) fall back to the labelled mock.
   if (!REAL_AI && !res.ok && res.error?.code === 'blocked' && job !== 'extractPlan') {
-    const mock = await import('../../build/ai/planpocket-ai.mock.js');
+    const mock = await import('../ai/rebranch-ai.mock.js');
     aiSource = `real module blocked (${res.error.say || 'setup missing'}) → mock`;
     res = await mock[job](input);
   }
@@ -774,7 +774,7 @@ const scanDate = record => record.scannedAt ? new Date(record.scannedAt).toLocal
 
 // ---------- exercise library ----------
 // Example set from the demo shortlist (heel slide, seated knee extension, sit-to-stand, quad set, supported heel raise).
-// Plain wording written for this prototype, not copied from any leaflet. Not clinician-reviewed. NEVER carries a dose:
+// Plain wording written for Rebranch, not copied from any leaflet. Not clinician-reviewed. NEVER carries a dose:
 // how many / how long / which side always comes from the person's own sheet.
 const LIB = [
   { id:'heel-slide', name:'Heel slide', area:'Knee', fig:'heel', capabilities:{formCheck:'heel-slide'}, match:/heel\s*slides?\b/i,

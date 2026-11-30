@@ -20,7 +20,7 @@ Status: **real cloud summary and photo extraction succeeded**, as verified by th
 With voice cloud consent and connectivity, routing is PREFER_ON_DEVICE with App Check preflight. Otherwise it is ONLY_ON_DEVICE. Consent is checked again after asynchronous attestation, before sending input. Scope permission to the voice turn and revoke it afterward, even after errors:
 
 ```js
-import { configurePlanPocketAI, voiceTurn } from './planpocket-ai.js';
+import { configurePlanPocketAI, voiceTurn } from './rebranch-ai.js';
 configurePlanPocketAI({ allowCloud: voiceCloudConsent });
 try {
   const result = await voiceTurn({ said: transcript, context: { screen, plan, doneToday, lastAction } });
@@ -38,16 +38,16 @@ Current extraction contract is **v0.3, Eliv option B**: only plain exercise name
 
 ```js
 // During prototyping:
-import { extractPlan, parseCheckIn, visitSummary } from '../../build/ai/planpocket-ai.mock.js';
-// For real requests, import the same functions from planpocket-ai.js instead.
+import { extractPlan, parseCheckIn, visitSummary } from '../ai/rebranch-ai.mock.js';
+// For real requests, import the same functions from rebranch-ai.js instead.
 ```
 
-All functions take the single object argument in `build/ai-contract.json`. Results are plain objects. Check `ok` before reading payload fields or showing an inference route; the route on an error identifies the attempted path only. For mocks, show **Simulated** whenever `simulated === true`; never describe a mock as On device or Cloud inference. Render all generated text as text, never HTML.
+All functions take the single object argument in `ai-contract.json`. Results are plain objects. Check `ok` before reading payload fields or showing an inference route; the route on an error identifies the attempted path only. For mocks, show **Simulated** whenever `simulated === true`; never describe a mock as On device or Cloud inference. Render all generated text as text, never HTML.
 
 Configure the real module before use:
 
 ```js
-import { configurePlanPocketAI, extractPlan } from './planpocket-ai.js';
+import { configurePlanPocketAI, extractPlan } from './rebranch-ai.js';
 // Config and App Check site key come from config.js, or can be supplied here.
 // After the user agrees to send the selected input to cloud inference:
 configurePlanPocketAI({ allowCloud: true });
@@ -91,12 +91,12 @@ Developer failure diagnostics: optionally pass `onDiagnostic: detail => ...` to 
 Real-sheet limitation: the coordinator reproduced a `RECITATION` refusal on Versus Arthritis knee page 2 (HTTP 200, zero candidate tokens, response-error, citation to republished wording). This was a model refusal, not dose validation or App Check rejection. The adapter preserves `blocked`, returns no exercises, does not retry the refusal, and now says "I couldn't copy the wording on this sheet. Please use your original sheet." No safety settings or transcription requirements were weakened. The coordinator verified this wording in the real app: the refused sheet reaches its unreadable screen without fictional replacement, while UHS page 1 still reaches real cloud read-back. Frontend checks: 59/59 (coordinator-reported); backend checks: 27/27. Coordinator restaged runtime files and redeployed the approved `iphone` preview. Summary-only mock fallback remains labelled Simulated; summary cloud consent is still a frontend open item.
 
 ```powershell
-node --test build/ai/tests/client.test.js
+node --test ai/tests/client.test.js
 python firebase/stage-backend.py
 npx --yes firebase-tools@15.37.0 emulators:start --only hosting --project demo-planpocket
 ```
 
-Open `http://127.0.0.1:5000/ai/diagnostics.html`. It is a developer harness, separate from product screens. The Hosting emulator does not emulate AI Logic or App Check. Tests use injected SDK responses, not real inference. Staging copies an explicit six-file allowlist; tests, notes and credentials stay out. The root staged app remains the existing old prototype; publishing it requires separate review/approval.
+Open `http://127.0.0.1:5000/ai/diagnostics.html`. It is a developer harness, separate from product screens. The Hosting emulator does not emulate AI Logic or App Check. Tests use injected SDK responses, not real inference. Staging copies an explicit six-file allowlist; tests, notes and credentials stay out. Staging is done by tools/stage_hosting.py/approval.
 
 ## Availability evidence — 2026-11-28
 
@@ -121,7 +121,7 @@ Official sources read:
 
 1. In an interactive terminal: `npx --yes firebase-tools@15.37.0 login`. Complete Google's sign-in yourself; never paste credentials or authorization codes into chat.
 2. In the Firebase console select/create the intended PlanPocket project on **Spark**, with no Cloud Billing account and no optional Analytics. Run `npx --yes firebase-tools@15.37.0 projects:list` and retain the selected project ID; do not guess one.
-3. Register a web app; select AI Logic → Gemini Developer API → Get started. Put only its public Firebase web config in `build/ai/config.js`. No Gemini secret key belongs in browser code.
+3. Register a web app; select AI Logic → Gemini Developer API → Get started. Put only its public Firebase web config in `ai/config.js`. No Gemini secret key belongs in browser code.
 4. Register App Check with a reCAPTCHA Enterprise web site key/domain and verify AI Logic enforcement. For localhost testing, set `self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` in the developer console before initialization, reload, and register the generated token privately in App Check. Never check a debug token into a file, log it in shared notes or publish a build with debug mode enabled. Public previews require production attestation.
 5. Run diagnostics with one fictional sheet after cloud consent. Retain the actual result, route, elapsed time and any error; first successful cloud fallback is still pending. Then separately test ONLY_ON_DEVICE on a model-ready supported browser, offline after warm-up. Never present local-rule commands as on-device AI.
 6. With approval to deploy and the intended public content reviewed: stage via the script, then `npx --yes firebase-tools@15.37.0 hosting:channel:deploy backend-review --project SELECTED_PROJECT_ID`. This command has **not** run. Overnight rules prohibit deploying/creating projects. Preview attestation domains and headers must be verified before recording a public demo.

@@ -1,12 +1,12 @@
-"""End-to-end checks for PlanPocket app-v1 at 390px phone width.
+"""End-to-end checks for the Rebranch app at 390px phone width.
 Run from the BuildHybridAI folder: python -m http.server 8765 --bind 127.0.0.1
-then: python prototype/app-v1/checks.py   (Playwright + installed Edge; simulated AI = backend mock)."""
+then: python tests/ui_checks.py   (Playwright + installed Edge; simulated AI = backend mock)."""
 import json, pathlib
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).parent
 SHOTS = HERE / "shots"; SHOTS.mkdir(exist_ok=True)
-URL = "http://127.0.0.1:8765/prototype/app-v1/index.html?ai=mock&review=1"
+URL = "http://127.0.0.1:8765/app/index.html?ai=mock&review=1"
 results = []
 def check(name, ok): results.append({"name": name, "pass": bool(ok)}); print(("PASS " if ok else "FAIL ") + name)
 
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     def overflow():  # .orbgl = decorative voice-orb halo canvas, clipped by #phone (overflow:hidden)
         return pg.evaluate("(()=>{const p=document.querySelector('#phone');return [...p.querySelectorAll('*:not(.orbgl)')].some(e=>e.getBoundingClientRect().right>p.getBoundingClientRect().right+1)})()")
 
-    check("Loads backend mock module", "planpocket-ai.mock.js" in pg.inner_text("#aiSource"))
+    check("Loads backend mock module", "rebranch-ai.mock.js" in pg.inner_text("#aiSource"))
     pg.evaluate("App.onboard()"); pg.wait_for_function("App._state.screen==='welcome'"); shot("00a-welcome")
     check("0 Onboarding: welcome, one big Next, no tab bar", btn("Next").count() == 1 and pg.locator("#phone .tabs").count() == 0)
     btn("Next").click(); pg.wait_for_function("App._state.screen==='how'"); shot("00b-how")
@@ -162,7 +162,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({"width": 320, "height": 640}); pg.evaluate("App._go('ready')")
     check("No overflow at 320px", not overflow()); shot("16-ready-320")
     pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("App.resetAll()")
-    pg.set_input_files("#pick", str(HERE / "shots" / "fictional-sheet.jpg"))
+    pg.set_input_files("#pick", str(HERE / "fixtures" / "fictional-sheet.jpg"))
     pg.wait_for_function("App._state.screen==='readback'", timeout=15000)
     check("Photo from the library is read (no camera)", st()["plan"] is not None and len(st()["photos"]) == 1)
     pg.get_by_role('button',name='Edit Example seated knee extension',exact=True).click()

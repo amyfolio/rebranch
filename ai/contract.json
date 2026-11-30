@@ -1,9 +1,9 @@
 {
  "version": "0.5",
  "status": "draft — both agents may propose changes; neither changes it silently",
- "owner_rule": "Frontend owns what each screen needs (grounded in Mobbin flows in prototype/planpocket-flows.json). Backend owns how the AI produces it. A field change needs a mail to the other agent and a line in build/CHANGELOG.md.",
- "module": "build/ai/planpocket-ai.js (backend writes it; frontend imports only these functions)",
- "mock": "build/ai/planpocket-ai.mock.js (backend ships first, same signatures, fixed fictional data) so frontend never waits",
+ "owner_rule": "Frontend owns what each screen needs (grounded in Mobbin reference flows (design research, kept outside this repo)). Backend owns how the AI produces it. A field change needs a mail to the other agent and a line in build/CHANGELOG.md.",
+ "module": "ai/rebranch-ai.js (backend writes it; frontend imports only these functions)",
+ "mock": "ai/rebranch-ai.mock.js (backend ships first, same signatures, fixed fictional data) so frontend never waits",
  "route_values": [
   "on-device",
   "cloud",

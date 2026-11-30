@@ -1,8 +1,8 @@
-// PlanPocket offline reopen. App files: network first, cached copy when offline.
+// Rebranch offline reopen. App files: network first, cached copy when offline.
 // CDN libraries (Firebase SDK, MediaPipe code and models): cache first, kept after first use.
 // Never caches POST requests (AI calls, App Check), so nothing personal is stored here.
-const VERSION = 'pp-2026-11-30a';
-const APP = ['./', './index.html', './voice-orb.js', '../../build/ai/planpocket-ai.js', '../../build/ai/planpocket-ai.mock.js', '../../build/ai/client.js', '../../build/ai/schemas.js', '../../build/ai/config.js'];
+const VERSION = 'rb-2026-11-30b';
+const APP = ['./', './index.html', './voice-orb.js', '../ai/rebranch-ai.js', '../ai/rebranch-ai.mock.js', '../ai/client.js', '../ai/schemas.js', '../ai/config.js'];
 const CDN = ['www.gstatic.com', 'cdn.jsdelivr.net', 'storage.googleapis.com'];
 
 self.addEventListener('install', e => {
