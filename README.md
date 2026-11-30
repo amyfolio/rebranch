@@ -60,6 +60,17 @@ Rebranch turns the sheet the patient already has into a guided, voice-led sessio
 - **Plan provenance.** Every plan shows where it came from (clinic, issue date, sheet format) and whether the patient has confirmed it.
 - **Check my form.** For Heel slide and Sit to stand, on-device pose tracking names faults (hips lifting, posture, feet, knees, drift, short range, rushed reps) and counts only clean reps. Results are labelled as estimates.
 
+## Brand concept
+
+<img src="docs/brand/brand-board.png" alt="Rebranch brand board: frosted-glass sprout logo, palette of petrol, mint, ice aqua and lavender, the voice membrane, a frosted-glass card and the body map" width="100%">
+
+- **The name.** Recovery after an injury or illness means rebuilding movement: new connections between nerves and muscles, and joints learning to reach again. Rebranch joins that with a plant putting out new branches.
+- **The logo.** A petrol-teal sprout with a spiral stem on a frosted-glass tile. Growth that starts small and keeps going.
+- **Calm by design.** Exercising at home is focus time, so Rebranch feels closer to a meditation app than a fitness tracker: soft gradients, petrol, mint, ice aqua and lavender, and one frosted-glass material for every card and control.
+- **The voice membrane.** Instead of a waveform, the voice is an elastic membrane ([`app/voice-orb.js`](app/voice-orb.js), procedural WebGL) that stretches with each counted rep and settles back to rest, a picture of movement returning.
+- **The body map.** A hand-drawn body sketch with tap targets. The chosen area glows soft red as a place to work on, never a diagnosis.
+- **Research behind it.** I mapped competitors' visual identities, from rehab apps such as Hinge Health and Caspar Health to calm apps such as Calm and Headspace, and found a wall of greens and blues. I also looked at physiotherapy's own culture and art, from Leonardo da Vinci's anatomical studies to frame-by-frame motion studies, before choosing this direction.
+
 ## Screens
 
 <img src="docs/screens/desktop-library.png" alt="Rebranch on desktop: Library with the body map, area list and shoulder exercises" width="100%">
@@ -84,8 +95,13 @@ Step-by-step desktop captures of the main flows. Click an image to see it full s
 ### 4. Talk to me
 <img src="docs/flows/4-talk-to-me.png" alt="Ask what can you do, show me heel raise, add that to my routine asks first, added with undo" width="100%">
 
-### 5. My log for the therapist
-<img src="docs/flows/5-my-log.png" alt="Today's log and notes, then choose what to send to the therapist" width="66%">
+### 5. Check my form
+<img src="docs/flows/5-check-my-form.png" alt="Open a supported exercise with Check my form, then the form check shows good form and counts clean reps" width="66%">
+
+Step 2 is a mockup: the camera picture is replaced by the app's own Sit to stand illustration, because automated browsers have no real camera. The tracking display (good form, 2 good reps, Done · save 2) is the app's own screen, driven by the movement data used in its pose tests.
+
+### 6. My log for the therapist
+<img src="docs/flows/6-my-log.png" alt="Today's log and notes, then choose what to send to the therapist" width="66%">
 
 ## How it works
 
