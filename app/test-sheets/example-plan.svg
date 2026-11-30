@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-labelledby="title">
+  <title id="title">Fictional example exercise sheet</title>
+  <rect width="680" height="430" fill="#fff"/>
+  <g font-family="Arial, sans-serif" fill="#183f55">
+    <text x="36" y="56" font-size="27" font-weight="bold">Sunrise Physio Clinic</text>
+    <text x="36" y="85" font-size="18">Home exercise program</text>
+  </g>
+  <g fill="#f8f9fa" stroke="#dfe2e5">
+    <rect x="36" y="122" width="608" height="112" rx="8"/>
+    <rect x="36" y="250" width="608" height="112" rx="8"/>
+  </g>
+  <g fill="none" stroke="#183f55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="76" cy="181" r="7"/>
+    <path d="M84 187h55l24-17 23 17m-115 8h121"/>
+    <circle cx="119" cy="281" r="8"/>
+    <path d="M119 290l-8 24h29v24m-24-38 25 6m-35 6h-19v26"/>
+  </g>
+  <g font-family="Arial, sans-serif" fill="#17191b">
+    <text x="220" y="169" font-size="25" font-weight="bold">Heel slides</text>
+    <text x="220" y="202" font-size="19">2 sets of 10 repetitions</text>
+    <text x="220" y="297" font-size="25" font-weight="bold">Sit to stand</text>
+    <text x="220" y="330" font-size="19">3 sets of 8 repetitions</text>
+    <text x="36" y="402" font-size="17" font-weight="bold" fill="#8a302e">Fictional example sheet. Not a real prescription.</text>
+  </g>
+</svg>

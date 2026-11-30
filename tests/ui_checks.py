@@ -106,16 +106,33 @@ with sync_playwright() as p:
     pg.locator("#phone .ptop .round").click(); btn("Skip this one").click()
     pg.wait_for_function("App._state.screen==='done'"); shot("12-done")
     check("Flow 3: optional note offered at the end", btn("Add a note").count() == 1)
-    btn("Add a note").click(); pg.wait_for_timeout(1000); pg.evaluate("App.say('Please check the dose for the knee exercise')")
+    btn("Add a note").click()
+    check("Add note opens a text editor without starting the microphone", pg.get_by_label("Your note").count() == 1 and not st()["listening"] and btn("Save note").is_disabled())
+    btn("Dictate").click(); pg.evaluate("App.say('Please check the dose for the knee exercise')")
     pg.wait_for_function("App._state.noteDraft.length>0")
-    check("Voice note: transcript reviewed before saving", len(st()["notes"]) == 0 and "Please check the dose" in phone())
+    check("Voice note: transcript lands in the editable field", len(st()["notes"]) == 0 and "Please check the dose" in pg.get_by_label("Your note").input_value())
+    pg.get_by_label("Your note").fill("Please check my knee exercise dose")
     btn("Save note").click()
     pg.wait_for_function("App._state.notes.length===1"); shot("12b-note")
-    check("Note saved and shown", "Please check the dose" in phone())
+    check("Note saved and shown", "Please check my knee exercise dose" in phone())
     btn("Done").click(); pg.wait_for_function("App._state.screen==='log'"); shot("13-log")
     t = phone()
     check("10 Today's log: week strip + logged entry", pg.locator("#phone .week > div").count() == 7 and "Example heel slide" in t)
     check("My log shows my note in its own Notes section", "Notes" in t and pg.locator("#phone .sechead .addpill").count() == 1 and pg.locator("#phone .notetext").count() >= 1)
+    check("Saved note contains the corrected transcript", st()["notes"][0]["note"] == "Please check my knee exercise dose")
+    btn("Add a note").click()
+    pg.get_by_label("Your note").fill("I wrote this myself")
+    btn("Save note").click()
+    original_at = st()["notes"][1]["at"]
+    pg.locator(".note-row", has_text="I wrote this myself").get_by_role("button", name="Edit note").click()
+    check("Edit opens the saved note in the same text field", pg.get_by_label("Your note").input_value() == "I wrote this myself")
+    pg.get_by_label("Your note").fill("Edited without the microphone")
+    btn("Save note").click()
+    check("Typing and editing update a single saved note", len(st()["notes"]) == 2 and st()["notes"][1]["at"] == original_at and st()["notes"][1]["source"] == "typed" and st()["notes"][1]["note"] == "Edited without the microphone")
+    pg.locator(".note-row", has_text="Edited without the microphone").get_by_role("button", name="Edit note").click()
+    pg.get_by_label("Your note").fill("Discard this change")
+    btn("Cancel").click()
+    check("Cancel leaves the saved note intact", st()["notes"][1]["note"] == "Edited without the microphone")
     btn("Send to my therapist").click(); pg.wait_for_function("App._state.summaryRes", timeout=5000); shot("14-share")
     t = phone()
     check("Flow 4: three share choices, all on", pg.locator("#phone .opt.on").count() == 3)
@@ -123,7 +140,7 @@ with sync_playwright() as p:
     pg.locator("#phone .opt", has_text="My notes").click(); pg.wait_for_function("App._state.summaryRes")
     check("Switching off My notes removes it from what is sent", not any("note" in x for x in pg.evaluate("App._shared()")) and pg.locator("#phone .opt.on").count() == 2)
     shot("14b-share-choices")
-    check("11 Share: saved entries in preview, three control lines, one Send", "To: My therapist" in t and "Please check the dose" in t and pg.locator("#phone .ctrl > div").count() == 3 and btn("Send").count() == 1)
+    check("11 Share: edited notes in preview, three control lines, one Send", "To: My therapist" in t and "Please check my knee exercise dose" in t and "Edited without the microphone" in t and pg.locator("#phone .ctrl > div").count() == 3 and btn("Send").count() == 1)
     btn("Send").click(); pg.wait_for_function("App._state.screen==='sent'"); shot("15-sent")
     check("12 Share passes selected note to the device", "Note shared" in phone() and "My exercise log" in pg.evaluate("window.sharedNote.text"))
 
@@ -311,6 +328,31 @@ with sync_playwright() as p:
         off.evaluate("App.libList('all')")
         check("Offline reopen: the body image and all Library rows render locally", off.locator("#phone .lib .thumb svg").count() == 28)
     ctx.close()
+
+    legacy_names = ["Heel slides", "Seated knee extension", "Standing heel raises (hold a chair)", "Sit to stand"]
+    legacy_plan = [dict(name=name, sets=sets, reps=reps, holdSeconds=None, side=None, notes="", unclear=[], page=1)
+                   for name, sets, reps in zip(legacy_names, (2, 2, 1, 3), (10, 12, 15, 8))]
+    for label, stored, expected in (
+        ("Fresh example", {"onboarded": True}, [legacy_names[0], legacy_names[3]]),
+        ("Legacy untouched example", dict(onboarded=True, plan=legacy_plan, photos=["test-sheets/1-clinic-printout.jpg"],
+         planRes=dict(simulated=True, route="local-rule"),
+         entries=[dict(exercise=legacy_names[1], simulated=True, sessionId="fictional-today"),
+                  dict(exercise=legacy_names[1], at="2026-11-30T08:00:00.000Z", sessionId="personal-session")]),
+         [legacy_names[0], legacy_names[3]]),
+        ("Existing saved personal plan", dict(onboarded=True, plan=legacy_plan, photos=["test-sheets/1-clinic-printout.jpg"],
+         planRes=dict(simulated=True, route="local-rule"), activeScanId="saved-personal-scan"), legacy_names),
+    ):
+        audit = b.new_page()
+        audit.add_init_script(f"localStorage.setItem('pp-app-v1', {json.dumps(json.dumps(stored))})")
+        audit.goto(URL.replace("&review=1", "&nosw=1")); audit.wait_for_function("window.App&&App._ready")
+        actual = audit.locator(".home-list b").all_text_contents()
+        check(f"{label}: Today matches the expected plan", set(actual) == set(expected) and len(actual) == len(expected))
+        if label == "Legacy untouched example":
+            check("Old fictional log rows are removed while personal history is kept", audit.evaluate("App._state.entries.map(x=>x.sessionId)") == ["personal-session"])
+            audit.evaluate("App.tab('plan')")
+            audit.wait_for_function("document.querySelector('.mysheet img')?.naturalWidth > 0")
+            check("Migrated example opens the matching two-exercise sheet", audit.locator(".mysheet img").get_attribute("src") == "test-sheets/example-plan.svg")
+        audit.close()
     check("No page errors", not errors)
     if errors: print(errors)
     b.close()

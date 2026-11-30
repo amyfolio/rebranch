@@ -218,7 +218,7 @@ h2{font-size:26px;line-height:1.2;font-weight:700}
 .home-routine{margin-top:22px;padding:22px 20px 12px}
 .home-routine .home-count{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .home-routine h2{font-size:24px}
-.home-routine .home-count span{font-size:18px;color:var(--soft)}
+.home-routine .home-count span{font-size:18px;color:var(--soft);text-align:right}
 .home-routine .sub{font-size:17px;margin-top:6px}
 .home-progress{height:6px;background:var(--tint);border-radius:6px;margin:16px 0 18px;overflow:hidden}
 .home-progress i{display:block;height:100%;background:var(--accent);border-radius:6px}
@@ -351,10 +351,7 @@ body{background:#e3e5e8}
 .cta.listening{background:var(--tint);box-shadow:none}
 .dark .cta.second{background:rgba(255,255,255,.12);color:#fff}
 h1{letter-spacing:-.02em}
-/* Today: a small marbled sphere is the brand mark of the routine card */
 .home-routine{position:relative}
-
-.home-count span{margin-right:46px}
 .home-progress{background:rgba(15,61,76,.10);height:6px}.home-progress i{background:var(--accent)}
 .home-thumb,.lib li .thumb,.library-demo{background:#eef0f2}
 .rowplay,.list .n{background:var(--tint);color:var(--accent)}
@@ -386,7 +383,16 @@ h1{letter-spacing:-.02em}
 
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.sechead .home-heading{margin:0}
 .addpill{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 18px;border-radius:24px;font:600 17px var(--font);color:var(--accent);cursor:pointer;background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.30) 45%,rgba(255,255,255,.44));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 20px rgba(20,40,50,.08)}
-.notetext{font-weight:500;font-size:18px}.notes-empty{margin-top:0}
+.notetext{font-weight:500;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}.notes-empty{margin-top:0}
+.note-row .note-content{flex:1;min-width:0}
+.note-row .round{flex:none}
+.note-top .link{min-width:48px}
+.note-editor label{display:block;margin-top:22px;margin-bottom:8px;font-size:17px;font-weight:600}
+.note-editor textarea{width:100%;min-height:160px;flex:none;resize:vertical;border:1px solid var(--line);border-radius:18px;padding:14px;color:var(--ink);background:var(--paper);font:inherit;font-size:18px;line-height:1.55}
+.note-editor textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note-editor .note-dictate{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;min-height:48px;margin-top:6px}
+.note-status{margin-top:8px}
+.note-status:empty{display:none}
 .pillbtn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:26px;border:1px solid rgba(255,255,255,.22);font:600 18px var(--font);color:#fff;cursor:pointer;background:linear-gradient(180deg,rgba(38,98,116,.90),rgba(15,61,76,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px rgba(15,61,76,.24)}.pillbtn:disabled{opacity:.4;cursor:default}
 .empty-actions{display:flex;flex-direction:column;gap:12px;align-items:stretch;width:100%;margin-top:28px}
 .library-dose.ask .cta{margin-top:6px}
@@ -722,7 +728,7 @@ function poseTestStream() {
 }
 const KEY = 'pp-app-v1';
 const SCREENS = ['current','scandetail','editexercise','addexercise','note','posture','welcome','how','mic','add','plan','library','liblist','libitem','consent','camera','pages','reading','unreadable','readback','ready','getready','exercise','saved','done','log','share','sent'];
-const NAMES = { current:'4b Is this still my plan? (source + confirm)', scandetail:'Saved sheet and exercises', editexercise:'Edit exercise', addexercise:'Add exercise', note:'Voice note: listen, review, save', posture:'Posture check (camera, on-device MediaPipe)', welcome:'0a Welcome (first run only)', how:'0b How it works', mic:'0c Can I listen? (microphone + say hello)', add:'1 Add my plan', plan:'Tab: My plan (all exercises, new sheet)', library:'Tab: Library (tap a body area)', liblist:'Library: exercises for an area, or all', libitem:'Library: one exercise (video or steps)', pages:'2b Got page N: add a page or that\'s all', reading:'2c Reading your sheet', consent:'1b OK to use cloud AI (real AI only, asked once)', camera:'2 Point at the sheet', unreadable:'3 If unreadable', readback:'4 Review imported exercise gallery', ready:'5 Ready to start', getready:'6 Get ready', exercise:'7 One exercise at a time', saved:'8 Saved by itself', done:'9 All done', log:"10 Today's log", share:'11 Share with therapist', sent:'12 Sent' };
+const NAMES = { current:'4b Is this still my plan? (source + confirm)', scandetail:'Saved sheet and exercises', editexercise:'Edit exercise', addexercise:'Add exercise', note:'Add or edit a note', posture:'Posture check (camera, on-device MediaPipe)', welcome:'0a Welcome (first run only)', how:'0b How it works', mic:'0c Can I listen? (microphone + say hello)', add:'1 Add my plan', plan:'Tab: My plan (all exercises, new sheet)', library:'Tab: Library (tap a body area)', liblist:'Library: exercises for an area, or all', libitem:'Library: one exercise (video or steps)', pages:'2b Got page N: add a page or that\'s all', reading:'2c Reading your sheet', consent:'1b OK to use cloud AI (real AI only, asked once)', camera:'2 Point at the sheet', unreadable:'3 If unreadable', readback:'4 Review imported exercise gallery', ready:'5 Ready to start', getready:'6 Get ready', exercise:'7 One exercise at a time', saved:'8 Saved by itself', done:'9 All done', log:"10 Today's log", share:'11 Share with therapist', sent:'12 Sent' };
 const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 // Reconcile the old separate link with the main app; an existing personal plan wins.
 if (!REVIEW && !store.plan?.length) {
@@ -737,23 +743,43 @@ if (!REVIEW && !store.plan?.length) {
     }
   } catch {}
 }
-// Populate an empty plan without marking onboarding completed.
-// These doses match our existing FICTIONAL clinic test sheet, not a prescription.
+const EXAMPLE_SHEET = 'test-sheets/example-plan.svg';
+const EXAMPLE_PLAN = [
+  { name:'Heel slides', sets:2, reps:10 },
+  { name:'Sit to stand', sets:3, reps:8 }
+];
+const oldExamplePlan = [
+  EXAMPLE_PLAN[0],
+  { name:'Seated knee extension', sets:2, reps:12 },
+  { name:'Standing heel raises (hold a chair)', sets:1, reps:15 },
+  EXAMPLE_PLAN[1]
+];
+const exampleEntry = e => ({ ...e, holdSeconds:null, side:null, notes:'', unclear:[], page:1 });
+// Only migrate the original, unedited sample. A saved scan or edited plan always takes precedence.
+const oldExample = !REVIEW && !store.activeScanId && !store.reviewDraft && store.planRes?.simulated === true &&
+  store.planRes.route === 'local-rule' && store.photos?.length === 1 && store.photos[0] === 'test-sheets/1-clinic-printout.jpg' &&
+  Array.isArray(store.plan) && store.plan.length === oldExamplePlan.length && store.plan.every((e, i) => {
+    const expected = exampleEntry(oldExamplePlan[i]);
+    return !e.askTherapist && Object.keys(expected).every(k =>
+      k === 'unclear' ? Array.isArray(e.unclear) && !e.unclear.length : e[k] === expected[k]);
+  });
+if (oldExample) {
+  store.plan = EXAMPLE_PLAN.map(exampleEntry);
+  store.photos = [EXAMPLE_SHEET];
+  store.entries = (store.entries || []).filter(e => !(e.simulated === true && /^fictional-/.test(e.sessionId || '') &&
+    oldExamplePlan.some(x => x.name === e.exercise) && !EXAMPLE_PLAN.some(x => x.name === e.exercise)));
+}
+// The starter plan is a fictional example. Importing a personal sheet replaces it.
 if (!REVIEW && !store.plan?.length) {
   const at = (daysAgo, hour = 9) => {
     const d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(hour, 15, 0, 0);
     return d.toISOString();
   };
-  const plan = [
-    { name:'Heel slides', sets:2, reps:10 },
-    { name:'Seated knee extension', sets:2, reps:12 },
-    { name:'Standing heel raises (hold a chair)', sets:1, reps:15 },
-    { name:'Sit to stand', sets:3, reps:8 }
-  ].map(e => ({ ...e, holdSeconds:null, side:null, notes:'', unclear:[], page:1 }));
+  const plan = EXAMPLE_PLAN.map(exampleEntry);
   Object.assign(store, {
     demoSeeded:true, voiceOK:store.voiceOK === true, cloudOK:store.cloudOK === true, plan,
     planRes:{ ok:true, route:'local-rule', simulated:true },
-    photos:store.photos?.length ? store.photos : ['test-sheets/1-clinic-printout.jpg'],
+    photos:store.photos?.length ? store.photos : [EXAMPLE_SHEET],
     entries:store.entries?.length ? store.entries : [1, 2, 4, 6].flatMap((day, i) => plan.map(e => ({
       exercise:e.name, done:e.reps, effort:i < 2 ? 'ok' : 'hard', pain:null,
       at:at(day), sessionId:`fictional-day-${day}`, route:'local-rule', simulated:true
@@ -762,10 +788,10 @@ if (!REVIEW && !store.plan?.length) {
     notes:store.notes || []
   });
 }
-if (!REVIEW) store.notes = (store.notes || []).filter(n => n.note !== 'The chair exercise felt easier today. Can we review my knee extension at my next visit?' || n.source === 'voice');
+if (!REVIEW) store.notes = (store.notes || []).filter(n => n.source || n.note !== 'The chair exercise felt easier today. Can we review my knee extension at my next visit?');
 const s = {
   screen: 'add', routine: false, voiceMode: false, vmOpen: false, voiceOK: store.voiceOK === true, vm: { phase: 'idle', said: '', reply: '', card: null, muted: false, confirm: null, consent: false }, onboarded: store.onboarded === true, micOK: null, cloudOK: store.cloudOK === true, pages: [], libArea: 'All', libItem: null, libSel: null, libScope: 'all', libFrom: 'map', videoOn: null, photos: store.photos || [], notes: store.notes || [], viewing: null, afterConsent: null, inc: { did: true, felt: true, notes: true }, plan: store.plan || null, planRes: store.planRes || null, entries: store.entries || [],
-  card: 0, asking: null, heard: '', found: false, notice: '', noteDraft:'', noteFrom:'log',
+  card: 0, asking: null, heard: '', found: false, notice: '', noteDraft:'', noteFrom:'log', noteIndex:null, noteDictated:false,
   reviewing:false, reviewBackup:null, reviewRemoved:null, reviewFilter:'all', editDraft:null, editNew:false, editField:null,
   activeScanId:store.activeScanId || null, source:store.source || null, planCheck:store.planCheck || null, currentFrom:'ready', reviewIsNew:false, savingReview:false, planView:'exercises', scans:[], openedScan:null, scanPage:null, scanError:'',
   idx: 0, rep: 0, side: 1, holdLeft: 0, paused: false, sheet: false, count: 3,
@@ -1381,7 +1407,7 @@ function libraryDetailScreen(l) {
   if (!l) return libraryMapScreen();
   const mine = onPlan(l);
   const asked = todaysNotes().some(n => n.note === `Can I do ${l.name.toLowerCase()}?`);
-  const inner = `<h1>${esc(l.name)}</h1>${l.video ? videoBlock(l) : ''}${l.fig ? `<div class="library-demo">${figure(l.id,true)}</div>` : ''}${mine ? `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>` : `<div class="lib-status"><span>Not on my plan</span>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="pillbtn" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
+  const inner = `<h1>${esc(l.name)}</h1>${l.video ? videoBlock(l) : ''}${l.fig ? `<div class="library-demo">${figure(l.id,true)}</div>` : ''}${mine ? `<div class="library-dose"><small>${s.photos.includes(EXAMPLE_SHEET) ? 'From the example sheet' : "From my therapist's sheet"}</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>` : `<div class="lib-status"><span>Not on my plan</span>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="pillbtn" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
   if (WIDE.matches) return librarySplit(l.id, `<div class="body library-detail">${inner}</div>`);
   return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body library-detail">${inner}</div>${tabs('library')}</div>`;
 }
@@ -1481,7 +1507,10 @@ function libraryMapScreen() {
 function view() {
   const e = ex();
   switch (s.screen) {
-    case 'note': return `<div class="stage">${top('My note', { close:true }).replace('App.home()', 'App.cancelNote()')}<div class="body center"><div class="hero-icon">${ico('mic', 48)}</div><h1>${s.listening ? 'Listening…' : s.noteDraft ? 'Your words' : 'Tell me your note'}</h1><p class="sub" role="status">${s.listening ? 'What would you like your therapist to know?' : s.micError ? esc(MIC_HELP[s.micError] || 'I could not hear you. Tap Record again to try.') : s.noteDraft ? 'Check this before saving.' : 'Tap Record again, then speak.'}</p>${s.noteDraft ? `<div class="note" style="text-align:left;width:100%;margin-top:24px">${esc(s.noteDraft)}</div>` : ''}</div><div class="bottom">${s.listening ? '<button class="cta second" onclick="App.stopNote()">Stop listening</button>' : `<button class="cta" onclick="App.saveNote()" ${s.noteDraft.trim() ? '' : 'disabled'}>Save note</button><button class="cta second" onclick="App.recordNote()">${ico('mic')} Record again</button>`}<button class="link" onclick="App.cancelNote()">Cancel</button></div></div>`;
+    case 'note': {
+      const status = s.listening ? 'Listening…' : s.micError === 'none' ? 'Dictation is unavailable on this browser.' : s.micError ? MIC_HELP[s.micError] || 'Dictation did not work. Try again.' : '';
+      return `<div class="stage"><div class="top note-top"><button class="link" onclick="App.cancelNote()">Cancel</button><button id="noteSave" class="pillbtn" onclick="App.saveNote()" ${s.noteDraft.trim() ? '' : 'disabled'}>Save note</button></div><div class="body note-editor"><h1>${s.noteIndex === null ? 'Add a note' : 'Edit note'}</h1><label for="noteText">Your note</label><textarea id="noteText" placeholder="Write your note…" oninput="App.updateNote(this.value)">\n${esc(s.noteDraft)}</textarea><button class="link note-dictate" onclick="${s.listening ? 'App.stopNote()' : 'App.recordNote()'}">${ico(s.listening ? 'pause' : 'mic', 20)} ${s.listening ? 'Stop dictation' : 'Dictate'}</button><p class="sub note-status" role="status">${esc(status)}</p>${s.notice ? `<p class="notice" role="alert">${esc(s.notice)}</p>` : ''}</div></div>`;
+    }
     case 'add': return `<div class="stage">${top('',{tabbed:true})}<div class="body center"><div class="hero-icon">${ico('sheet', 64)}</div><h1>Show me your exercise sheet</h1><p class="sub">I'll read it for you.</p><div class="empty-actions">${voice('<b>“Ready”</b>')}<button class="cta huge" onclick="App.capture()">${ico('cam', 34)} Add my plan</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 22)} Choose a photo instead</button></div></div>${tabs('today')}</div>`;
     case 'posture': {
       const P = s.pose || {}, quad = P.mode === 'quad-set';
@@ -1515,13 +1544,13 @@ function view() {
       const c = s.editDraft;
       return `<div class="stage">${top(s.editNew ? 'Add exercise' : 'Edit exercise', {close:true}).replace('App.home()', 'App.closeEdit()')}<div class="body">${srcBlock(c)}<button class="link" style="text-align:left" onclick="App.editSpeak('name')">${ico('mic',22)} ${esc(c.name || 'Tell me the exercise name')}</button>${s.editField ? `<p class="sub" role="status">${s.listening ? `Listening for ${esc(({name:'exercise name',sets:'sets',reps:'repetitions',holdSeconds:'hold duration'})[s.editField])}...` : esc(MIC_HELP[s.micError] || 'Tap the field to try again.')}</p>` : ''}${['sets','reps','holdSeconds'].map(k=>`<div class="edit-row"><label>${{sets:'Sets',reps:'Repetitions',holdSeconds:'Hold (seconds)'}[k]}</label><button onclick="App.stepDose('${k}',-1)" aria-label="Decrease ${k}">&minus;</button><button class="edit-value" onclick="App.editSpeak('${k}')" aria-label="Say ${k}">${c[k] ?? '&mdash;'}</button><button onclick="App.stepDose('${k}',1)" aria-label="Increase ${k}">+</button></div>`).join('')}<h2 class="home-heading">Side</h2><div class="edit-side">${[[null,'Not given'],['left','Left'],['right','Right'],['both','Both']].map(([v,label])=>`<button class="${c.side===v ? 'on' : ''}" onclick="App.editSide(${v ? `'${v}'` : 'null'})">${label}</button>`).join('')}</div><button class="link" onclick="App.editDefer()">${c.askTherapist ? 'Use this exercise' : 'Ask my therapist first'}</button>${c.page && s.photos[c.page-1] ? `<h2 class="home-heading">Original sheet</h2><img src="${s.photos[c.page-1]}" alt="Original sheet page ${c.page}" style="width:100%;height:auto;border-radius:14px;margin-bottom:20px">` : ''}</div><div class="bottom"><button class="cta" onclick="App.saveExercise()" ${c.name.trim() ? '' : 'disabled'}>${s.editNew ? 'Add exercise' : 'Done'}</button><button class="link" onclick="App.closeEdit()">Cancel</button></div></div>`;
     }
-    case 'addexercise': return `<div class="stage">${top('Add exercise', {close:true}).replace('App.home()', 'App.backToReview()')}<div class="body"><button class="cta second" onclick="App.newExercise()">${ico('mic')} Say exercise name</button><h2 class="home-heading">Library</h2><ul class="list lib">${LIB.map(l=>`<li><button onclick="App.newExercise('${l.id}')" aria-label="Add ${esc(l.name)}"><span class="thumb" aria-hidden="true">${figure(l.id)}</span><span><b>${esc(l.name)}</b><small>Add to my plan</small></span></button></li>`).join('')}</ul></div></div>`;
+    case 'addexercise': return `<div class="stage">${top('Add exercise', {close:true}).replace('App.home()', 'App.backToReview()')}<div class="body"><button class="cta second" onclick="App.newExercise()">${ico('mic')} Say exercise name</button><h2 class="home-heading">Library</h2><ul class="list lib">${LIB.filter(l => libById(l.id).video).map(l=>`<li><button onclick="App.newExercise('${l.id}')" aria-label="Add ${esc(l.name)}"><span class="thumb" aria-hidden="true">${figure(l.id)}</span><span><b>${esc(l.name)}</b><small>Add to my plan</small></span></button></li>`).join('')}</ul></div></div>`;
     case 'ready': {
       const list = playable(), left = list.filter(e => !doneToday(e)).length, completed = list.length - left;
       const finished = list.length > 0 && left === 0;
       const date = new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
       const action = !list.length ? 'Review my plan' : finished ? 'Start again' : completed ? 'Keep going' : 'Start my routine';
-      return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>My routine</h2><span>${completed} of ${list.length} done</span></div>${!list.length || finished ? `<p class="sub">${finished ? 'All done for today' : 'Plan details needed'}</p>` : ''}<div class="home-progress" role="progressbar" aria-label="Exercises completed today" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${completed}"><i style="width:${list.length ? completed / list.length * 100 : 0}%"></i></div><button class="cta huge" onclick="${!list.length ? "App.tab('plan')" : 'App.routine()'}">${!list.length ? ico('sheet') : ico('play')}${action}</button>${finished ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</section>${list.length ? `<ul class="list home-list" aria-label="Today's exercises">${[...list.filter(x => !doneToday(x)), ...list.filter(doneToday)].map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.routine(${playable().indexOf(x)})"><div class="home-thumb" aria-hidden="true">${figure(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</div>${tabs('today')}</div>`;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>${s.photos.includes(EXAMPLE_SHEET) ? 'Example routine' : 'My routine'}</h2><span>${completed} of ${list.length} done</span></div>${!list.length || finished ? `<p class="sub">${finished ? 'All done for today' : 'Plan details needed'}</p>` : ''}<div class="home-progress" role="progressbar" aria-label="Exercises completed today" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${completed}"><i style="width:${list.length ? completed / list.length * 100 : 0}%"></i></div><button class="cta huge" onclick="${!list.length ? "App.tab('plan')" : 'App.routine()'}">${!list.length ? ico('sheet') : ico('play')}${action}</button>${finished ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</section>${list.length ? `<ul class="list home-list" aria-label="Today's exercises">${[...list.filter(x => !doneToday(x)), ...list.filter(doneToday)].map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.routine(${playable().indexOf(x)})"><div class="home-thumb" aria-hidden="true">${figure(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</div>${tabs('today')}</div>`;
     }
     case 'library': return libraryMapScreen();
     case 'liblist': {
@@ -1554,13 +1583,13 @@ function view() {
         : `<h2>${s.asking ? 'How did that feel?' : 'Well done'}</h2>${s.notice ? `<div class="notice">${esc(s.notice)}</div>` : ''}<button class="cta ${s.listening ? 'listening' : ''}" onclick="${s.listening ? 'App.listen()' : 'App.checkIn()'}">${s.listening ? '<span class="bars"><i></i><i></i><i></i></span> Listening' : `${ico('mic')} Tell me`}</button><button class="link" onclick="App.skipCheckIn()">Skip</button>`;
       return `<div style="height:100%;position:relative">${backdrop}<div class="sheetbg"><div class="sheetpanel" role="dialog" aria-label="${c ? 'Saved' : 'How did that feel'}"><div class="grab"></div>${panel}</div></div></div>`;
     }
-    case 'done': return `<div class="stage">${top('')}<div class="body center"><div class="check">${ico('check', 56)}</div><h1>All done for today</h1><p class="sub">Everything is saved.</p>${todaysNotes().length ? `<div class="note" style="text-align:left">${ico('note', 20)} “${esc(todaysNotes().at(-1).note)}”<div class="sub" style="margin-top:6px">Note saved</div></div>` : '<p class="sub" style="margin-top:22px">Anything to tell your therapist?</p>'}</div><div class="bottom">${voice(todaysNotes().length ? '<b>“Done”</b>' : '<b>“Note”</b> or <b>“Done”</b>')}<button class="cta" onclick="App.log()">Done</button><button class="cta second" onclick="App.addNote()">${ico('mic')} ${todaysNotes().length ? 'Add another note' : 'Add a note'}</button></div></div>`;
+    case 'done': return `<div class="stage">${top('')}<div class="body center"><div class="check">${ico('check', 56)}</div><h1>All done for today</h1><p class="sub">Everything is saved.</p>${todaysNotes().length ? `<div class="note" style="text-align:left">${ico('note', 20)} “${esc(todaysNotes().at(-1).note)}”<div class="sub" style="margin-top:6px">Note saved</div></div>` : '<p class="sub" style="margin-top:22px">Anything to tell your therapist?</p>'}</div><div class="bottom">${voice(todaysNotes().length ? '<b>“Done”</b>' : '<b>“Note”</b> or <b>“Done”</b>')}<button class="cta" onclick="App.log()">Done</button><button class="cta second" onclick="App.addNote()">${ico('note')} ${todaysNotes().length ? 'Add another note' : 'Add a note'}</button></div></div>`;
     case 'log': {
       const t = new Date(), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
       const days = [...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
       const has = d => s.entries.some(x => new Date(x.at).toDateString() === d.toDateString());
       const list = todays(), active = days.filter(d => d <= t && has(d)).length;
-      return `<div class="stage">${top('',{tabbed:true})}<div class="body"><div class="titlebar"><h1>My log</h1><div class="hacts"><button class="pillbtn" onclick="App.share()" ${list.length || todaysNotes().length ? '' : 'disabled'} aria-label="Send to my therapist">${ico('send', 20)} Send</button></div></div><p class="log-sum">${active} of 7 days this week</p><div class="week">${days.map(d => `<div class="${d.toDateString() === today() ? 'today' : ''} ${has(d) ? 'has' : ''}">${'MTWTFSS'[(d.getDay() + 6) % 7]}<span>${d.getDate()}</span></div>`).join('')}</div><h2 class="home-heading">Today</h2><ul class="list" style="margin-top:0">${list.length ? list.map(x => `<li><div class="n">${ico('check', 20)}</div><div><b>${esc(x.exercise)}</b><small>${x.done ?? '—'} ${x.countEstimated ? 'estimated by camera' : x.source==='user-confirmed' ? 'confirmed by me' : 'done'} · ${({ easy:'easy', ok:'felt fine', hard:'hard' })[x.effort] || 'feeling not given'}${x.pain && x.pain !== 'none' ? ` · pain: ${x.pain}` : ''} · ${new Date(x.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</small></div></li>`).join('') : '<li><div><b>Nothing yet today</b></div></li>'}</ul><div class="sechead"><h2 class="home-heading">Notes</h2><button class="addpill" onclick="App.addNote()" aria-label="Add a note">${ico('plus', 18)} Add</button></div>${todaysNotes().length ? `<ul class="list" style="margin-top:0">${todaysNotes().map(n => `<li><div class="n">${ico('note', 20)}</div><div><small>${new Date(n.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</small><b class="notetext">“${esc(n.note)}”</b></div></li>`).join('')}</ul>` : '<p class="sub notes-empty">No notes yet</p>'}</div>${tabs('log')}</div>`;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body"><div class="titlebar"><h1>My log</h1><div class="hacts"><button class="pillbtn" onclick="App.share()" ${list.length || todaysNotes().length ? '' : 'disabled'} aria-label="Send to my therapist">${ico('send', 20)} Send</button></div></div><p class="log-sum">${active} of 7 days this week</p><div class="week">${days.map(d => `<div class="${d.toDateString() === today() ? 'today' : ''} ${has(d) ? 'has' : ''}">${'MTWTFSS'[(d.getDay() + 6) % 7]}<span>${d.getDate()}</span></div>`).join('')}</div><h2 class="home-heading">Today</h2><ul class="list" style="margin-top:0">${list.length ? list.map(x => `<li><div class="n">${ico('check', 20)}</div><div><b>${esc(x.exercise)}</b><small>${x.done ?? '—'} ${x.countEstimated ? 'estimated by camera' : x.source==='user-confirmed' ? 'confirmed by me' : 'done'} · ${({ easy:'easy', ok:'felt fine', hard:'hard' })[x.effort] || 'feeling not given'}${x.pain && x.pain !== 'none' ? ` · pain: ${x.pain}` : ''} · ${new Date(x.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</small></div></li>`).join('') : '<li><div><b>Nothing yet today</b></div></li>'}</ul><div class="sechead"><h2 class="home-heading">Notes</h2><button class="addpill" onclick="App.addNote()" aria-label="Add a note">${ico('plus', 18)} Add</button></div>${todaysNotes().length ? `<ul class="list" style="margin-top:0">${todaysNotes().map(n => `<li class="note-row"><div class="n">${ico('note', 20)}</div><div class="note-content"><small>${new Date(n.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</small><b class="notetext">“${esc(n.note)}”</b></div><button class="round" onclick="App.addNote(${s.notes.indexOf(n)})" aria-label="Edit note">${ico('edit', 20)}</button></li>`).join('')}</ul>` : '<p class="sub notes-empty">No notes yet</p>'}</div>${tabs('log')}</div>`;
     }
     case 'share': {
       const r = s.summaryRes;
@@ -1636,9 +1665,15 @@ function syncVideo() {
 }
 function render() {
   parkVideo();
-  const focusId = document.activeElement?.id;  // keep keyboard/screen-reader focus (e.g. the area sheet title) across rebuilds
+  const active = document.activeElement;
+  const selection = active?.id === 'noteText' ? [active.selectionStart, active.selectionEnd] : null;
+  const focusId = active?.id;  // keep keyboard/screen-reader focus (e.g. the area sheet title) across rebuilds
   document.getElementById('phone').innerHTML = `<div style="height:100%">${view()}</div>${voiceLayer()}`;
-  if (focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
+  if (focusId) {
+    const focused = document.getElementById(focusId);
+    focused?.focus({ preventScroll: true });
+    if (selection) focused?.setSelectionRange(...selection);
+  }
   syncOrbs(); syncVideo(); fitLibrarySel();
   const feedbackBox = document.querySelector('.review-feedback');
   if (!feedbackBox?.contains(document.activeElement)) resumeReviewFeedback('focus');
@@ -1687,8 +1722,8 @@ function listen(handler, fromTap = false) {
   try {
     const r = new R(); r.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
     recog = r; s.listening = true; s.micError = null; s.lastHeard = ''; if (s.vmOpen) s.vm.phase = 'listening';
-    r.onresult = ev => { const t = ev.results[0][0].transcript; s.lastHeard = t; stopListening(); const f = expect; expect = null; f && f(t); if (s.lastHeard) render(); };
-    r.onerror = ev => { s.micError = ev.error || 'unknown'; stopListening(); if (s.vmOpen) { s.vm.phase = 'tap'; } render(); };
+    r.onresult = ev => { if (recog !== r) return; const t = ev.results[0][0].transcript; s.lastHeard = t; stopListening(); const f = expect; expect = null; f && f(t); if (s.lastHeard) render(); };
+    r.onerror = ev => { if (recog !== r) return; s.micError = ev.error || 'unknown'; stopListening(); if (s.vmOpen) { s.vm.phase = 'tap'; } render(); };
     r.onend = () => { if (recog === r) { stopListening(); if (s.vmOpen && s.vm.phase === 'listening') s.vm.phase = 'tap'; render(); } };
     r.start(); render(); orbMicStart();
   } catch (e) { s.micError = 'not-allowed'; stopListening(); render(); }
@@ -1809,7 +1844,7 @@ function srcBlock(c) {
 }
 function planSourceLine() {
   const src = s.source || {}, bits = [src.clinic, src.issued].filter(Boolean), st = s.planCheck?.status;
-  return `<p class="sub" style="margin-top:4px">${bits.length ? esc('From ' + bits.join(' · ')) : "From my therapist's sheet"}</p>${st === 'unsure' ? `<button class="src-chip warn" onclick="App.confirmCurrent('plan')">Not yet confirmed as my current plan</button>` : st === 'yes' ? `<span class="src-chip">${ico('check', 16)} I confirmed this is my plan</span>` : ''}`;
+  return `<p class="sub" style="margin-top:4px">${s.photos.includes(EXAMPLE_SHEET) ? 'Fictional example sheet' : bits.length ? esc('From ' + bits.join(' · ')) : "From my therapist's sheet"}</p>${st === 'unsure' ? `<button class="src-chip warn" onclick="App.confirmCurrent('plan')">Not yet confirmed as my current plan</button>` : st === 'yes' ? `<span class="src-chip">${ico('check', 16)} I confirmed this is my plan</span>` : ''}`;
 }
 function cleanSource(x) {
   if (!x || typeof x !== 'object') return null;
@@ -2003,11 +2038,41 @@ window.App = {
   lib(id) { const l = libById(id); if (!l) return; stopListening(); s.libFrom = s.screen === 'liblist' || (s.screen === 'libitem' && s.libFrom === 'list') ? 'list' : 'map'; if (s.screen === 'library' && s.libSel) s.libScope = s.libSel; s.libItem = id; s.libSel = null; s.videoOn = null; go('libitem'); const mine = onPlan(l); speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} ${l.steps?.length ? 'Say read it, to hear how.' : 'Tap Watch video to see how.'}`, () => s.voiceMode && listen(command)); },
   hear() { stopListening(); const l = libById(s.libItem); if (l?.steps?.length) speak(`${l.name}. ${l.steps.join(' ')}`, () => listen(command), true); else if (l) speak(`${l.name}. Tap Watch video to see how it is done.`, () => listen(command), true); },
   askAbout() { stopListening(); const l = libById(s.libItem); if (!l) return; const q = `Can I do ${l.name.toLowerCase()}?`; if (!s.notes.some(n => n.note === q && new Date(n.at).toDateString() === today())) { s.notes.push({ note: q, at: new Date().toISOString() }); persist(); } s.notice = 'Added to My log for your therapist.'; render(); speak('I added that question for your therapist.'); },
-  addNote() { stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.noteFrom = s.screen; s.noteDraft = ''; s.vmOpen = false; go('note'); App.recordNote(); },
-  recordNote() { if (s.screen !== 'note') return; s.noteDraft = ''; s.micError = null; listen(t => { if (s.screen !== 'note') return; s.noteDraft = t.trim(); render(); }, true); },
+  addNote(index = null) {
+    const existing = index === null ? null : s.notes[index];
+    if (index !== null && !existing) return;
+    stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel();
+    s.noteFrom = s.screen; s.noteIndex = index; s.noteDraft = existing?.note || ''; s.noteDictated = false;
+    s.vmOpen = false; go('note');
+  },
+  updateNote(text) {
+    s.noteDraft = text;
+    document.getElementById('noteSave').disabled = !text.trim();
+  },
+  recordNote() {
+    if (s.screen !== 'note' || s.listening) return;
+    s.micError = null;
+    listen(t => {
+      if (s.screen !== 'note' || !t.trim()) return;
+      const spoken = t.trim();
+      s.noteDraft = s.noteDraft.trim() ? `${s.noteDraft.trimEnd()}\n${spoken}` : spoken;
+      s.noteDictated = true; s.lastHeard = ''; render();
+    }, true);
+  },
   stopNote() { if (recog) { try { recog.stop(); } catch { stopListening(); } } render(); },
-  saveNote() { if (s.screen !== 'note' || !s.noteDraft.trim()) return; stopListening(); s.notes.push({ note:s.noteDraft.trim(), source:'voice', at:new Date().toISOString() }); persist(); s.noteDraft = ''; go(s.noteFrom === 'done' ? 'done' : 'log'); },
-  cancelNote() { stopListening(); s.noteDraft = ''; go(s.noteFrom === 'done' ? 'done' : 'log'); },
+  saveNote() {
+    const note = s.noteDraft.trim();
+    if (s.screen !== 'note' || !note) return;
+    stopListening(); expect = null;
+    const previous = s.notes;
+    s.notes = s.noteIndex === null ? [...previous, { note, source:s.noteDictated ? 'voice' : 'typed', at:new Date().toISOString() }] :
+      previous.map((n, i) => i === s.noteIndex ? { ...n, note } : n);
+    if (!persist()) {
+      s.notes = previous; s.notice = 'Could not save your note. Try again.'; render(); return;
+    }
+    App.cancelNote();
+  },
+  cancelNote() { stopListening(); expect = null; s.noteDraft = ''; s.noteIndex = null; go(s.noteFrom === 'done' ? 'done' : 'log'); },
   tab(k) { stopListening(); stopCamera(); if (k === 'library') { s.libSel = null; s.videoOn = null; } go(k === 'today' ? (s.plan ? 'ready' : 'add') : k); speak({ library: 'Tap a body area, or say knee, hip or shoulder.', today: allDoneToday() ? 'All done for today.' : s.plan ? 'Say start when you are ready.' : 'Show me your exercise sheet.', plan: 'Here is your plan.', log: 'Here is your log.' }[k]); },
   home() { stopCamera(); stopListening(); go(s.plan ? 'ready' : 'add'); speak(s.plan ? 'Say start when you are ready.' : 'Show me your exercise sheet.'); },
   sayName() { stopListening(); beginReview([], [], {ok:true,route:'local-rule',simulated:false}, true); App.newExercise(); },
