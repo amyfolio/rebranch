@@ -755,20 +755,13 @@ const oldExamplePlan = [
   EXAMPLE_PLAN[1]
 ];
 const exampleEntry = e => ({ ...e, holdSeconds:null, side:null, notes:'', unclear:[], page:1 });
-// Only migrate the original, unedited sample. A saved scan or edited plan always takes precedence.
-const oldExample = !REVIEW && !store.activeScanId && !store.reviewDraft && store.planRes?.simulated === true &&
-  store.planRes.route === 'local-rule' && store.photos?.length === 1 && store.photos[0] === 'test-sheets/1-clinic-printout.jpg' &&
-  Array.isArray(store.plan) && store.plan.length === oldExamplePlan.length && store.plan.every((e, i) => {
+const isOldExample = saved => saved?.planRes?.simulated === true && saved.planRes.route === 'local-rule' &&
+  saved.photos?.length === 1 && saved.photos[0] === 'test-sheets/1-clinic-printout.jpg' &&
+  Array.isArray(saved.plan) && saved.plan.length === oldExamplePlan.length && saved.plan.every((e, i) => {
     const expected = exampleEntry(oldExamplePlan[i]);
     return !e.askTherapist && Object.keys(expected).every(k =>
       k === 'unclear' ? Array.isArray(e.unclear) && !e.unclear.length : e[k] === expected[k]);
   });
-if (oldExample) {
-  store.plan = EXAMPLE_PLAN.map(exampleEntry);
-  store.photos = [EXAMPLE_SHEET];
-  store.entries = (store.entries || []).filter(e => !(e.simulated === true && /^fictional-/.test(e.sessionId || '') &&
-    oldExamplePlan.some(x => x.name === e.exercise) && !EXAMPLE_PLAN.some(x => x.name === e.exercise)));
-}
 // The starter plan is a fictional example. Importing a personal sheet replaces it.
 if (!REVIEW && !store.plan?.length) {
   const at = (daysAgo, hour = 9) => {
@@ -854,6 +847,21 @@ async function scanRead(storeName,id) {
     const tx = db.transaction(storeName,'readonly'), req = id ? tx.objectStore(storeName).get(id) : tx.objectStore(storeName).getAll();
     req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
   });
+}
+async function migrateLegacyExample() {
+  if (REVIEW || s.reviewing || !isOldExample(s)) return;
+  if (s.activeScanId) {
+    // Earlier versions also gave the starter sheet a saved record on first launch.
+    const [header, content] = await Promise.all([
+      scanRead('headers', s.activeScanId),
+      scanRead('contents', s.activeScanId)
+    ]).catch(() => []);
+    if (header?.scannedAt !== null || !isOldExample(content)) return;
+  }
+  s.plan = EXAMPLE_PLAN.map(exampleEntry);
+  s.photos = [EXAMPLE_SHEET];
+  s.entries = s.entries.filter(e => !(e.simulated === true && /^fictional-/.test(e.sessionId || '') &&
+    oldExamplePlan.some(x => x.name === e.exercise) && !EXAMPLE_PLAN.some(x => x.name === e.exercise)));
 }
 async function scanPreview(photo) {
   if (!photo) return null;
@@ -2236,6 +2244,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 document.addEventListener('visibilitychange', () => { if (document.hidden && s.screen === 'exercise' && !s.paused) { App.pause(); } else if (!document.hidden && s.screen === 'exercise') lockScreen(); });
 
 await aiReady;
+await migrateLegacyExample();
 await loadScanHistory();
 s.screen = params.get('onboarding') === '1' || !s.onboarded ? 'welcome' : s.reviewing ? 'readback' : s.plan ? 'ready' : 'add';
 if (!REVIEW) persist();

@@ -339,11 +339,31 @@ with sync_playwright() as p:
          entries=[dict(exercise=legacy_names[1], simulated=True, sessionId="fictional-today"),
                   dict(exercise=legacy_names[1], at="2026-11-30T08:00:00.000Z", sessionId="personal-session")]),
          [legacy_names[0], legacy_names[3]]),
+        ("Automatically archived example", dict(onboarded=True, plan=legacy_plan, photos=["test-sheets/1-clinic-printout.jpg"],
+         planRes=dict(simulated=True, route="local-rule"), activeScanId="archived-example"), [legacy_names[0], legacy_names[3]]),
         ("Existing saved personal plan", dict(onboarded=True, plan=legacy_plan, photos=["test-sheets/1-clinic-printout.jpg"],
          planRes=dict(simulated=True, route="local-rule"), activeScanId="saved-personal-scan"), legacy_names),
     ):
         audit = b.new_page()
-        audit.add_init_script(f"localStorage.setItem('pp-app-v1', {json.dumps(json.dumps(stored))})")
+        audit.add_init_script(f"if (!localStorage.getItem('pp-app-v1')) localStorage.setItem('pp-app-v1', {json.dumps(json.dumps(stored))})")
+        if stored.get("activeScanId"):
+            audit.goto(URL.split("index.html")[0] + "test-sheets/index.html")
+            audit.evaluate("""data => new Promise((resolve, reject) => {
+                const open = indexedDB.open('planpocket-sheet-history', 1);
+                open.onupgradeneeded = () => {
+                    open.result.createObjectStore('headers', {keyPath:'id'});
+                    open.result.createObjectStore('contents', {keyPath:'id'});
+                };
+                open.onerror = () => reject(open.error);
+                open.onsuccess = () => {
+                    const db = open.result, tx = db.transaction(['headers', 'contents'], 'readwrite');
+                    const id = data.activeScanId, now = new Date().toISOString();
+                    tx.objectStore('headers').put({id, scannedAt:id === 'archived-example' ? null : now, savedAt:now, exercises:4, pages:1});
+                    tx.objectStore('contents').put({id, plan:data.plan, photos:data.photos, planRes:data.planRes});
+                    tx.oncomplete = () => { db.close(); resolve(); };
+                    tx.onerror = () => { db.close(); reject(tx.error); };
+                };
+            })""", stored)
         audit.goto(URL.replace("&review=1", "&nosw=1")); audit.wait_for_function("window.App&&App._ready")
         actual = audit.locator(".home-list b").all_text_contents()
         check(f"{label}: Today matches the expected plan", set(actual) == set(expected) and len(actual) == len(expected))
@@ -352,6 +372,12 @@ with sync_playwright() as p:
             audit.evaluate("App.tab('plan')")
             audit.wait_for_function("document.querySelector('.mysheet img')?.naturalWidth > 0")
             check("Migrated example opens the matching two-exercise sheet", audit.locator(".mysheet img").get_attribute("src") == "test-sheets/example-plan.svg")
+        if label == "Automatically archived example":
+            audit.reload(); audit.wait_for_function("window.App&&App._ready")
+            check("Archived example updates its existing saved sheet across reloads", audit.evaluate("""() => {
+                const {scans, activeScanId} = App._state;
+                return scans.length === 1 && scans[0].id === activeScanId && activeScanId === 'archived-example' && scans[0].exercises === 2;
+            }"""))
         audit.close()
     check("No page errors", not errors)
     if errors: print(errors)
