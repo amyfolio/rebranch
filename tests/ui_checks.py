@@ -294,10 +294,7 @@ with sync_playwright() as p:
     check("Routine: ends by itself, all saved, voice off again", len(st()["entries"]) == 2 and not st()["routine"])
     pg.evaluate("App._state.screen='saved'; App._state.idx=0")
     pg.evaluate("async()=>{await App.resetAll(); App.libList('all')}"); pg.locator("#phone .lib li", has_text="Sit to stand").click(); pg.wait_for_function("App._state.screen==='libitem'")
-    d1 = pg.evaluate("[...document.querySelectorAll('#phone .library-demo svg.figure [data-a]')].map(p=>p.getAttribute('d')).join()"); pg.wait_for_timeout(700)
-    d2 = pg.evaluate("[...document.querySelectorAll('#phone .library-demo svg.figure [data-a]')].map(p=>p.getAttribute('d')).join()")
-    check("Library: demo figure actually moves", bool(d1) and d1 != d2)
-    pg.wait_for_timeout(900); shot("27-demo-figure-moving")
+    check("Library: source video preview replaces the exercise drawing", pg.locator(".video-poster img").count() == 1 and pg.locator("svg.figure").count() == 0)
     from pose_checks import run_pose_checks
     run_pose_checks(pg, check, shot)
     # ---------- responsive: desktop sidebar (>=761px) vs phone tab pill ----------
@@ -333,14 +330,17 @@ with sync_playwright() as p:
     legacy_plan = [dict(name=name, sets=sets, reps=reps, holdSeconds=None, side=None, notes="", unclear=[], page=1)
                    for name, sets, reps in zip(legacy_names, (2, 2, 1, 3), (10, 12, 15, 8))]
     for label, stored, expected in (
-        ("Fresh example", {"onboarded": True}, [legacy_names[0], legacy_names[3]]),
+        ("Fresh install", {"onboarded": True}, []),
         ("Legacy untouched example", dict(onboarded=True, plan=legacy_plan, photos=["test-sheets/1-clinic-printout.jpg"],
          planRes=dict(simulated=True, route="local-rule"),
          entries=[dict(exercise=legacy_names[1], simulated=True, sessionId="fictional-today"),
                   dict(exercise=legacy_names[1], at="2026-11-30T08:00:00.000Z", sessionId="personal-session")]),
-         [legacy_names[0], legacy_names[3]]),
+         []),
         ("Automatically archived example", dict(onboarded=True, plan=legacy_plan, photos=["test-sheets/1-clinic-printout.jpg"],
-         planRes=dict(simulated=True, route="local-rule"), activeScanId="archived-example"), [legacy_names[0], legacy_names[3]]),
+         planRes=dict(simulated=True, route="local-rule"), activeScanId="archived-example"), []),
+        ("Archived example with open review", dict(onboarded=True, plan=[legacy_plan[0], legacy_plan[3]], photos=["test-sheets/example-plan.svg"],
+         planRes=dict(simulated=True, route="local-rule"), activeScanId="archived-example",
+         reviewDraft=dict(plan=legacy_plan, photos=["test-sheets/1-clinic-printout.jpg"], planRes=dict(simulated=True, route="local-rule"), reviewIsNew=False)), []),
         ("Existing saved personal plan", dict(onboarded=True, plan=legacy_plan, photos=["test-sheets/1-clinic-printout.jpg"],
          planRes=dict(simulated=True, route="local-rule"), activeScanId="saved-personal-scan"), legacy_names),
     ):
@@ -367,17 +367,16 @@ with sync_playwright() as p:
         audit.goto(URL.replace("&review=1", "&nosw=1")); audit.wait_for_function("window.App&&App._ready")
         actual = audit.locator(".home-list b").all_text_contents()
         check(f"{label}: Today matches the expected plan", set(actual) == set(expected) and len(actual) == len(expected))
+        if not expected:
+            check(f"{label}: Published NHS handout is available without an active exercise plan",
+                  audit.get_by_role("link", name="View NHS stroke exercise handout (PDF)").count() == 1 and
+                  audit.evaluate("App._state.plan === null && !App._state.reviewing"))
         if label == "Legacy untouched example":
             check("Old fictional log rows are removed while personal history is kept", audit.evaluate("App._state.entries.map(x=>x.sessionId)") == ["personal-session"])
-            audit.evaluate("App.tab('plan')")
-            audit.wait_for_function("document.querySelector('.mysheet img')?.naturalWidth > 0")
-            check("Migrated example opens the matching two-exercise sheet", audit.locator(".mysheet img").get_attribute("src") == "test-sheets/example-plan.svg")
-        if label == "Automatically archived example":
+        if label.startswith(("Automatically archived", "Archived example")):
             audit.reload(); audit.wait_for_function("window.App&&App._ready")
-            check("Archived example updates its existing saved sheet across reloads", audit.evaluate("""() => {
-                const {scans, activeScanId} = App._state;
-                return scans.length === 1 && scans[0].id === activeScanId && activeScanId === 'archived-example' && scans[0].exercises === 2;
-            }"""))
+            check("Archived example stays out of saved sheets across reloads",
+                  audit.evaluate("App._state.scans.length === 0 && App._state.activeScanId === null"))
         audit.close()
     check("No page errors", not errors)
     if errors: print(errors)

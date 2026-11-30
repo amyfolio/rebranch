@@ -4,7 +4,7 @@ then: python tests/webkit_checks.py   (needs: python -m playwright install webki
 import time
 from playwright.sync_api import sync_playwright
 
-URL = "http://127.0.0.1:8765/app/index.html?ai=mock&demo=1"
+URL = "http://127.0.0.1:8765/app/index.html?ai=mock"
 CENTRED = """(sel)=>{const c=document.querySelector(sel+' .orbgl'),h=document.querySelector(sel);if(!c||!h)return null;
  const r=c.getBoundingClientRect(),q=h.getBoundingClientRect();
  return Math.abs((r.x+r.width/2)-(q.x+q.width/2))<2 && Math.abs((r.y+r.height/2)-(q.y+q.height/2))<2 && Math.abs(r.width-r.height)<2}"""
@@ -14,7 +14,7 @@ def check(name, ok): results.append(ok); print(("PASS " if ok else "FAIL ") + na
 with sync_playwright() as p:
     b = p.webkit.launch(); ctx = b.new_context(**p.devices['iPhone 13']); pg = ctx.new_page()
     pg.goto(URL); pg.wait_for_function("window.App && App._ready", timeout=30000)
-    pg.evaluate("App._go('ready')"); time.sleep(1)
+    pg.evaluate("App._state.plan=[{name:'Heel slide',sets:1,reps:3}]; App._go('ready')"); time.sleep(1)
     check("Tab bar: orb canvas is square and centred on the mic button", pg.evaluate(CENTRED, ".tab-mic"))
     check("Tab bar: all four tab buttons visible", pg.evaluate("[...document.querySelectorAll('.tabs .tabpill button')].length") == 4)
     pg.evaluate("App.voice()"); time.sleep(.6)

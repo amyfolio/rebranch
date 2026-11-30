@@ -23,9 +23,10 @@ for src, dst in files.items():
         text = (root / src).read_text(encoding='utf-8')
         assert 'FIREBASE_APPCHECK_DEBUG_TOKEN =' not in text and 'debugToken' not in text, f'debug token reference in {src}'
     (out / dst).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(root / src, out / dst)
-for sheet in (root / 'app/test-sheets').glob('*'):  # fictional sheets only
-    for d in (out / 'test-sheets', out / 'app/test-sheets'):
-        d.mkdir(parents=True, exist_ok=True); shutil.copyfile(sheet, d / sheet.name)
+if not args.rebranch:
+    for sheet in (root / 'app/test-sheets').glob('*'):  # private preview test fixtures
+        for d in (out / 'test-sheets', out / 'app/test-sheets'):
+            d.mkdir(parents=True, exist_ok=True); shutil.copyfile(sheet, d / sheet.name)
 legacy = '<!doctype html><meta charset="utf-8"><title>Rebranch</title><script>location.replace("/app/"+location.search)</script><a href="/app/">Open Rebranch</a>'
 (out / 'prototype/app-v1').mkdir(parents=True, exist_ok=True); (out / 'prototype/app-v1/index.html').write_text(legacy, encoding='utf-8')
 if args.rebranch:
