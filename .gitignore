@@ -13,9 +13,6 @@
 !/docs/
 !/brand/
 /brand/*
-!/brand/rebranch-symbol-v1*.svg
-!/brand/rebranch-symbol-v1*.png
-!/brand/rebranch-lockup-v1.*
 !/brand/rebranch-app-icon-v2.png
 !/tools/
 /tools/*
