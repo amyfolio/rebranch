@@ -15,7 +15,7 @@ if out.resolve() != out:
 if out.exists(): shutil.rmtree(out)
 files = {f'app/{n}': f'app/{n}' for n in ('index.html', 'sw.js', 'voice-orb.js', 'manifest.webmanifest')}
 files.update({f'app/icons/{f.name}': f'app/icons/{f.name}' for f in (root / 'app/icons').glob('*.png')})
-files.update({f'app/img/{f.name}': f'app/img/{f.name}' for f in (root / 'app/img').glob('*') if f.suffix in ('.png', '.webp')})
+files.update({f'app/{f.relative_to(root / "app").as_posix()}': f'app/{f.relative_to(root / "app").as_posix()}' for f in (root / 'app/img').rglob('*') if f.suffix in ('.png', '.webp')})
 for n in ['rebranch-ai.js', 'rebranch-ai.mock.js', 'client.js', 'schemas.js', 'config.js']:
     files[f'ai/{n}'] = f'ai/{n}'
 for src, dst in files.items():
