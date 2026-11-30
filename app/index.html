@@ -647,6 +647,22 @@ h1{letter-spacing:-.02em}
 .pick-search input{flex:1;min-width:0;border:0;background:none;font:500 19px var(--font);color:var(--ink);outline:none}
 .pick-areas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin:12px -24px 4px;padding-left:24px;padding-right:24px;scrollbar-width:none}
 .pick-areas button{flex:none;min-height:44px;font-size:16px}
+.pick-list li[hidden]{display:none}
+.pick-areas button.on{background:var(--accent);color:var(--accent-ink)}
+.pick-sheet{gap:10px;max-height:80%;overflow:auto}
+.plan-dest{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;min-height:64px;padding:8px 14px;border-radius:18px;background:rgba(255,255,255,.7);cursor:pointer}
+.plan-dest:focus-visible{outline:3px solid var(--accent)}
+.plan-dest b{display:block;font-size:19px}.plan-dest small{color:var(--soft);font-size:15px}
+.pd-ico{width:44px;height:44px;border-radius:14px;background:var(--tint);display:grid;place-items:center;color:var(--accent);flex:none}
+.plan-dest.new b{color:var(--accent)}
+.plan-name{min-height:56px;border-radius:16px;border:1px solid var(--line);padding:0 16px;font:500 19px var(--font);background:#fff;color:var(--ink)}
+.name-ideas{display:flex;flex-wrap:wrap;gap:8px}
+.name-ideas button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.7);font:600 16px var(--font);color:var(--ink);cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:60;display:flex;align-items:center;gap:10px;width:max-content;max-width:min(440px,calc(100vw - 32px));padding:14px 20px;border-radius:26px;background:rgba(16,44,52,.94);color:#fff;font:600 17px var(--font);box-shadow:0 10px 30px rgba(0,0,0,.18);transition:opacity .2s ease,transform .2s ease}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{all:unset;margin-left:6px;padding:8px 12px;border-radius:16px;color:#9fe7df;font-weight:700;cursor:pointer}
+.toast button:focus-visible{outline:2px solid #9fe7df}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
 .pick-list li.sel{outline:2px solid var(--accent);outline-offset:-2px}
 .pick-list li.inplan{opacity:.55}
 .pick-list li button{position:relative}
@@ -672,6 +688,7 @@ h1{letter-spacing:-.02em}
 <body>
 <div class="wrap">
   <main id="phone" aria-live="polite"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <input type="file" id="pick" accept="image/jpeg,image/png,application/pdf" multiple hidden onchange="App.picked(this.files); this.value=''">
   <aside id="review" aria-label="Reviewer controls (not part of the app)">
     <h3><button class="review-min" onclick="this.closest('#review').classList.toggle('min')" aria-label="Show or hide reviewer controls" style="display:none">&#8646;</button> Reviewer controls — not part of the app</h3>
@@ -785,7 +802,7 @@ const isRetiredExample = saved => {
 };
 if (!REVIEW) store.notes = (store.notes || []).filter(n => n.source || n.note !== 'The chair exercise felt easier today. Can we review my knee extension at my next visit?');
 const s = {
-  screen: 'add', routine: false, voiceMode: false, vmOpen: false, voiceOK: store.voiceOK === true, vm: { phase: 'idle', said: '', reply: '', card: null, muted: false, confirm: null, consent: false }, onboarded: store.onboarded === true, micOK: null, cloudOK: store.cloudOK === true, pages: [], libArea: 'All', libItem: null, libSel: null, libScope: 'all', libFrom: 'map', videoOn: null, photos: store.photos || [], notes: store.notes || [], viewing: null, afterConsent: null, inc: { did: true, felt: true, notes: true }, plan: store.plan || null, planRes: store.planRes || null, entries: store.entries || [],
+  screen: 'add', routine: false, voiceMode: false, vmOpen: false, voiceOK: store.voiceOK === true, vm: { phase: 'idle', said: '', reply: '', card: null, muted: false, confirm: null, consent: false }, onboarded: store.onboarded === true, micOK: null, cloudOK: store.cloudOK === true, pages: [], libArea: 'All', libItem: null, libSel: null, libScope: 'all', libFrom: 'map', videoOn: null, photos: store.photos || [], notes: store.notes || [], routines: Array.isArray(store.routines) ? store.routines : null, viewing: null, afterConsent: null, inc: { did: true, felt: true, notes: true }, plan: store.plan || null, planRes: store.planRes || null, entries: store.entries || [],
   card: 0, asking: null, heard: '', found: false, notice: '', noteDraft:'', noteFrom:'log', noteIndex:null, noteDictated:false,
   reviewing:false, reviewBackup:null, reviewRemoved:null, reviewFilter:'all', editDraft:null, editNew:false, editField:null,
   activeScanId:store.activeScanId || null, source:store.source || null, planCheck:store.planCheck || null, currentFrom:'ready', reviewIsNew:false, savingReview:false, planView:'exercises', scans:[], openedScan:null, scanPage:null, scanError:'',
@@ -828,7 +845,7 @@ if (store.reviewDraft?.plan) {
 }
 function persist() {
   const saved = s.reviewing && s.reviewBackup ? s.reviewBackup : s;
-  try { localStorage.setItem(KEY, JSON.stringify({ demoSeeded: DEMO, voiceOK:s.voiceOK === true, onboarded:s.onboarded === true, cloudOK:s.cloudOK === true, activeScanId:saved.activeScanId, photos:saved.photos, notes:s.notes, plan:saved.plan, planRes:resultMeta(saved.planRes), entries:s.entries, source:s.source || null, planCheck:s.planCheck || null, reviewDraft:s.reviewing ? {plan:s.plan, photos:s.photos, planRes:resultMeta(s.planRes),reviewIsNew:s.reviewIsNew} : null })); return true; } catch { return false; }
+  try { localStorage.setItem(KEY, JSON.stringify({ demoSeeded: DEMO, voiceOK:s.voiceOK === true, onboarded:s.onboarded === true, cloudOK:s.cloudOK === true, activeScanId:saved.activeScanId, photos:saved.photos, notes:s.notes, routines:s.routines, plan:saved.plan, planRes:resultMeta(saved.planRes), entries:s.entries, source:s.source || null, planCheck:s.planCheck || null, reviewDraft:s.reviewing ? {plan:s.plan, photos:s.photos, planRes:resultMeta(s.planRes),reviewIsNew:s.reviewIsNew} : null })); return true; } catch { return false; }
 }
 
 // Scan history uses IndexedDB; settings/localStorage retain only the current plan.
@@ -1070,18 +1087,21 @@ function dose(e) {
   return p.join(', ');
 }
 // Morning and evening routines: library-built rows carry slot; sheet rows without one count for both.
-const SLOTS = { morning:'Morning', evening:'Evening' };
+const DEFAULT_PLANS = [['morning', 'Morning'], ['evening', 'Evening']];
+const planList = () => (Array.isArray(s.routines) && s.routines.length ? s.routines : DEFAULT_PLANS);
+const planName = id => planList().find(([k]) => k === id)?.[1];
+const planIcon = (k, size = 22) => ico(k === 'morning' ? 'sun' : k === 'evening' ? 'moon' : 'list', size);
 const slotNow = () => new Date().getHours() < 14 ? 'morning' : 'evening';
-const hasSlots = () => (s.plan || []).some(e => SLOTS[e.slot]);
+const hasSlots = () => (s.plan || []).some(e => planName(e.slot));
 const ready = e => !e.askTherapist && (e.reps || e.holdSeconds);
 function activeSlot() {
   if (!hasSlots()) return null;
-  if (SLOTS[s.slotView]) return s.slotView;
+  if (planName(s.slotView)) return s.slotView;
   const now = slotNow(), other = now === 'morning' ? 'evening' : 'morning';
   const has = k => (s.plan || []).some(e => e.slot === k && ready(e));
   return has(now) || !has(other) ? now : other;
 }
-const playable = () => { const sl = activeSlot(); return (s.plan || []).filter(e => ready(e) && (!sl || !SLOTS[e.slot] || e.slot === sl)); };
+const playable = () => { const sl = activeSlot(); return (s.plan || []).filter(e => ready(e) && (!sl || !planName(e.slot) || e.slot === sl)); };
 const isOwn = e => !!(e?.libId || e?.toldBy);
 const ex = () => playable()[s.idx];
 const nextPendingIndex = () => playable().findIndex((e, i) => i > s.idx && (s.redo || !doneToday(e)));
@@ -1104,16 +1124,16 @@ function ptop() {
 function sessionActions() {
   return '<div class="session-actions"><button class="cta second" onclick="App.skipEx()">Skip exercise</button><button class="cta second" onclick="App.finish()">Exit routine</button></div>';
 }
-const slotList = k => (s.plan || []).filter(e => ready(e) && (!SLOTS[e.slot] || e.slot === k));
+const slotList = k => (s.plan || []).filter(e => ready(e) && (!planName(e.slot) || e.slot === k));
 const slotDone = k => !(s.plan || []).some(e => e.slot === k) || (slotList(k).length > 0 && slotList(k).every(doneToday));
 function slotCard(k) {
   const list = slotList(k), done = list.filter(doneToday).length, finished = list.length > 0 && done === list.length;
   const rows = [...list.filter(x => !doneToday(x)), ...list.filter(doneToday)];
-  return `<section class="card home-routine slot-card" aria-label="${SLOTS[k]} routine"><div class="home-count"><h2>${ico(k === 'morning' ? 'sun' : 'moon', 22)} ${SLOTS[k]}</h2><span>${done} of ${list.length} done</span></div><div class="home-progress" role="progressbar" aria-label="${SLOTS[k]} exercises completed" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${done}"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div>${!list.length ? `<p class="sub">Reps not set yet</p><button class="cta second" onclick="App.tab('plan')">${ico('sheet', 22)} Set reps in My plan</button>` : finished ? `<p class="sub">${SLOTS[k]} routine done</p>` : `<button class="cta ${k === slotNow() ? '' : 'second'}" onclick="App.startSlot('${k}')">${ico('play', 22)} ${done ? 'Keep going' : `Start ${SLOTS[k].toLowerCase()} routine`}</button>`}${rows.length ? `<ul class="list home-list" aria-label="${SLOTS[k]} exercises">${rows.map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.startSlot('${k}', ${list.indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</section>`;
+  return `<section class="card home-routine slot-card" aria-label="${planName(k)} routine"><div class="home-count"><h2>${planIcon(k)} ${esc(planName(k))}</h2><span>${done} of ${list.length} done</span></div><div class="home-progress" role="progressbar" aria-label="${planName(k)} exercises completed" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${done}"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div>${!list.length ? `<p class="sub">Reps not set yet</p><button class="cta second" onclick="App.tab('plan')">${ico('sheet', 22)} Set reps in My plan</button>` : finished ? `<p class="sub">${esc(planName(k))} done</p>` : `<button class="cta ${k === slotNow() ? '' : 'second'}" onclick="App.startSlot('${k}')">${ico('play', 22)} ${done ? 'Keep going' : 'Start routine'}</button>`}${rows.length ? `<ul class="list home-list" aria-label="${planName(k)} exercises">${rows.map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.startSlot('${k}', ${list.indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</section>`;
 }
 function planGroups(list) {
   if (!hasSlots()) return [[null, list.map((x, n) => ({ x, n }))]];
-  return [...Object.entries(SLOTS), [null, 'Anytime']].map(([k, label]) => [label, list.filter(x => k ? x.slot === k : !SLOTS[x.slot]).map((x, n) => ({ x, n }))]).filter(([, rows]) => rows.length);
+  return [...planList(), [null, 'Anytime']].map(([k, label]) => [label, list.filter(x => k ? x.slot === k : !planName(x.slot)).map((x, n) => ({ x, n }))]).filter(([, rows]) => rows.length);
 }
 function planRow(x, n) {
   const L = libOf(x), noDose = x.askTherapist || !(x.reps || x.holdSeconds), own = isOwn(x) && !x.askTherapist;
@@ -1435,7 +1455,7 @@ function libraryDetailScreen(l) {
   if (!l) return libraryMapScreen();
   const mine = onPlan(l);
   const asked = todaysNotes().some(n => n.note === `Can I do ${l.name.toLowerCase()}?`);
-  const inner = `<h1>${esc(l.name)}</h1>${l.video ? videoBlock(l) : ''}${mine ? (isOwn(mine) && !mine.page ? `<div class="library-dose own-dose"><div><small>In my ${SLOTS[mine.slot] ? SLOTS[mine.slot].toLowerCase() + ' ' : ''}plan</small><b>${esc(dose(mine) || 'Reps not set')}</b></div><button class="pillbtn" onclick="App.editOwn()">${dose(mine) ? 'Change' : 'Set reps'}</button></div>` : `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>`) : `<div class="lib-status"><span>Not on my plan</span><button class="pillbtn" onclick="App.addFromLibrary('${l.id}')">${ico('plus', 20)} Add to my plan</button>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="link" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
+  const inner = `<h1>${esc(l.name)}</h1>${l.video ? videoBlock(l) : ''}${mine ? (isOwn(mine) && !mine.page ? `<div class="library-dose own-dose"><div><small>In my plan${planName(mine.slot) ? ` · ${esc(planName(mine.slot))}` : ''}</small><b>${esc(dose(mine) || 'Reps not set')}</b></div><button class="pillbtn" onclick="App.editOwn()">${dose(mine) ? 'Change' : 'Set reps'}</button></div>` : `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>`) : `<div class="lib-status"><span>Not on my plan</span><button class="pillbtn" onclick="App.addFromLibrary('${l.id}')">${ico('plus', 20)} Add to my plan</button>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="link" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
   if (WIDE.matches) return librarySplit(l.id, `<div class="body library-detail">${inner}</div>`);
   return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body library-detail">${inner}</div>${tabs('library')}</div>`;
 }
@@ -1574,7 +1594,7 @@ function view() {
     }
     case 'editexercise': {
       const c = s.editDraft;
-      return `<div class="stage">${top(s.editNew ? 'Add exercise' : 'Edit exercise', {close:true}).replace('App.home()', 'App.closeEdit()')}<div class="body">${srcBlock(c)}${c.libId ? `<h1 class="edit-name">${esc(c.name)}</h1>` : `<button class="link" style="text-align:left" onclick="App.editSpeak('name')">${ico('mic',22)} ${esc(c.name || 'Tell me the exercise name')}</button>`}${s.editField ? `<p class="sub" role="status">${s.listening ? `Listening for ${esc(({name:'exercise name',sets:'sets',reps:'repetitions',holdSeconds:'hold duration'})[s.editField])}...` : esc(MIC_HELP[s.micError] || 'Tap the field to try again.')}</p>` : ''}${['sets','reps','holdSeconds'].map(k=>`<div class="edit-row"><label>${{sets:'Sets',reps:'Repetitions',holdSeconds:'Hold (seconds)'}[k]}</label><button onclick="App.stepDose('${k}',-1)" aria-label="Decrease ${k}">&minus;</button><button class="edit-value" onclick="App.editSpeak('${k}')" aria-label="Say ${k}">${c[k] ?? '&mdash;'}</button><button onclick="App.stepDose('${k}',1)" aria-label="Increase ${k}">+</button></div>`).join('')}<h2 class="home-heading">Side</h2><div class="edit-side">${[[null,'Not given'],['left','Left'],['right','Right'],['both','Both']].map(([v,label])=>`<button class="${c.side===v ? 'on' : ''}" onclick="App.editSide(${v ? `'${v}'` : 'null'})">${label}</button>`).join('')}</div>${s.ownAdd ? `<h2 class="home-heading">When</h2><div class="edit-side">${Object.entries(SLOTS).map(([v, label]) => `<button class="${c.slot === v ? 'on' : ''}" onclick="App.editSlot('${v}')">${label}</button>`).join('')}</div>` : `<button class="link" onclick="App.editDefer()">${c.askTherapist ? 'Use this exercise' : 'Ask my therapist first'}</button>`}${c.page && s.photos[c.page-1] ? `<h2 class="home-heading">Original sheet</h2><img src="${s.photos[c.page-1]}" alt="Original sheet page ${c.page}" style="width:100%;height:auto;border-radius:14px;margin-bottom:20px">` : ''}</div><div class="bottom"><button class="cta" onclick="App.saveExercise()" ${c.name.trim() ? '' : 'disabled'}>${s.editNew ? (s.ownAdd ? 'Add to my plan' : 'Add exercise') : s.ownAdd ? 'Save' : 'Done'}</button><button class="link" onclick="App.closeEdit()">Cancel</button></div></div>`;
+      return `<div class="stage">${top(s.editNew ? 'Add exercise' : 'Edit exercise', {close:true}).replace('App.home()', 'App.closeEdit()')}<div class="body">${srcBlock(c)}${c.libId ? `<h1 class="edit-name">${esc(c.name)}</h1>` : `<button class="link" style="text-align:left" onclick="App.editSpeak('name')">${ico('mic',22)} ${esc(c.name || 'Tell me the exercise name')}</button>`}${s.editField ? `<p class="sub" role="status">${s.listening ? `Listening for ${esc(({name:'exercise name',sets:'sets',reps:'repetitions',holdSeconds:'hold duration'})[s.editField])}...` : esc(MIC_HELP[s.micError] || 'Tap the field to try again.')}</p>` : ''}${['sets','reps','holdSeconds'].map(k=>`<div class="edit-row"><label>${{sets:'Sets',reps:'Repetitions',holdSeconds:'Hold (seconds)'}[k]}</label><button onclick="App.stepDose('${k}',-1)" aria-label="Decrease ${k}">&minus;</button><button class="edit-value" onclick="App.editSpeak('${k}')" aria-label="Say ${k}">${c[k] ?? '&mdash;'}</button><button onclick="App.stepDose('${k}',1)" aria-label="Increase ${k}">+</button></div>`).join('')}<h2 class="home-heading">Side</h2><div class="edit-side">${[[null,'Not given'],['left','Left'],['right','Right'],['both','Both']].map(([v,label])=>`<button class="${c.side===v ? 'on' : ''}" onclick="App.editSide(${v ? `'${v}'` : 'null'})">${label}</button>`).join('')}</div>${s.ownAdd ? `<h2 class="home-heading">Plan</h2><div class="edit-side">${planList().map(([v, label]) => `<button class="${c.slot === v ? 'on' : ''}" onclick="App.editSlot('${v}')">${esc(label)}</button>`).join('')}</div>` : `<button class="link" onclick="App.editDefer()">${c.askTherapist ? 'Use this exercise' : 'Ask my therapist first'}</button>`}${c.page && s.photos[c.page-1] ? `<h2 class="home-heading">Original sheet</h2><img src="${s.photos[c.page-1]}" alt="Original sheet page ${c.page}" style="width:100%;height:auto;border-radius:14px;margin-bottom:20px">` : ''}</div><div class="bottom"><button class="cta" onclick="App.saveExercise()" ${c.name.trim() ? '' : 'disabled'}>${s.editNew ? (s.ownAdd ? 'Add to my plan' : 'Add exercise') : s.ownAdd ? 'Save' : 'Done'}</button><button class="link" onclick="App.closeEdit()">Cancel</button></div></div>`;
     }
     case 'addexercise': if (s.ownAdd === 'plan') return pickScreen(); return `<div class="stage">${top('Add exercise', {close:true}).replace('App.home()', 'App.closePicker()')}<div class="body">${s.justAdded ? `<p class="added-note" role="status">${ico('check', 20)} Added to my plan: ${esc(s.justAdded)}</p>` : ''}${s.ownAdd ? '' : `<button class="cta second" onclick="App.newExercise()">${ico('mic')} Say exercise name</button>`}<h2 class="home-heading">Library</h2><ul class="list lib">${BROWSE_EXERCISES.map(l => `<li><button onclick="App.newExercise('${l.id}')" aria-label="Add ${esc(l.name)}"><span class="thumb" aria-hidden="true">${libraryAreaIcon(l.areas[0])}</span><span><b>${esc(l.name)}</b><small>${(s.plan || []).some(e => libOf(e)?.id === l.id) ? 'Already in my plan' : 'Add to my plan'}</small></span></button></li>`).join('')}</ul></div></div>`;
     case 'ready': {
@@ -1582,8 +1602,8 @@ function view() {
       const finished = list.length > 0 && left === 0;
       const date = new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
       const action = !list.length ? 'Review my plan' : finished ? 'Start again' : completed ? 'Keep going' : 'Start my routine';
-      if (hasSlots()) return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p>${Object.keys(SLOTS).filter(k => (s.plan || []).some(e => e.slot === k)).map(slotCard).join('')}${Object.keys(SLOTS).every(k => slotDone(k)) ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</div>${tabs('today')}</div>`;
-      return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>${activeSlot() ? `${SLOTS[activeSlot()]} routine` : 'My routine'}</h2><span>${completed} of ${list.length} done</span></div>${hasSlots() ? `<div class="slot-switch" role="group" aria-label="Routine">${Object.entries(SLOTS).map(([k, label]) => `<button class="${activeSlot() === k ? 'on' : ''}" aria-pressed="${activeSlot() === k}" onclick="App.slot('${k}')">${label}</button>`).join('')}</div>` : ''}${!list.length || finished ? `<p class="sub">${finished ? (activeSlot() ? `${SLOTS[activeSlot()]} routine done` : 'All done for today') : 'Plan details needed'}</p>` : ''}<div class="home-progress" role="progressbar" aria-label="Exercises completed today" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${completed}"><i style="width:${list.length ? completed / list.length * 100 : 0}%"></i></div><button class="cta huge" onclick="${!list.length ? "App.tab('plan')" : 'App.routine()'}">${!list.length ? ico('sheet') : ico('play')}${action}</button>${finished ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</section>${list.length ? `<ul class="list home-list" aria-label="Today's exercises">${[...list.filter(x => !doneToday(x)), ...list.filter(doneToday)].map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.routine(${playable().indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</div>${tabs('today')}</div>`;
+      if (hasSlots()) return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p>${planList().map(([k]) => k).filter(k => (s.plan || []).some(e => e.slot === k)).map(slotCard).join('')}${planList().map(([k]) => k).every(k => slotDone(k)) ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</div>${tabs('today')}</div>`;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>${activeSlot() ? `${planName(activeSlot())} routine` : 'My routine'}</h2><span>${completed} of ${list.length} done</span></div>${hasSlots() ? `<div class="slot-switch" role="group" aria-label="Routine">${planList().map(([k, label]) => `<button class="${activeSlot() === k ? 'on' : ''}" aria-pressed="${activeSlot() === k}" onclick="App.slot('${k}')">${label}</button>`).join('')}</div>` : ''}${!list.length || finished ? `<p class="sub">${finished ? (activeSlot() ? `${planName(activeSlot())} routine done` : 'All done for today') : 'Plan details needed'}</p>` : ''}<div class="home-progress" role="progressbar" aria-label="Exercises completed today" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${completed}"><i style="width:${list.length ? completed / list.length * 100 : 0}%"></i></div><button class="cta huge" onclick="${!list.length ? "App.tab('plan')" : 'App.routine()'}">${!list.length ? ico('sheet') : ico('play')}${action}</button>${finished ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</section>${list.length ? `<ul class="list home-list" aria-label="Today's exercises">${[...list.filter(x => !doneToday(x)), ...list.filter(doneToday)].map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.routine(${playable().indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</div>${tabs('today')}</div>`;
     }
     case 'library': return libraryMapScreen();
     case 'liblist': {
@@ -1595,7 +1615,7 @@ function view() {
     case 'plan': {
       const list = s.plan || [];
       if (s.planView === 'sheets') return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${s.scanError ? `<div class="notice">${esc(s.scanError)}<button class="link" onclick="App.reloadScans()">Try again</button></div>` : ''}<div class="scan-gallery">${s.scans.map(r=>`<button class="scan-tile" onclick="App.openScan('${r.id}')" aria-label="Open sheet ${esc(scanDate(r))}"><div class="scan-cover">${r.preview ? `<img loading="lazy" src="${r.preview}" alt="">` : ico('sheet',48)}</div><b>${esc(scanDate(r))}</b><small>${r.pages} ${r.pages === 1 ? 'page' : 'pages'} &middot; ${r.exercises} ${r.exercises === 1 ? 'exercise' : 'exercises'}</small>${r.id === s.activeScanId ? '<span class="scan-current">In use</span>' : ''}</button>`).join('')}</div>${!s.scans.length && !s.scanError ? '<p class="sub">No saved sheets yet</p>' : ''}</div>${tabs('plan')}</div>`;
-      return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((p, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${p}" alt=""></button>`).join('')}</div>` : ''}${list.length ? `${s.planAdded ? `<p class="added-note" role="status">${ico('check', 20)} Added ${s.planAdded.n} ${s.planAdded.n === 1 ? 'exercise' : 'exercises'} to my ${SLOTS[s.planAdded.slot].toLowerCase()} plan. Tap one to set its reps.</p>` : ''}${planGroups(list).map(([label, rows]) => `${label ? `<h2 class="plan-slot">${label === 'Morning' ? ico('sun', 20) : label === 'Evening' ? ico('moon', 20) : ''} ${label} (${rows.length})</h2>` : ''}<ul class="list">${rows.map(({ x, n }) => planRow(x, n)).join('')}</ul>`).join('')}` : `<section class="card plan-empty" aria-label="Set up my plan"><h2>No plan yet</h2><button class="cta" onclick="App.capture()">${ico('cam', 22)} Scan my sheet</button><button class="cta second" onclick="App.buildPlan()">${ico('list', 22)} Choose from the library</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 20)} Upload a photo or PDF</button></section>`}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((p, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${p}" alt=""></button>`).join('')}</div>` : ''}${list.length ? `${planGroups(list).map(([label, rows]) => `${label ? `<h2 class="plan-slot">${label === 'Anytime' ? '' : planIcon(planList().find(([, n]) => n === label)?.[0], 20)} ${esc(label)} (${rows.length})</h2>` : ''}<ul class="list">${rows.map(({ x, n }) => planRow(x, n)).join('')}</ul>`).join('')}` : `<section class="card plan-empty" aria-label="Set up my plan"><h2>No plan yet</h2><button class="cta" onclick="App.capture()">${ico('cam', 22)} Scan my sheet</button><button class="cta second" onclick="App.buildPlan()">${ico('list', 22)} Choose from the library</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 20)} Upload a photo or PDF</button></section>`}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
     }
     case 'scandetail': {
       const r = s.openedScan;
@@ -1858,16 +1878,32 @@ function pickScreen() {
   const n = s.pick.length, taken = new Set((s.plan || []).map(e => libOf(e)?.id).filter(Boolean));
   const rows = BROWSE_EXERCISES.map(l => {
     const inPlan = taken.has(l.id), sel = s.pick.includes(l.id);
-    return `<li data-id="${l.id}" data-text="${esc((l.name + ' ' + l.areas.map(a => areaById(a)?.label || a).join(' ')).toLowerCase())}" data-areas="${l.areas.join(' ')}" class="${sel ? 'sel' : ''} ${inPlan ? 'inplan' : ''}"><button onclick="App.pickToggle('${l.id}')" ${inPlan ? 'disabled' : ''} aria-pressed="${sel}"><span class="thumb" aria-hidden="true">${libraryAreaIcon(l.areas[0])}</span><span><b>${esc(l.name)}</b><small>${inPlan ? 'In my plan' : sel ? 'Selected' : esc(areaById(l.areas[0])?.label || '')}</small></span><span class="pick-check" aria-hidden="true">${sel ? ico('check', 18) : ''}</span></button></li>`;
+    return `<li${pickMatch(l) ? '' : ' hidden'} data-id="${l.id}" data-text="${esc((l.name + ' ' + l.areas.map(a => areaById(a)?.label || a).join(' ')).toLowerCase())}" data-areas="${l.areas.join(' ')}" class="${sel ? 'sel' : ''} ${inPlan ? 'inplan' : ''}"><button onclick="App.pickToggle('${l.id}')" ${inPlan ? 'disabled' : ''} aria-pressed="${sel}"><span class="thumb" aria-hidden="true">${libraryAreaIcon(l.areas[0])}</span><span><b>${esc(l.name)}</b><small>${inPlan ? 'In my plan' : sel ? 'Selected' : esc(areaById(l.areas[0])?.label || '')}</small></span><span class="pick-check" aria-hidden="true">${sel ? ico('check', 18) : ''}</span></button></li>`;
   }).join('');
-  return `<div class="stage">${top('Add exercises', {close:true}).replace('App.home()', 'App.closePicker()')}<div class="body pick-body"><label class="pick-search">${ico('search', 22)}<input type="search" value="${esc(s.pickQuery)}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.pickFilter(this.value)" enterkeyhint="search"></label><div class="areas pick-areas" role="group" aria-label="Body area">${[['all', 'All'], ...BODY_AREAS.map(a => [a.id, a.label])].map(([id, label]) => `<button class="${s.pickArea === id ? 'on' : ''}" data-area="${id}" onclick="App.pickArea('${id}')">${label}</button>`).join('')}</div><ul class="list lib pick-list">${rows}</ul><p class="pick-empty" hidden>No exercises found</p></div><div class="bottom pick-tray"><div class="pick-slot" role="group" aria-label="Add to">${Object.entries(SLOTS).map(([k, label]) => `<button class="${s.pickSlot === k ? 'on' : ''}" data-slot="${k}" aria-pressed="${s.pickSlot === k}" onclick="App.pickSlot('${k}')">${label}</button>`).join('')}</div><button class="cta pick-add" onclick="App.pickConfirm()" ${n ? '' : 'disabled'}>${pickLabel()}</button></div></div>`;
+  return `<div class="stage">${top('Add exercises', {close:true}).replace('App.home()', 'App.closePicker()')}<div class="body pick-body"><label class="pick-search">${ico('search', 22)}<input type="search" value="${esc(s.pickQuery)}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.pickFilter(this.value)" enterkeyhint="search"></label><div class="areas pick-areas" role="group" aria-label="Body area">${[['all', 'All'], ...BODY_AREAS.map(a => [a.id, a.label])].map(([id, label]) => `<button class="${s.pickArea === id ? 'on' : ''}" data-area="${id}" onclick="App.pickArea('${id}')">${label}</button>`).join('')}</div><ul class="list lib pick-list">${rows}</ul><p class="pick-empty"${BROWSE_EXERCISES.some(pickMatch) ? ' hidden' : ''}>No exercises found</p></div><div class="bottom pick-tray"><button class="cta pick-add" onclick="App.openPickSheet()" ${n ? '' : 'disabled'}>${pickLabel()}</button></div></div>`;
 }
-const pickLabel = () => s.pick.length ? `Add ${s.pick.length} to ${SLOTS[s.pickSlot].toLowerCase()} plan` : 'Select exercises to add';
+const pickLabel = () => s.pick.length ? `Add ${s.pick.length} ${s.pick.length === 1 ? 'exercise' : 'exercises'}` : 'Select exercises to add';
+const pickText = l => (l.name + ' ' + l.areas.map(a => areaById(a)?.label || a).join(' ')).toLowerCase();
+const pickMatch = l => (s.pickQuery || '').toLowerCase().split(/\s+/).filter(Boolean).every(w => pickText(l).includes(w)) && (s.pickArea === 'all' || l.areas.includes(s.pickArea));
+// Destination sheet (Mobbin: Spotify add to playlist, Pinterest save to board): New plan first, then each plan.
+function pickSheetHtml() {
+  const count = k => (s.plan || []).filter(e => e.slot === k).length;
+  return `<div class="grab"></div><h2 id="pickSheetTitle">Add ${s.pick.length} ${s.pick.length === 1 ? 'exercise' : 'exercises'} to…</h2><button class="plan-dest new" onclick="App.newPlanForm()"><span class="pd-ico">${ico('plus', 22)}</span><span><b>New plan</b></span></button>${planList().map(([k, n]) => `<button class="plan-dest" onclick="App.pickConfirm('${k}')"><span class="pd-ico">${planIcon(k)}</span><span><b>${esc(n)}</b><small>${count(k)} ${count(k) === 1 ? 'exercise' : 'exercises'}</small></span></button>`).join('')}<button class="link" onclick="App.closePickSheet()">Cancel</button>`;
+}
+function newPlanHtml() {
+  return `<div class="grab"></div><h2 id="pickSheetTitle">New plan</h2><input class="plan-name" maxlength="30" placeholder="Plan name" aria-label="Plan name" enterkeyhint="done" onkeydown="if(event.key==='Enter')App.createPlan()"><div class="name-ideas">${['Afternoon', 'Before bed', 'After my walk'].filter(n => !planList().some(([, x]) => x === n)).map(n => `<button onclick="App.planIdea('${n}')">${n}</button>`).join('')}</div><button class="cta" onclick="App.createPlan()">Create plan</button><button class="link" onclick="App.openPickSheet()">Back</button>`;
+}
+// Short confirmation that disappears by itself; it lives outside #phone so re-renders keep it.
+let toastTimer = null;
+function toast(text, action) {
+  const el = document.getElementById('toast'); if (!el) return;
+  el.innerHTML = `${ico('check', 20)}<span>${esc(text)}</span>${action ? `<button onclick="${action[1]}; document.getElementById('toast').classList.remove('show')">${esc(action[0])}</button>` : ''}`; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 6000);
+}
 function applyPickFilter() {
-  const words = (s.pickQuery || '').toLowerCase().split(/\s+/).filter(Boolean);
   let shown = 0;
   document.querySelectorAll('#phone .pick-list li').forEach(li => {
-    const ok = words.every(w => li.dataset.text.includes(w)) && (s.pickArea === 'all' || li.dataset.areas.split(' ').includes(s.pickArea));
+    const ok = pickMatch(libById(li.dataset.id));
     li.hidden = !ok; if (ok) shown++;
   });
   const empty = document.querySelector('#phone .pick-empty'); if (empty) empty.hidden = shown > 0;
@@ -1875,7 +1911,6 @@ function applyPickFilter() {
 function refreshPickTray() {
   const b = document.querySelector('#phone .pick-add'); if (!b) return;
   b.textContent = pickLabel(); b.disabled = !s.pick.length;
-  document.querySelectorAll('#phone .pick-slot button').forEach(x => { const on = x.dataset.slot === s.pickSlot; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
 }
 async function addPage(blob) {
   s.pages.push(blob ? { blob, url: URL.createObjectURL(blob) } : null);
@@ -1937,7 +1972,7 @@ function srcBlock(c) {
 }
 function planSourceLine() {
   if (!(s.plan || []).length) return '';
-  if (!s.photos.length) return '<p class="sub" style="margin-top:4px">Made by me</p>';
+  if (!s.photos.length) return '';
   const src = s.source || {}, bits = [src.clinic, src.issued].filter(Boolean), st = s.planCheck?.status;
   return `<p class="sub" style="margin-top:4px">${bits.length ? esc('From ' + bits.join(' · ')) : "From my therapist's sheet"}</p>${st === 'unsure' ? `<button class="src-chip warn" onclick="App.confirmCurrent('plan')">Not yet confirmed as my current plan</button>` : st === 'yes' ? `<span class="src-chip">${ico('check', 16)} I confirmed this is my plan</span>` : ''}`;
 }
@@ -2193,7 +2228,7 @@ window.App = {
   },
   addExercise() { stopListening(); s.ownAdd = null; s.justAdded = null; go('addexercise'); },
   // Experienced users build their plan straight from the library; nothing is prescribed for them.
-  buildPlan() { stopListening(); stopCamera(); Object.assign(s, { ownAdd:'plan', justAdded:null, pick:[], pickQuery:'', pickArea:'all', pickSlot:slotNow() }); go('addexercise'); },
+  buildPlan() { stopListening(); stopCamera(); Object.assign(s, { ownAdd:'plan', justAdded:null, pick:[], pickQuery:'', pickArea:'all' }); go('addexercise'); },
   pickToggle(id) {
     s.pick = s.pick.includes(id) ? s.pick.filter(x => x !== id) : [...s.pick, id];
     const li = document.querySelector(`#phone .pick-list li[data-id="${id}"]`), sel = s.pick.includes(id);
@@ -2206,21 +2241,46 @@ window.App = {
   },
   pickFilter(q) { s.pickQuery = q; applyPickFilter(); },
   pickArea(id) { s.pickArea = id; document.querySelectorAll('#phone .pick-areas button').forEach(b => b.classList.toggle('on', b.dataset.area === id)); applyPickFilter(); },
-  pickSlot(k) { if (SLOTS[k]) { s.pickSlot = k; refreshPickTray(); } },
-  pickConfirm() {
-    const room = 100 - (s.plan || []).length, ids = s.pick.slice(0, Math.max(0, room)); if (!ids.length) return;
-    const rows = ids.map(id => ({ name:libById(id).name, sets:null, reps:null, holdSeconds:null, side:null, notes:'', unclear:['reps'], page:null, libId:id, slot:s.pickSlot, toldBy:'me' }));
-    s.plan = [...(s.plan || []), ...rows]; persist();
-    s.planAdded = { n:rows.length, slot:s.pickSlot }; s.pick = []; s.ownAdd = null; s.planView = 'exercises'; go('plan');
+  openPickSheet() {
+    if (!s.pick.length) return;
+    const stage = document.querySelector('#phone .stage'); if (!stage) return;
+    let bg = stage.querySelector('.pick-sheet-bg');
+    if (!bg) { bg = document.createElement('div'); bg.className = 'sheetbg pick-sheet-bg'; bg.onclick = e => { if (e.target === bg) App.closePickSheet(); }; stage.append(bg); }
+    bg.innerHTML = `<div class="sheetpanel pick-sheet" role="dialog" aria-modal="true" aria-labelledby="pickSheetTitle">${pickSheetHtml()}</div>`;
+    stage.querySelectorAll(':scope > .body, :scope > .bottom, :scope > .top').forEach(el => el.inert = true);
+    bg.querySelector('.plan-dest')?.focus();
   },
-  slot(k) { s.slotView = SLOTS[k] ? k : null; render(); },
-  startSlot(k, at) { s.slotView = SLOTS[k] ? k : null; App.routine(at); },
+  closePickSheet() {
+    const stage = document.querySelector('#phone .stage'); stage?.querySelector('.pick-sheet-bg')?.remove();
+    stage?.querySelectorAll(':scope > .body, :scope > .bottom, :scope > .top').forEach(el => el.inert = false);
+    document.querySelector('#phone .pick-add')?.focus();
+  },
+  newPlanForm() { const panel = document.querySelector('#phone .pick-sheet'); if (!panel) return; panel.innerHTML = newPlanHtml(); panel.querySelector('.plan-name').focus(); },
+  planIdea(n) { const f = document.querySelector('#phone .plan-name'); if (f) { f.value = n; f.focus(); } },
+  createPlan() {
+    const f = document.querySelector('#phone .plan-name'), name = (f?.value || '').trim().slice(0, 30);
+    if (!name) { f?.focus(); return; }
+    const existing = planList().find(([, n]) => n.toLowerCase() === name.toLowerCase());
+    const id = existing ? existing[0] : `plan-${Date.now().toString(36)}`;
+    if (!existing) s.routines = [...planList(), [id, name]];
+    App.pickConfirm(id);
+  },
+  pickConfirm(k) {
+    if (!planName(k)) return;
+    const room = 100 - (s.plan || []).length, ids = s.pick.slice(0, Math.max(0, room)); if (!ids.length) return;
+    const rows = ids.map(id => ({ name:libById(id).name, sets:null, reps:null, holdSeconds:null, side:null, notes:'', unclear:['reps'], page:null, libId:id, slot:k, toldBy:'me' }));
+    s.plan = [...(s.plan || []), ...rows]; persist();
+    s.pick = []; s.ownAdd = null; s.planView = 'exercises'; go('plan');
+    toast(`Added ${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'} to ${planName(k)}`);
+  },
+  slot(k) { s.slotView = planName(k) ? k : null; render(); },
+  startSlot(k, at) { s.slotView = planName(k) ? k : null; App.routine(at); },
   editOwn() {
     const L = libById(s.libItem), i = (s.plan || []).findIndex(e => L && (e.libId ? e.libId === L.id : !!L.match?.test(e.name)));
     if (i < 0) return;
     stopListening(); s.ownAdd = 'edit'; s.card = i; s.editNew = false; s.editDraft = structuredClone(s.plan[i]); s.editField = null; go('editexercise');
   },
-  editSlot(v) { if (s.editDraft && SLOTS[v]) { s.editDraft.slot = v; render(); } },
+  editSlot(v) { if (s.editDraft && planName(v)) { s.editDraft.slot = v; render(); } },
   addFromLibrary(id) { stopListening(); s.videoOn = null; s.ownAdd = 'lib'; App.newExercise(id); if (s.editDraft) s.editDraft.slot = slotNow(); },
   closePicker() { stopListening(); s.justAdded = null; s.pick = []; if (s.ownAdd) { s.ownAdd = null; go('plan'); } else App.backToReview(); },
   newExercise(id) {
@@ -2253,11 +2313,12 @@ window.App = {
     if (c.reps || c.holdSeconds) c.unclear = c.unclear.filter(k => !['reps','holdSeconds'].includes(k) || c[k] == null && !c.reps && !c.holdSeconds);
     c.toldBy = 'me';
     if (!s.editNew && s.ownAdd === 'edit') {
-      s.plan[s.card] = c; s.editDraft = null; s.editField = null; s.ownAdd = null; persist(); go('libitem'); return;
+      s.plan[s.card] = c; s.editDraft = null; s.editField = null; s.ownAdd = null; persist(); go('libitem'); toast('Saved'); return;
     }
     if (s.editNew && s.ownAdd) {  // added from the library outside a sheet review: save straight to the plan
       s.plan = [...(s.plan || []), c]; s.editDraft = null; s.editField = null; persist();
-      if (s.ownAdd === 'lib') { s.ownAdd = null; go('libitem'); } else { s.justAdded = c.name; go('addexercise'); }
+      if (s.ownAdd === 'lib') { s.ownAdd = null; go('libitem'); } else go('addexercise');
+      toast(`Added to ${planName(c.slot) || 'my plan'}`, ['View plan', "App.tab('plan')"]);
       return;
     }
     if (s.editNew) s.plan.push(c); else s.plan[s.card] = c;
