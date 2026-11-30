@@ -146,6 +146,9 @@ with sync_playwright() as p:
     check("Tap a point: soft red glow on that area only, preview sheet with both library actions", st()["libSel"] == "knee" and pg.locator("#phone .hs.on").count() == 2 and pg.locator("#phone .hs.on .glow").count() == 2 and pg.locator("#phone .area-sheet[role=dialog]").count() == 1 and pg.locator("#phone .area-sheet").get_by_role("button", name="View library", exact=True).count() == 1 and pg.locator("#phone .area-sheet").get_by_role("button", name="View full library", exact=True).count() == 1 and pg.locator("#phone .libmap[inert]").count() == 1)
     check("Selected glow stays visible above the sheet", pg.evaluate("document.querySelector('#phone .hs.on .dot').getBoundingClientRect().bottom < document.querySelector('#phone .area-sheet').getBoundingClientRect().top"))
     pg.keyboard.press("Escape"); check("Escape closes the area sheet", st()["libSel"] is None and pg.locator("#phone .area-sheet").count() == 0)
+    rebuilds = pg.evaluate("""async()=>{const ph=document.getElementById('phone');let n=0;const mo=new MutationObserver(m=>{n+=m.filter(x=>x.target===ph).length});mo.observe(ph,{childList:true});
+      for (const a of ['knee','hip','shoulder']) { App.bodyArea(a); await new Promise(r=>setTimeout(r,80)); App.closeArea(); await new Promise(r=>setTimeout(r,80)); } mo.disconnect(); return n}""")
+    check("Performance: selecting/closing body areas updates in place (0 full-screen rebuilds)", rebuilds == 0)
     pg.evaluate("App.bodyArea('knee')"); btn("View library").click(); pg.wait_for_function("App._state.screen==='liblist'")
     check("View library: filtered to the selected area", pg.locator("#phone .lib li").count() == knee and knee > 0)
     pg.evaluate("App.libList('all')"); shot("20c-library-all")
