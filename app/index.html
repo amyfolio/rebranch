@@ -640,6 +640,11 @@ h1{letter-spacing:-.02em}
 .lib-status .pillbtn{min-height:48px;font-size:17px;padding:0 18px}
 .lib-status .link{min-height:48px}
 .lib-preview{display:flex;flex-direction:column;gap:12px}
+.plan-empty{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.plan-empty h2{font-size:22px;margin-bottom:4px}
+.edit-name{font-size:26px;margin:4px 0 8px}
+.added-note{display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;margin:0 0 4px}
+.plan-empty .cta,.home-routine .plan-setup{min-height:56px;font-size:19px}
 </style>
 </head>
 <body>
@@ -1485,7 +1490,7 @@ function view() {
       const status = s.listening ? 'Listening…' : s.micError === 'none' ? 'Dictation is unavailable on this browser.' : s.micError ? MIC_HELP[s.micError] || 'Dictation did not work. Try again.' : '';
       return `<div class="stage"><div class="top note-top"><button class="link" onclick="App.cancelNote()">Cancel</button><button id="noteSave" class="pillbtn" onclick="App.saveNote()" ${s.noteDraft.trim() ? '' : 'disabled'}>Save note</button></div><div class="body note-editor"><h1>${s.noteIndex === null ? 'Add a note' : 'Edit note'}</h1><label for="noteText">Your note</label><textarea id="noteText" placeholder="Write your note…" oninput="App.updateNote(this.value)">\n${esc(s.noteDraft)}</textarea><button class="link note-dictate" onclick="${s.listening ? 'App.stopNote()' : 'App.recordNote()'}">${ico(s.listening ? 'pause' : 'mic', 20)} ${s.listening ? 'Stop dictation' : 'Dictate'}</button><p class="sub note-status" role="status">${esc(status)}</p>${s.notice ? `<p class="notice" role="alert">${esc(s.notice)}</p>` : ''}</div></div>`;
     }
-    case 'add': return `<div class="stage">${top('',{tabbed:true})}<div class="body center"><div class="hero-icon">${ico('sheet', 64)}</div><h1>Add my exercises</h1><div class="empty-actions">${voice('<b>“Scan”</b> or <b>“Library”</b>')}<button class="cta huge" onclick="App.capture()">${ico('cam', 34)} Scan my sheet</button><button class="cta second" onclick="App.buildPlan()">${ico('list', 26)} Build from library</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 22)} Choose a photo or PDF</button></div></div>${tabs('today')}</div>`;
+    case 'add': return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' }))}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>My routine</h2></div><p class="sub">No plan yet</p><button class="cta second plan-setup" onclick="App.tab('plan')">${ico('sheet', 22)} Set up my plan</button></section>${voice('<b>“Scan”</b> or <b>“Library”</b>')}</div>${tabs('today')}</div>`;
     case 'posture': {
       const P = s.pose || {}, quad = P.mode === 'quad-set';
       return `<div class="stage dark pose-stage"><div class="pose-wrap"><video id="posecam" autoplay playsinline muted></video><canvas id="posecanvas"></canvas>
@@ -1516,9 +1521,9 @@ function view() {
     }
     case 'editexercise': {
       const c = s.editDraft;
-      return `<div class="stage">${top(s.editNew ? 'Add exercise' : 'Edit exercise', {close:true}).replace('App.home()', 'App.closeEdit()')}<div class="body">${srcBlock(c)}<button class="link" style="text-align:left" onclick="App.editSpeak('name')">${ico('mic',22)} ${esc(c.name || 'Tell me the exercise name')}</button>${s.editField ? `<p class="sub" role="status">${s.listening ? `Listening for ${esc(({name:'exercise name',sets:'sets',reps:'repetitions',holdSeconds:'hold duration'})[s.editField])}...` : esc(MIC_HELP[s.micError] || 'Tap the field to try again.')}</p>` : ''}${['sets','reps','holdSeconds'].map(k=>`<div class="edit-row"><label>${{sets:'Sets',reps:'Repetitions',holdSeconds:'Hold (seconds)'}[k]}</label><button onclick="App.stepDose('${k}',-1)" aria-label="Decrease ${k}">&minus;</button><button class="edit-value" onclick="App.editSpeak('${k}')" aria-label="Say ${k}">${c[k] ?? '&mdash;'}</button><button onclick="App.stepDose('${k}',1)" aria-label="Increase ${k}">+</button></div>`).join('')}<h2 class="home-heading">Side</h2><div class="edit-side">${[[null,'Not given'],['left','Left'],['right','Right'],['both','Both']].map(([v,label])=>`<button class="${c.side===v ? 'on' : ''}" onclick="App.editSide(${v ? `'${v}'` : 'null'})">${label}</button>`).join('')}</div><button class="link" onclick="App.editDefer()">${c.askTherapist ? 'Use this exercise' : 'Ask my therapist first'}</button>${c.page && s.photos[c.page-1] ? `<h2 class="home-heading">Original sheet</h2><img src="${s.photos[c.page-1]}" alt="Original sheet page ${c.page}" style="width:100%;height:auto;border-radius:14px;margin-bottom:20px">` : ''}</div><div class="bottom"><button class="cta" onclick="App.saveExercise()" ${c.name.trim() ? '' : 'disabled'}>${s.editNew ? 'Add exercise' : 'Done'}</button><button class="link" onclick="App.closeEdit()">Cancel</button></div></div>`;
+      return `<div class="stage">${top(s.editNew ? 'Add exercise' : 'Edit exercise', {close:true}).replace('App.home()', 'App.closeEdit()')}<div class="body">${srcBlock(c)}${c.libId ? `<h1 class="edit-name">${esc(c.name)}</h1>` : `<button class="link" style="text-align:left" onclick="App.editSpeak('name')">${ico('mic',22)} ${esc(c.name || 'Tell me the exercise name')}</button>`}${s.editField ? `<p class="sub" role="status">${s.listening ? `Listening for ${esc(({name:'exercise name',sets:'sets',reps:'repetitions',holdSeconds:'hold duration'})[s.editField])}...` : esc(MIC_HELP[s.micError] || 'Tap the field to try again.')}</p>` : ''}${['sets','reps','holdSeconds'].map(k=>`<div class="edit-row"><label>${{sets:'Sets',reps:'Repetitions',holdSeconds:'Hold (seconds)'}[k]}</label><button onclick="App.stepDose('${k}',-1)" aria-label="Decrease ${k}">&minus;</button><button class="edit-value" onclick="App.editSpeak('${k}')" aria-label="Say ${k}">${c[k] ?? '&mdash;'}</button><button onclick="App.stepDose('${k}',1)" aria-label="Increase ${k}">+</button></div>`).join('')}<h2 class="home-heading">Side</h2><div class="edit-side">${[[null,'Not given'],['left','Left'],['right','Right'],['both','Both']].map(([v,label])=>`<button class="${c.side===v ? 'on' : ''}" onclick="App.editSide(${v ? `'${v}'` : 'null'})">${label}</button>`).join('')}</div><button class="link" onclick="App.editDefer()">${c.askTherapist ? 'Use this exercise' : 'Ask my therapist first'}</button>${c.page && s.photos[c.page-1] ? `<h2 class="home-heading">Original sheet</h2><img src="${s.photos[c.page-1]}" alt="Original sheet page ${c.page}" style="width:100%;height:auto;border-radius:14px;margin-bottom:20px">` : ''}</div><div class="bottom"><button class="cta" onclick="App.saveExercise()" ${c.name.trim() ? '' : 'disabled'}>${s.editNew ? (s.ownAdd ? 'Add to my plan' : 'Add exercise') : 'Done'}</button><button class="link" onclick="App.closeEdit()">Cancel</button></div></div>`;
     }
-    case 'addexercise': return `<div class="stage">${top('Add exercise', {close:true}).replace('App.home()', 'App.backToReview()')}<div class="body"><button class="cta second" onclick="App.newExercise()">${ico('mic')} Say exercise name</button><h2 class="home-heading">Library</h2><ul class="list lib">${BROWSE_EXERCISES.map(l => `<li><button onclick="App.newExercise('${l.id}')" aria-label="Add ${esc(l.name)}"><span class="thumb" aria-hidden="true">${libraryAreaIcon(l.areas[0])}</span><span><b>${esc(l.name)}</b><small>${(s.plan || []).some(e => libOf(e)?.id === l.id) ? 'Already in my plan' : 'Add to my plan'}</small></span></button></li>`).join('')}</ul></div></div>`;
+    case 'addexercise': return `<div class="stage">${top('Add exercise', {close:true}).replace('App.home()', 'App.closePicker()')}<div class="body">${s.justAdded ? `<p class="added-note" role="status">${ico('check', 20)} Added to my plan: ${esc(s.justAdded)}</p>` : ''}${s.ownAdd ? '' : `<button class="cta second" onclick="App.newExercise()">${ico('mic')} Say exercise name</button>`}<h2 class="home-heading">Library</h2><ul class="list lib">${BROWSE_EXERCISES.map(l => `<li><button onclick="App.newExercise('${l.id}')" aria-label="Add ${esc(l.name)}"><span class="thumb" aria-hidden="true">${libraryAreaIcon(l.areas[0])}</span><span><b>${esc(l.name)}</b><small>${(s.plan || []).some(e => libOf(e)?.id === l.id) ? 'Already in my plan' : 'Add to my plan'}</small></span></button></li>`).join('')}</ul></div></div>`;
     case 'ready': {
       const list = playable(), left = list.filter(e => !doneToday(e)).length, completed = list.length - left;
       const finished = list.length > 0 && left === 0;
@@ -1536,7 +1541,7 @@ function view() {
     case 'plan': {
       const list = s.plan || [];
       if (s.planView === 'sheets') return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${s.scanError ? `<div class="notice">${esc(s.scanError)}<button class="link" onclick="App.reloadScans()">Try again</button></div>` : ''}<div class="scan-gallery">${s.scans.map(r=>`<button class="scan-tile" onclick="App.openScan('${r.id}')" aria-label="Open sheet ${esc(scanDate(r))}"><div class="scan-cover">${r.preview ? `<img loading="lazy" src="${r.preview}" alt="">` : ico('sheet',48)}</div><b>${esc(scanDate(r))}</b><small>${r.pages} ${r.pages === 1 ? 'page' : 'pages'} &middot; ${r.exercises} ${r.exercises === 1 ? 'exercise' : 'exercises'}</small>${r.id === s.activeScanId ? '<span class="scan-current">In use</span>' : ''}</button>`).join('')}</div>${!s.scans.length && !s.scanError ? '<p class="sub">No saved sheets yet</p>' : ''}</div>${tabs('plan')}</div>`;
-      return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((p, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${p}" alt=""></button>`).join('')}</div>` : ''}<ul class="list">${list.length ? list.map((x, i) => `<li ${libOf(x) ? `class="tap" role="button" tabindex="0" aria-label="How to do ${esc(x.name)}" onclick="App.lib('${libOf(x).id}')"` : ''}><div class="n">${i + 1}</div><div><b>${esc(x.name)}</b><small class="${x.askTherapist || !(x.reps || x.holdSeconds) ? 'warn' : ''}">${x.askTherapist || !(x.reps || x.holdSeconds) ? 'Ask my therapist first' : esc(dose(x))}</small>${x.notes ? `<small>“${esc(x.notes)}”</small>` : ''}</div>${libOf(x) ? `<span class="chev">${ico('back', 22)}</span>` : ''}</li>`).join('') : '<li><div><b>No plan yet</b></div></li>'}</ul>${list.length ? '' : `<div class="empty-actions"><button class="cta" onclick="App.capture()">${ico('cam')} Scan my sheet</button><button class="cta second" onclick="App.buildPlan()">${ico('list')} Build from library</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 22)} Choose a photo or PDF</button></div>`}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((p, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${p}" alt=""></button>`).join('')}</div>` : ''}${list.length ? `<ul class="list">${list.map((x, i) => `<li ${libOf(x) ? `class="tap" role="button" tabindex="0" aria-label="How to do ${esc(x.name)}" onclick="App.lib('${libOf(x).id}')"` : ''}><div class="n">${i + 1}</div><div><b>${esc(x.name)}</b><small class="${x.askTherapist || !(x.reps || x.holdSeconds) ? 'warn' : ''}">${x.askTherapist || !(x.reps || x.holdSeconds) ? 'Ask my therapist first' : esc(dose(x))}</small>${x.notes ? `<small>“${esc(x.notes)}”</small>` : ''}</div>${libOf(x) ? `<span class="chev">${ico('back', 22)}</span>` : ''}</li>`).join('')}</ul>` : `<section class="card plan-empty" aria-label="Set up my plan"><h2>No plan yet</h2><button class="cta" onclick="App.capture()">${ico('cam', 22)} Scan my sheet</button><button class="cta second" onclick="App.buildPlan()">${ico('list', 22)} Choose from the library</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 20)} Upload a photo or PDF</button></section>`}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
     }
     case 'scandetail': {
       const r = s.openedScan;
@@ -1714,7 +1719,7 @@ function command(raw) {
     case 'welcome': if (/next|start|yes|ok|okay|go/.test(w)) return App.ob('how'); break;
     case 'how': if (/next|yes|ok|okay|go/.test(w)) return App.ob('mic'); break;
     case 'mic': if (s.micOK === null && /yes|ok|okay|sure/.test(w)) return App.allowMic(); if (/^\s*no\b|not now|later/.test(w)) return App.finishOnboarding(); if (s.micOK !== null && /start|next|go/.test(w)) return App.finishOnboarding(); break;
-    case 'add': if (/library|build|choose|pick|myself/.test(w)) return App.buildPlan(); if (/ready|yes|start|scan|sheet|plan/.test(w)) return App.capture(); break;
+    case 'add': if (/library|build|choose|pick|myself/.test(w)) return App.buildPlan(); if (/ready|yes|start|scan|sheet|photo/.test(w)) return App.capture(); if (/plan|set up/.test(w)) return App.tab('plan'); break;
     case 'camera': if (/take|now|snap|ready|go|photo/.test(w)) return App.shoot(); break;
     case 'pages': if (/another|more|add|next page/.test(w)) return App.morePage(); if (/retake|again/.test(w)) return App.retake(); if (/done|that's all|that is all|\ball\b|^\s*no\b|finish|read/.test(w)) return App.pagesDone(); break;
     case 'consent': if (/^\s*no\b|say|myself/.test(w)) return App.consent(false); if (/yes|ok|okay|sure|fine/.test(w)) return App.consent(true); break;
@@ -1867,11 +1872,6 @@ function beginReview(plan, photos = s.photos, result = s.planRes, isNew = false)
   if (!s.reviewing) s.reviewBackup = structuredClone({plan:s.plan, photos:s.photos, planRes:s.planRes,activeScanId:s.activeScanId});
   s.reviewing = true; s.reviewIsNew = isNew; s.plan = structuredClone(plan); s.photos = photos; s.planRes = result;
   s.card = 0; s.reviewRemoved = null; s.reviewFilter = 'all'; persist(); go('readback');
-}
-function startOwnPlan() {
-  if (s.reviewing) return;
-  if (s.plan?.length) beginReview(s.plan);
-  else beginReview([], [], {ok:true,route:'local-rule',simulated:false}, true);
 }
 function readCard() { if (!s.reviewing) beginReview(s.plan || []); else go('readback'); }
 function setDose(n) { if (s.editDraft) { s.editDraft.reps = n; render(); } }
@@ -2098,8 +2098,8 @@ window.App = {
     App.cancelNote();
   },
   cancelNote() { stopListening(); expect = null; s.noteDraft = ''; s.noteIndex = null; go(s.noteFrom === 'done' ? 'done' : 'log'); },
-  tab(k) { stopListening(); stopCamera(); if (k === 'library') { s.libSel = null; s.videoOn = null; } go(k === 'today' ? (s.plan ? 'ready' : 'add') : k); speak({ library: 'Tap a body area, or say knee, hip or shoulder.', today: allDoneToday() ? 'All done for today.' : s.plan ? 'Say start when you are ready.' : 'Scan your sheet, or say library to pick exercises.', plan: 'Here is your plan.', log: 'Here is your log.' }[k]); },
-  home() { stopCamera(); stopListening(); go(s.plan ? 'ready' : 'add'); speak(s.plan ? 'Say start when you are ready.' : 'Scan your sheet, or say library to pick exercises.'); },
+  tab(k) { stopListening(); stopCamera(); s.ownAdd = null; s.justAdded = null; if (k === 'library') { s.libSel = null; s.videoOn = null; } go(k === 'today' ? (s.plan ? 'ready' : 'add') : k); speak({ library: 'Tap a body area, or say knee, hip or shoulder.', today: allDoneToday() ? 'All done for today.' : s.plan ? 'Say start when you are ready.' : 'No plan yet. Say scan my sheet, or say library.', plan: 'Here is your plan.', log: 'Here is your log.' }[k]); },
+  home() { stopCamera(); stopListening(); go(s.plan ? 'ready' : 'add'); speak(s.plan ? 'Say start when you are ready.' : 'No plan yet. Say scan my sheet, or say library.'); },
   sayName() { stopListening(); beginReview([], [], {ok:true,route:'local-rule',simulated:false}, true); App.newExercise(); },
   reviewPlan() { stopListening(); beginReview(s.plan || []); },
   reviewFilter(value) { s.reviewFilter = value; render(); },
@@ -2109,13 +2109,17 @@ window.App = {
   dismissReviewFeedback() { clearReviewFeedbackTimer(); s.reviewRemoved = null; render(); },
   undoRemove() { const r = s.reviewRemoved; if (!r) return; clearReviewFeedbackTimer(); s.plan.splice(r.index,0,r.item); s.reviewRemoved = null; persist(); render(); },
   backToReview() { stopListening(); s.editDraft = null; s.editField = null; go('readback'); },
-  closeEdit() { App.backToReview(); },
-  addExercise() { stopListening(); go('addexercise'); },
+  closeEdit() {
+    if (s.ownAdd) { stopListening(); s.editDraft = null; s.editField = null; if (s.ownAdd === 'lib') { s.ownAdd = null; go('libitem'); } else go('addexercise'); return; }
+    App.backToReview();
+  },
+  addExercise() { stopListening(); s.ownAdd = null; s.justAdded = null; go('addexercise'); },
   // Experienced users build their plan straight from the library; nothing is prescribed for them.
-  buildPlan() { stopListening(); stopCamera(); startOwnPlan(); App.addExercise(); },
-  addFromLibrary(id) { stopListening(); s.videoOn = null; startOwnPlan(); App.newExercise(id); },
+  buildPlan() { stopListening(); stopCamera(); s.ownAdd = 'plan'; s.justAdded = null; go('addexercise'); },
+  addFromLibrary(id) { stopListening(); s.videoOn = null; s.ownAdd = 'lib'; App.newExercise(id); },
+  closePicker() { stopListening(); s.justAdded = null; if (s.ownAdd) { s.ownAdd = null; go('plan'); } else App.backToReview(); },
   newExercise(id) {
-    if (s.plan.length >= 100) { go('readback'); s.notice = 'Your plan already has 100 exercises.'; render(); return; }
+    if ((s.plan || []).length >= 100) { go(s.ownAdd ? 'plan' : 'readback'); s.notice = 'Your plan already has 100 exercises.'; render(); return; }
     const l = libById(id);
     s.editNew = true; s.editDraft = {name:l?.name || '',sets:null,reps:null,holdSeconds:null,side:null,notes:'',unclear:['reps'],page:null,...(l ? {libId:l.id} : {})}; s.editField = null;
     go('editexercise'); if (!l) App.editSpeak('name');
@@ -2143,6 +2147,11 @@ window.App = {
     if (!c.reps && !c.holdSeconds && !c.unclear.includes('reps')) c.unclear.push('reps');
     if (c.reps || c.holdSeconds) c.unclear = c.unclear.filter(k => !['reps','holdSeconds'].includes(k) || c[k] == null && !c.reps && !c.holdSeconds);
     c.toldBy = 'me';
+    if (s.editNew && s.ownAdd) {  // added from the library outside a sheet review: save straight to the plan
+      s.plan = [...(s.plan || []), c]; s.editDraft = null; s.editField = null; persist();
+      if (s.ownAdd === 'lib') { s.ownAdd = null; go('libitem'); } else { s.justAdded = c.name; go('addexercise'); }
+      return;
+    }
     if (s.editNew) s.plan.push(c); else s.plan[s.card] = c;
     s.editDraft = null; s.editField = null; persist(); go('readback');
   },
