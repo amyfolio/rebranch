@@ -515,7 +515,16 @@ h1{letter-spacing:-.02em}
 }
 /* Wide: two-pane Library (list + detail), two-column Today and My plan; centred form-sheet dialogs */
 @media (min-width:1100px){
-  .split-row{flex:1;min-height:0;width:100%;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:28px;padding:24px 36px 0}
+  .body-dash .lib-right{padding:24px 26px 40px;border-radius:30px;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border:1px solid rgba(255,255,255,.7);box-shadow:0 12px 32px -12px rgba(15,63,76,.18);overflow:auto;align-self:start;max-height:calc(100vh - 60px)}
+.body-dash .area-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.body-dash .area-head h2{font-size:26px}.body-dash .area-head small{color:var(--soft);font-size:16px}
+.area-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.area-grid button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.8);cursor:pointer;box-shadow:0 1px 2px rgba(15,63,76,.06)}
+.area-grid button:hover{box-shadow:0 10px 24px -10px rgba(7,87,106,.25)}
+.area-grid button:focus-visible{outline:3px solid var(--accent)}
+.area-grid b{display:block;font-size:18px;color:#0f3f4c}.area-grid small{color:var(--soft);font-size:15px}
+.body-dash .lib.gallery{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.split-row{flex:1;min-height:0;width:100%;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:28px;padding:24px 36px 0}
   .split-row>.body{padding:0 4px 48px;min-height:0}
   .split-row>.lib-pane .list{margin-top:18px}
   .split-row>.lib-pane .lib li.on{box-shadow:inset 0 0 0 2px var(--accent),0 10px 30px rgba(20,40,50,.08)}
@@ -664,6 +673,7 @@ h1{letter-spacing:-.02em}
 .howto-art img{height:clamp(72px,15vh,150px);width:auto;max-width:min(320px,80vw);object-fit:contain}
 .howto-art span{display:inline-flex;align-items:center;gap:6px}
 @media (max-height:700px){.pbody .pname{margin-bottom:22px}.howto-art img{height:64px}}
+.steps-src{margin:6px 0 0;color:var(--soft);font-size:14px}
 .dose-src{display:block;margin-top:4px;color:var(--soft);font-size:14px;line-height:1.35}
 .howto-sheet .vframe{width:100%}  /* keep the title clear of the counter's glow */
 .pick-areas button.on{background:var(--accent);color:var(--accent-ink)}
@@ -712,7 +722,9 @@ h1{letter-spacing:-.02em}
 .lib.gallery li .thumb{width:18px;height:18px;flex:none;background:none;display:inline-grid;place-items:center;border-radius:0}
 .lib.gallery li .thumb svg{width:18px;height:18px}
 .gal-areas{margin-top:4px}
-.lib-search{margin:12px 0 4px;max-width:560px}
+.lib-head{flex-wrap:wrap;gap:12px}
+.lib-head .lib-search{order:3;flex:1 1 100%;margin:0;min-height:52px}
+@media (min-width:761px){.lib-head{flex-wrap:nowrap}.lib-head .lib-search{order:0;flex:0 1 420px;margin-left:auto}.lib-head .hacts{margin-left:0}}
 .lib.gallery li[hidden]{display:none}
 .fc-badge{position:absolute;top:20px;left:20px;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.88);color:#0f3f4c;font:600 13px var(--font);box-shadow:0 2px 8px rgba(15,63,76,.08)}
 @keyframes drawerIn{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
@@ -722,7 +734,13 @@ h1{letter-spacing:-.02em}
   .area-bg .grab{display:none}
 }
 .lib-drawer:not(.anim){animation:none}
-.drawer-top{display:flex;justify-content:flex-end}
+.lib-drawer{position:relative;padding:28px 28px 0;background:rgba(248,250,251,.92);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border-left:1px solid rgba(255,255,255,.8);box-shadow:-24px 0 60px -30px rgba(15,63,76,.35)}
+.lib-drawer .drawer-close{position:absolute;top:22px;right:22px;left:auto;margin:0;z-index:2}
+.lib-drawer .library-detail{display:flex;flex-direction:column;gap:14px;padding-bottom:0}
+.lib-drawer .library-detail>h1{font-size:30px;line-height:1.2;padding-right:64px;margin:0}
+.lib-drawer .ex-art{max-height:220px;padding:14px;border-radius:20px;background:radial-gradient(120% 90% at 50% 40%,#fff 0%,#eef3f5 70%);box-sizing:border-box;margin:0}
+.lib-drawer .lib-status,.lib-drawer .library-dose{order:99;position:sticky;bottom:0;margin:8px -28px 0;padding:16px 28px 22px;background:rgba(248,250,251,.98);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:0 -10px 24px -16px rgba(15,63,76,.25)}
+.lib-drawer .library-section h2{font-size:20px}
 @media (prefers-reduced-motion: reduce){.area-sheet,.lib-drawer{animation:none!important}.lib.gallery li button{transition:none}}
 .plan-cards .plan-card{gap:14px}
 .plan-card b{display:block;font-size:20px}.plan-card small{color:var(--soft);font-size:16px}
@@ -1086,10 +1104,13 @@ const safetyNote = L => (L?.video && NSA_DOSE[L.video]?.[4]) || '';
 const NSA_BY_ID = Object.fromEntries(NSA_VIDEOS.map(v => [v.id, v]));
 // Existing exercises keep their ids, drawings, steps, plan matching and form check; two also have the NSA video.
 const LIB_EXTRA = { 'heel-slide':{ areas:['knee','hip'], video:'rAMPY8lAbfY' }, 'knee-extension':{ areas:['knee'] }, 'sit-to-stand':{ areas:['hip','knee'], video:'jV9wSXIBSB0' }, 'quad-set':{ areas:['knee'] }, 'heel-raise':{ areas:['ankle'] } };
+// How-to steps for the video-only exercises, shortened from each video's own National Stroke Association narration (2026-12-01),
+// so every Library entry carries the same fields: name, areas, video, illustration, steps, dose where stated, safety where stated.
+const NSA_STEPS = {"HTVVv4ESgms":["Stand on one leg.","Keep your posture upright and steady.","Do it on both sides.","If it gets too easy, close your eyes."],"0xd5KRCQP-s":["Place both hands on a chair or wall.","Push one leg out, straightening the knee until you feel your calf stretch.","Point your toes straight forward, not out to the side.","Work toward getting your heel on the ground.","Switch sides and do the same."],"VB8doGLjRD8":["Lie on your back with your feet and knees together.","Twist, taking your knees toward the floor as far as you can.","Keep your knees together the whole time.","Come back to the middle, then go to the other side.","If your knees drift apart, ask a caregiver to help hold them."],"xIqtYqa1_Os":["Sit upright in a chair.","Shift your weight to one side, then the other.","Let the side you shift onto get long, the other side short.","For more challenge, sit on a ball or put foam under the chair."],"Ta4Ht6iTEnE":["Stand with one foot in front of the other, heel to toe.","Stay upright and keep your balance.","Switch so your other foot is in front.","If it gets too easy, close your eyes."],"WmOeBJ5j_A4":["Face a countertop and use your arms on it for support.","Lift one leg out to the side.","Keep your trunk upright and avoid leaning over.","Keep your pelvis level; don't let it turn to the side.","Switch sides and repeat."],"y5o3kTxn-aM":["Sit on the floor or the edge of your bed.","Come down onto your affected elbow with your palm flat.","Keep your shoulder blade down and back.","Straighten your elbow, putting all your weight through your hand."],"WLjOoQUgWs4":["Face a countertop or chair for support.","Line up your hips, knees and feet.","Spread your weight equally over both legs.","Squat a little, sending your hips backwards.","Don't let your knees go past your toes."],"mglfVFrK2ZI":["Stand with your feet together.","Stand tall and hold the position.","When that gets too easy, close your eyes and hold again."],"0lA0na1RtlY":["Get on your hands and knees.","Place hands shoulder-width apart and knees hip-width apart.","Rock back diagonally, putting weight through your right hip and left arm.","Return to the starting position.","Repeat on the other side, through your left hip and right arm."],"k2kjIE4BgcY":["Start in a standing position.","Lunge forward.","Keep your hip, pelvis, knee and ankle in line.","Don't let your pelvis shift or turn, or your knee fall inward.","Come back up to standing, then switch legs."],"h2-kEXSFPkU":["Stand with your unaffected side next to a stable countertop.","Rest your unaffected arm on the countertop.","Place your unaffected toe on the floor to offload weight as needed.","Squat down, keeping your hips level.","Keep your hip, knee and toe in line."],"YGasa-euqaA":["Sit on the edge of a stable seat, hands on an exercise ball.","Roll the ball out, then bring it back to the start.","Next, roll it out to the right, reaching all the way.","Then do the same to the left.","Focus on shifting your weight and reaching your arm as far as you can."],"_vE4KzbYgBQ":["Lie on your back with a band, both hands at your unaffected hip.","Lift your affected arm up and over your shoulder, on a diagonal.","Keep your elbow straight as you lift.","When you finish, lower your arm to rest."],"tXQUxJH_BGI":["Put a piece of paper on a table or other hard surface.","Crumple the paper using both hands equally.","Keep your shoulders down and back, not raised.","Then uncrumple it, still using both hands and shoulders down."],"5sBymVOVS-A":["Roll up a towel and lie on your back.","Place the towel under your elbow.","Keep your shoulder blade down and back.","Straighten your elbow all the way, then bend it as far as you can.","Keep shoulder, elbow and hand in line, hand away from your belly."],"EP7-5RBSAjk":["Lie on your back.","Cross your affected leg over your unaffected leg.","Make sure it crosses the middle of your body each time.","Return to the starting position after each one."],"p11kGGFHfVY":["Lie on your unaffected side.","Line up your head, hips, knees and toes.","Bend your knee up, then straighten it.","Keep your hips level as you bend and straighten."],"X6Zo1v8YvGc":["Sit and interlace your hands.","Bring your hands down toward your left foot.","Reach up toward your right shoulder, elbows straight at the top.","Let your eyes and trunk follow your hands.","Then do the same on the other side."],"Ku5nQfhHDh8":["Sit in a chair at a table, affected arm resting on it.","Keep your shoulder blade down and back.","Reach out as if grasping an imaginary object.","Straighten your elbow and open your fingers at the end.","Come back, bending your elbow and making a fist."],"LjGn0FWI-8k":["Lie on your back, feet hip-width apart, hips, knees and feet in line.","Keep your hands out for balance.","Lift into a bridge, keeping your hips level without twisting.","Shift your weight onto your unaffected leg, then back to your affected leg.","Keep your hips level, then lower back down."],"snreku7MYSE":["Move your unaffected side close to a stable object, like a chair.","Push through your unaffected arm into a hands-and-knees position.","Reach up, push down on the chair, and rise to tall kneeling.","Bring your unaffected leg forward, keeping weight through your arm.","Push through your unaffected arm, then lift and twist your hips onto the seat."],"xKfT6Tp843Q":["Lie on your unaffected side, hips stacked and level.","Bring your affected leg up past 90 degrees at the hip.","Lower it back to the starting position.","Keep your bottom leg straight; don't let it bend.","You can rest your knee on the floor between lifts."],"fmIrB-hZLSk":["Lie on your back and interlace your fingers.","Use your affected arm as much as possible.","Help with your unaffected arm to lift both arms overhead.","Keep your elbows straight and go back as far as you can."],"k0CiPLyBHE4":["Lie on your back on a firm surface.","Interlace the fingers of your affected and unaffected hands.","Reach across your body as far as you can.","Help with your unaffected arm as much as needed."],"Fsx21fbpV2o":["Stand at a staircase, holding the handrail for support.","Step up, keeping your hip, knee and ankle in line.","Don't let your hip and knee swing outward.","Come up until your hip and knee are fully straight.","Switch sides and repeat."]};
 const MERGED = new Set(Object.values(LIB_EXTRA).map(x => x.video).filter(Boolean));
 const CATALOG = [
   ...LIB.map(l => ({ ...l, ...LIB_EXTRA[l.id] })),
-  ...NSA_VIDEOS.filter(v => !MERGED.has(v.id)).map(v => ({ id:`nsa-${v.id}`, name:v.title, areas:v.areas, video:v.id, nsaOnly:true }))
+  ...NSA_VIDEOS.filter(v => !MERGED.has(v.id)).map(v => ({ id:`nsa-${v.id}`, name:v.title, areas:v.areas, video:v.id, nsaOnly:true, steps:NSA_STEPS[v.id] || [] }))
 ];
 // Keep saved-plan details addressable even when the exercise has no source video to browse.
 const BROWSE_EXERCISES = CATALOG.filter(l => l.video);
@@ -1574,11 +1595,11 @@ function libraryDetailScreen(l) {
   if (!l) return libraryMapScreen();
   const mine = onPlan(l);
   const asked = todaysNotes().some(n => n.note === `Can I do ${l.name.toLowerCase()}?`);
-  const inner = `<h1>${esc(l.name)}</h1>${illusFor(l) ? `<img class="ex-art" src="${illusFor(l)}" alt="Drawing of ${esc(l.name)}" decoding="async">` : ''}${l.video ? videoBlock(l) : ''}${safetyNote(l) ? `<p class="safety">${ico('hand', 20)} ${esc(safetyNote(l))}</p>` : ''}${mine ? (isOwn(mine) && !mine.page ? `<div class="library-dose own-dose"><div><small>In my plan${planName(mine.slot) ? ` · ${esc(planName(mine.slot))}` : ''}</small><b>${esc(dose(mine) || 'Reps not set')}</b>${mine.doseSource === 'video' && mine.doseQuote ? `<small class="dose-src">From the video: “${esc(mine.doseQuote)}”</small>` : ''}</div><button class="pillbtn" onclick="App.editOwn()">${dose(mine) ? 'Change' : 'Set reps'}</button></div>` : `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>`) : `<div class="lib-status"><span>Not on my plan</span><button class="pillbtn" onclick="App.addFromLibrary('${l.id}')">${ico('plus', 20)} Add to my plan</button>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="link" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
+  const inner = `<h1>${esc(l.name)}</h1>${illusFor(l) ? `<img class="ex-art" src="${illusFor(l)}" alt="Drawing of ${esc(l.name)}" decoding="async">` : ''}${l.video ? videoBlock(l) : ''}${safetyNote(l) ? `<p class="safety">${ico('hand', 20)} ${esc(safetyNote(l))}</p>` : ''}${mine ? (isOwn(mine) && !mine.page ? `<div class="library-dose own-dose"><div><small>In my plan${planName(mine.slot) ? ` · ${esc(planName(mine.slot))}` : ''}</small><b>${esc(dose(mine) || 'Reps not set')}</b>${mine.doseSource === 'video' && mine.doseQuote ? `<small class="dose-src">From the video: “${esc(mine.doseQuote)}”</small>` : ''}</div><button class="pillbtn" onclick="App.editOwn()">${dose(mine) ? 'Change' : 'Set reps'}</button></div>` : `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>`) : `<div class="lib-status"><span>Not on my plan</span><button class="pillbtn" onclick="App.addFromLibrary('${l.id}')">${ico('plus', 20)} Add to my plan</button>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="link" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${l.nsaOnly ? `<p class="steps-src">Steps from the ${NSA.by} video</p>` : ''}` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
   if (WIDE.matches) {
     const base = s.libFrom === 'list' ? libListScreen() : s.libFrom === 'plan' && planLabel(s.planId) ? planScreen() : libraryMapScreen();
     const anim = Date.now() - (s.drawerAt || 0) < 500 ? ' anim' : '';
-    const drawer = `<div class="sheetbg lib-drawer-bg" onclick="if(event.target===this)App.libBack()"><aside class="sheetpanel lib-drawer${anim}" role="dialog" aria-modal="true" aria-label="${esc(l.name)}"><div class="drawer-top"><button class="round" onclick="App.libBack()" aria-label="Close">${ico('x', 24)}</button></div><div class="library-detail">${inner}</div></aside></div>`;
+    const drawer = `<div class="sheetbg lib-drawer-bg" onclick="if(event.target===this)App.libBack()"><aside class="sheetpanel lib-drawer${anim}" role="dialog" aria-modal="true" aria-label="${esc(l.name)}"><button class="round drawer-close" onclick="App.libBack()" aria-label="Close">${ico('x', 24)}</button><div class="library-detail">${inner}</div></aside></div>`;
     return base.replace(/<\/div>$/, `${drawer}</div>`);
   }
   return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body library-detail">${inner}</div>${tabs('library')}</div>`;
@@ -1651,10 +1672,11 @@ function bodyMap() {
 // Preview of the selected area, with a link to its full set of exercises.
 function areaPreview(inSheet) {
   const a = areaById(s.libSel), list = inArea(a.id);
+  if (!inSheet && WIDE.matches) return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div><button class="round" onclick="App.closeArea()" aria-label="Back to all body areas">${ico('x', 20)}</button></div>${libGallery(list, a.id)}`;
   return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div>${inSheet ? `<button class="round" onclick="App.closeArea()" aria-label="Close">${ico('x', 20)}</button>` : ''}</div>${libList(list.slice(0, inSheet && !WIDE.matches ? 2 : list.length), a.id)}<div class="peek-acts"><button class="pillbtn" onclick="App.libList('${a.id}')">View more</button></div>`;
 }
 const areaSheet = () => `<div class="sheetbg area-bg" onclick="if(event.target===this)App.closeArea()"><div class="sheetpanel area-sheet" role="dialog" aria-modal="true" aria-labelledby="areaTitle"><div class="grab"></div>${areaPreview(true)}</div></div>`;
-const libEmptyPane = () => `<div class="hero-icon">${ico('book', 56)}</div><h2>Tap an area</h2><p class="sub">See exercise videos for that part of the body.</p>`;
+const libEmptyPane = () => `<div class="area-head"><div><h2>Body areas</h2><small>${BROWSE_EXERCISES.length} exercises in the library</small></div></div><ul class="area-grid">${BODY_AREAS.map(a => `<li><button onclick="App.bodyArea('${a.id}')"><span class="pd-ico">${libraryAreaIcon(a.id)}</span><span><b>${esc(a.label)}</b><small>${inArea(a.id).length} exercises</small></span></button></li>`).join('')}</ul>`;
 // Selecting/closing an area updates the dots and the sheet in place: a full render() repaints every glass layer,
 // the illustration and the tab bar, which made each tap lag (measured ~2 rebuilds per tap before this).
 function applyAreaSel() {
@@ -1669,7 +1691,7 @@ function applyAreaSel() {
   const stage = map.closest('.stage');
   if (WIDE.matches) {
     const pane = stage.querySelector('.lib-right'); if (!pane) return false;
-    pane.className = `body lib-right ${s.libSel ? 'library-detail lib-preview' : 'lib-empty'}`;
+    pane.className = `body lib-right ${s.libSel ? 'lib-preview' : 'lib-overview'}`;
     pane.innerHTML = s.libSel ? areaPreview(false) : libEmptyPane(); return true;
   }
   stage.querySelector('.area-bg')?.remove();
@@ -1696,7 +1718,8 @@ function fitLibrarySel() {
 }
 function libraryMapScreen() {
   const mode = s.libMode || 'map';
-  const head = `<div class="titlebar"><h1>Library</h1><div class="hacts">${libModeToggle()}</div></div><p class="home-date">${mode === 'map' ? 'Tap an area, or search' : `${BROWSE_EXERCISES.length} exercises`}</p><label class="pick-search lib-search">${ico('search', 22)}<input type="search" value="${esc(s.libQuery || '')}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.libSearch(this.value)" enterkeyhint="search"></label>`;
+  const search = mode === 'gallery' ? `<label class="pick-search lib-search">${ico('search', 22)}<input type="search" value="${esc(s.libQuery || '')}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.libSearch(this.value)" enterkeyhint="search"></label>` : '';
+  const head = `<div class="titlebar lib-head"><h1>Library</h1>${search}<div class="hacts">${libModeToggle()}</div></div><p class="home-date">${mode === 'map' ? 'Tap an area' : `${BROWSE_EXERCISES.length} exercises`}</p>`;
   if (mode === 'gallery') {
     const g = s.galArea || 'all';
     const chips = `<div class="areas pick-areas gal-areas" role="group" aria-label="Body area">${[['all', 'All'], ...BODY_AREAS.map(a => [a.id, a.label])].map(([id, label]) => `<button class="${g === id ? 'on' : ''}" aria-pressed="${g === id}" onclick="App.galArea('${id}')">${label}</button>`).join('')}</div>`;
@@ -1704,6 +1727,7 @@ function libraryMapScreen() {
     return `<div class="stage">${top('',{tabbed:true})}<div class="body libgal">${head}${chips}${libGallery(inArea(g), g)}<p class="pick-empty lib-empty-search"${shown.length ? ' hidden' : ''}>No exercises found</p></div>${tabs('library')}</div>`;
   }
   const map = `<section class="card bodycard" aria-label="Body map">${bodyMap()}</section>`;
+  if (WIDE.matches) return `<div class="stage">${top('',{tabbed:true})}<div class="split-row body-dash"><div class="body lib-pane libmap">${head}${map}</div><section class="body lib-right ${s.libSel ? 'lib-preview' : 'lib-overview'}" aria-live="polite">${s.libSel ? areaPreview(false) : libEmptyPane()}</section></div>${tabs('library')}</div>`;
   const sheet = s.libSel ? areaSheet() : '';
   const bg = s.libSel ? ' inert' : '';  // modal sheet: map, header and tabs leave the focus order while it is open
   return `<div class="stage">${top('',{tabbed:true})}<div class="body libmap"${bg}>${head}${map}</div>${bg ? tabs('library').replace('<nav ', '<nav inert ') : tabs('library')}${sheet}</div>`;
@@ -2460,15 +2484,7 @@ window.App = {
   },
   libMode(m) { stopListening(); s.libMode = m === 'map' ? 'map' : 'gallery'; s.libSel = null; go('library'); },
   galArea(id) { s.galArea = id; render(); },
-  libSearch(q) {
-    s.libQuery = q;
-    if ((s.libMode || 'map') === 'map' && q.trim()) {  // searching shows results as cards
-      s.libMode = 'gallery'; s.libSel = null; render();
-      const f = document.querySelector('#phone .lib-search input'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
-      return;
-    }
-    applyLibFilter();
-  },
+  libSearch(q) { s.libQuery = q; applyLibFilter(); },
   slot(k) { s.slotView = planName(k) ? k : null; render(); },
   startSlot(k, at) { s.slotView = planName(k) ? k : null; App.routine(at); },
   editOwn() {
