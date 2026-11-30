@@ -7,7 +7,7 @@
 **Your physio's home exercises, read aloud, counted with you, and kept in your hands.**
 Voice-first home rehab for people over 50, built on hybrid on-device + cloud AI with Firebase AI Logic.
 
-[![Live app](https://img.shields.io/badge/Live_app-buildhybridai--7c036.web.app-07576A)](https://buildhybridai-7c036.web.app)
+[![Live app](https://img.shields.io/badge/Live_app-rebranch.web.app-07576A)](https://rebranch.web.app)
 [![Firebase AI Logic](https://img.shields.io/badge/Firebase_AI_Logic-hybrid_inference-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/docs/ai-logic/hybrid-on-device-inference)
 [![Gemini Nano](https://img.shields.io/badge/Gemini_Nano-on--device-4285F4?logo=googlegemini&logoColor=white)](https://developer.chrome.com/docs/ai/built-in)
 [![App Check](https://img.shields.io/badge/App_Check-reCAPTCHA_Enterprise-34A853)](https://firebase.google.com/docs/app-check)
@@ -17,6 +17,8 @@ Voice-first home rehab for people over 50, built on hybrid on-device + cloud AI 
 <img src="docs/screens/hero.png" alt="Rebranch screens: Today, My plan, voice mode, session count, My log" width="100%">
 
 </div>
+
+**Try it now: [rebranch.web.app](https://rebranch.web.app)** (Google Chrome desktop for on-device Gemini Nano)
 
 ## Built for #BuildHybridAI 2026
 
@@ -120,8 +122,8 @@ python tests/pose_checks.py               # 52 form-check and camera-control che
 ## Deploy
 
 ```bash
-python tools/stage_hosting.py             # stages app/ and ai/ into preview-site/, refuses debug tokens
-npx firebase-tools deploy --only hosting --config firebase.preview.json --project <your-project>
+python tools/stage_hosting.py --rebranch  # stages the app at / into rebranch-site/, refuses debug tokens
+npx firebase-tools deploy --only hosting --config firebase.rebranch.json --project <your-project>
 ```
 
 ## Project structure
