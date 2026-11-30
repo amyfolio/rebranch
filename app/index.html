@@ -1614,7 +1614,7 @@ function bodyMap() {
 // Preview of the selected area, with a link to its full set of exercises.
 function areaPreview(inSheet) {
   const a = areaById(s.libSel), list = inArea(a.id);
-  return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div>${inSheet ? `<button class="round" onclick="App.closeArea()" aria-label="Close">${ico('x', 20)}</button>` : ''}</div>${libList(list.slice(0, inSheet && !WIDE.matches ? 2 : list.length), a.id)}<div class="peek-acts"><button class="pillbtn" onclick="App.libList('${a.id}')">View ${esc(a.label.toLowerCase())} exercises</button></div>`;
+  return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div>${inSheet ? `<button class="round" onclick="App.closeArea()" aria-label="Close">${ico('x', 20)}</button>` : ''}</div>${libList(list.slice(0, inSheet && !WIDE.matches ? 2 : list.length), a.id)}<div class="peek-acts"><button class="pillbtn" onclick="App.libList('${a.id}')">View more</button></div>`;
 }
 const areaSheet = () => `<div class="sheetbg area-bg" onclick="if(event.target===this)App.closeArea()"><div class="sheetpanel area-sheet" role="dialog" aria-modal="true" aria-labelledby="areaTitle"><div class="grab"></div>${areaPreview(true)}</div></div>`;
 const libEmptyPane = () => `<div class="hero-icon">${ico('book', 56)}</div><h2>Tap an area</h2><p class="sub">See exercise videos for that part of the body.</p>`;
