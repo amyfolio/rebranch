@@ -2,7 +2,7 @@
 // CDN libraries (Firebase SDK, MediaPipe code and models): cache first, kept after first use.
 // Library icons ship with the app. The body illustration is cached first; YouTube playback needs internet.
 // Never caches POST requests (AI calls, App Check), so nothing personal is stored here.
-const VERSION = 'rb-2026-12-01b';
+const VERSION = 'rb-2026-12-01c';
 const BODY_IMAGE = './img/body-front.png';
 const BODY_IMAGE_URL = new URL(BODY_IMAGE, self.registration.scope).href;
 const APP = ['./', './index.html', './voice-orb.js', BODY_IMAGE, '../ai/rebranch-ai.js', '../ai/rebranch-ai.mock.js', '../ai/client.js', '../ai/schemas.js', '../ai/config.js'];

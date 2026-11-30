@@ -1041,8 +1041,8 @@ const sourceDose = L => {
   const d = L?.video && NSA_DOSE[L.video]; if (!d || !(d[0] || d[1])) return null;
   return { reps:d[0], holdSeconds:d[1], side:d[2], unclear:[], doseSource:'video', doseQuote:d[3] };
 };
-// Recraft illustrations (2026-11-30), recoloured to the body sketch's slate-teal; only the 13 that matched their video's movement.
-const ILLUS = new Set(['HTVVv4ESgms','y5o3kTxn-aM','mglfVFrK2ZI','tXQUxJH_BGI','fmIrB-hZLSk','0xd5KRCQP-s','YGasa-euqaA','snreku7MYSE','WmOeBJ5j_A4','WLjOoQUgWs4','_vE4KzbYgBQ','Fsx21fbpV2o','rAMPY8lAbfY']);
+// Recraft illustrations (2026-11-30), recoloured to the body sketch's slate-teal; one per library video (Eliv: ship all 28).
+const ILLUS = new Set(['0lA0na1RtlY','0xd5KRCQP-s','5sBymVOVS-A','EP7-5RBSAjk','Fsx21fbpV2o','HTVVv4ESgms','Ku5nQfhHDh8','LjGn0FWI-8k','Ta4Ht6iTEnE','VB8doGLjRD8','WLjOoQUgWs4','WmOeBJ5j_A4','X6Zo1v8YvGc','YGasa-euqaA','_vE4KzbYgBQ','fmIrB-hZLSk','h2-kEXSFPkU','jV9wSXIBSB0','k0CiPLyBHE4','k2kjIE4BgcY','mglfVFrK2ZI','p11kGGFHfVY','rAMPY8lAbfY','snreku7MYSE','tXQUxJH_BGI','xIqtYqa1_Os','xKfT6Tp843Q','y5o3kTxn-aM']);
 const illusFor = L => (L?.video && ILLUS.has(L.video) ? `img/ex/${L.video}.webp` : '');
 const safetyNote = L => (L?.video && NSA_DOSE[L.video]?.[4]) || '';
 const NSA_BY_ID = Object.fromEntries(NSA_VIDEOS.map(v => [v.id, v]));
