@@ -548,6 +548,13 @@ h1{letter-spacing:-.02em}
 .vm .vchoices .y{background:#07576A;color:#fff}
 .vm .vcard{background:rgba(255,255,255,.62);color:var(--ink)}.vm .vcard .dt{color:var(--soft)}.vm .vcard button{background:var(--tint);color:#07576A}
 .brand-icon{display:block;width:112px;height:112px;margin:0 auto 4px}
+
+/* voice mode, decluttered (2026-11-30): orb + reply in the centre, one status line above two quiet controls */
+.vm .vtop{min-height:44px}
+.vm .stage-c{gap:28px;justify-content:center;padding:0 32px 24px}
+.vm .you{font-size:17px;line-height:1.35;max-width:300px;min-height:0}
+.vm .reply{font-size:20px;font-weight:500;line-height:1.4;max-width:300px;min-height:0;color:var(--ink)}
+.vm .vstatus{text-align:center;font-size:17px;font-weight:600;color:#07576A;min-height:24px;padding:0 32px 14px}
 </style>
 </head>
 <body>
@@ -1109,14 +1116,15 @@ function poseLoop() {
 }
 
 // ---------- voice mode (one tap in, then just talk) ----------
+const vmHelp = e => e === 'no-speech' ? "I didn't hear you. Tap the circle." : e === 'not-allowed' ? 'Tap the circle, then talk.' : MIC_HELP[e];
 function voiceLayer() {
   if (!s.vmOpen) return '';
   const v = s.vm;
-  if (v.consent) return `<div class="vm" role="dialog" aria-label="Voice mode"><div class="vtop"><span>Voice</span></div><div class="stage-c"><div class="orb" data-orb="voice"></div><div class="reply">When we talk, I may send your words to Google's AI to understand them. Your voice recording stays on this phone.</div><div class="vchoices"><button class="y" onclick="App.voiceConsent(true)">OK</button><button class="n" onclick="App.voiceConsent(false)">Only simple commands</button></div></div><div class="vbottom"><span></span><button class="vbtn end" onclick="App.endVoice()" aria-label="End voice mode">${ico('x', 28)}</button></div></div>`;
+  if (v.consent) return `<div class="vm" role="dialog" aria-label="Voice mode"><div class="vtop"></div><div class="stage-c"><div class="orb" data-orb="voice"></div><div class="reply">When we talk, I may send your words to Google's AI to understand them. Your voice recording stays on this phone.</div><div class="vchoices"><button class="y" onclick="App.voiceConsent(true)">OK</button><button class="n" onclick="App.voiceConsent(false)">Only simple commands</button></div></div><div class="vbottom"><span></span><button class="vbtn end" onclick="App.endVoice()" aria-label="End voice mode">${ico('x', 28)}</button></div></div>`;
   const status = { listening: 'Listening…', thinking: 'Thinking…', speaking: '', tap: 'Tap the circle to talk', idle: '' }[v.phase] || '';
   const card = v.card ? `<div class="vcard"><div><div class="ttl">${esc(v.card.title)}</div><div class="dt">${esc(v.card.detail || '')}</div></div>${v.card.undo ? '<button onclick="App.undo()">Undo</button>' : ''}</div>` : '';
   const choices = v.confirm ? `<div class="vchoices"><button class="y" onclick="App.vsay('yes')">Yes</button><button class="n" onclick="App.vsay('no')">No</button></div>` : !s.plan ? `<div class="vchoices"><button class="y" onclick="App.vsay('scan my sheet')">${ico('cam')} Scan my sheet</button></div>` : '';
-  return `<div class="vm" role="dialog" aria-label="Voice mode"><div class="vtop"><span>Voice</span><span class="hint">${s.voiceOK ? '' : 'Simple commands'}</span></div><div class="stage-c"><button class="orb ${v.phase}" data-orb="voice" onclick="App.orb()" aria-label="${v.phase === 'listening' ? 'Listening' : 'Talk'}"></button><div class="status" aria-live="polite">${status}${MIC_HELP[s.micError] && v.phase === 'tap' ? `<div class="hint">${MIC_HELP[s.micError]}</div>` : ''}</div>${v.said ? `<div class="you">“${esc(v.said)}”</div>` : ''}<div class="reply" aria-live="polite">${esc(v.reply)}</div>${card}${choices}</div><div class="vbottom"><button class="vbtn ${v.muted ? 'off' : ''}" onclick="App.mute()" aria-label="${v.muted ? 'Microphone off' : 'Turn microphone off'}">${ico(v.muted ? 'micoff' : 'mic', 26)}</button><button class="vbtn end" onclick="App.endVoice()" aria-label="End voice mode">${ico('x', 28)}</button></div></div>`;
+  return `<div class="vm" role="dialog" aria-label="Voice mode"><div class="vtop"></div><div class="stage-c"><button class="orb ${v.phase}" data-orb="voice" onclick="App.orb()" aria-label="${v.phase === 'listening' ? 'Listening' : 'Talk'}"></button>${v.said ? `<div class="you">“${esc(v.said)}”</div>` : ''}<div class="reply" aria-live="polite">${esc(v.reply)}</div>${card}${choices}</div><div class="vstatus" aria-live="polite">${v.phase === 'tap' && vmHelp(s.micError) ? vmHelp(s.micError) : status}</div><div class="vbottom"><button class="vbtn ${v.muted ? 'off' : ''}" onclick="App.mute()" aria-label="${v.muted ? 'Microphone off' : 'Turn microphone off'}">${ico(v.muted ? 'micoff' : 'mic', 26)}</button><button class="vbtn end" onclick="App.endVoice()" aria-label="End voice mode">${ico('x', 28)}</button></div></div>`;
 }
 function vReply(text, card, then) {
   s.vm.reply = text; if (card !== undefined) s.vm.card = card; s.vm.phase = 'speaking'; render();
