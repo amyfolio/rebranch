@@ -1,4 +1,4 @@
-# PlanPocket AI adapter
+# Rebranch AI adapter
 
 ```mermaid
 flowchart LR
