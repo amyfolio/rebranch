@@ -9,6 +9,30 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Rebranch">
+<!--
+IconOven Stroke (joint-knee, hand-stop and spine): https://iconoven.com/licence/icons
+MIT License
+
+Copyright (c) 2026 Appic Marketing LLC (IconOven)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <style>
 :root{--ink:#16191b;--soft:#5d6468;--paper:#f8f9fa;--ground:#eceef1;--line:#dfe2e5;--accent:#0f3d4c;--accent-ink:#fff;--tint:rgba(15,61,76,.08);--stop:#b8384a;--night:#0b2630;--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -561,7 +585,6 @@ h1{letter-spacing:-.02em}
 .libmap .home-date{color:var(--soft);font-size:17px;margin-top:4px}
 .bodycard{margin-top:14px;padding:10px 8px;border-radius:30px;max-width:440px;align-self:center;width:100%}
 .bodymap{position:relative;width:100%;margin:0 auto;aspect-ratio:1011/1388}
-.bodymap picture{display:contents}
 .bodymap img,.bodymap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bodymap img{pointer-events:none;-webkit-user-select:none;user-select:none}
 .bodymap .hs{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
@@ -580,16 +603,15 @@ h1{letter-spacing:-.02em}
 .area-head small{display:block;color:var(--soft);font-size:17px;margin-top:2px}
 .area-sheet .list{margin:4px 0 6px;gap:10px}
 .area-sheet .lib li{padding:8px 12px 8px 8px}
-.lib li .thumb.vthumb{position:relative;color:#fff}
-.vthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vthumb .vplay,.vposter .vplay{position:relative;display:grid;place-items:center;border-radius:50%;background:rgba(7,87,106,.88);box-shadow:0 6px 16px rgba(7,40,50,.25)}
-.vthumb .vplay{width:34px;height:34px}.lib li .thumb.vthumb .vplay svg{width:16px;height:16px;margin-left:2px}
-.vframe{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;margin-top:18px;background:#dfe5e8}
+.vframe{position:relative;width:100%;max-width:640px;min-height:200px;flex:none;aspect-ratio:16/9;border-radius:20px;overflow:hidden;margin-top:18px;background:#1d2e35}
 .vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vposter{display:grid;place-items:center;border:0;padding:0;cursor:pointer;font:inherit;color:#fff}
-.vposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vposter .vplay{width:72px;height:72px}.vposter .vplay svg{width:30px;height:30px;margin-left:4px}
-.vframe.off{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;text-align:center;color:var(--soft);font-size:17px;font-weight:600;aspect-ratio:auto;min-height:150px}
+.video-poster{display:grid;place-items:center}
+.video-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none}
+.video-watch{z-index:1;display:grid;place-items:center;width:48px;height:48px;padding:0;cursor:pointer;border-radius:50%;border:1px solid rgba(255,255,255,.72);background:rgba(248,251,252,.88);color:var(--accent);box-shadow:0 3px 14px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.video-watch svg{transform:translateX(1px)}
+.video-watch:focus-visible{outline:2px solid white;outline-offset:3px}
+.video-length{position:absolute;right:10px;bottom:10px;padding:3px 7px;border-radius:6px;background:rgba(18,28,32,.88);color:white;font-size:14px;font-variant-numeric:tabular-nums}
+.video-offline{margin-top:18px;color:var(--soft);font-size:17px}
 .vcredit{font-size:15px;color:var(--soft);margin-top:10px;line-height:1.45}
 .vcredit a{color:#07576A;font-weight:600}
 .liblist-count{color:var(--soft);font-size:17px;margin-top:4px}
@@ -598,8 +620,8 @@ h1{letter-spacing:-.02em}
 .lib.flat li{background:none;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;padding:8px 0;border-bottom:1px solid rgba(20,40,50,.08)}
 .lib.flat li:last-child{border-bottom:0}
 .lib.flat li button{min-height:56px;gap:14px}
-.lib.flat li .thumb{width:80px;height:56px;border-radius:12px;flex:none}
-.lib.flat li .thumb svg{width:80px}
+.lib.flat li .thumb{width:48px;height:48px;border-radius:12px;flex:none;color:var(--accent);background:var(--tint);box-shadow:none;border:0}
+.lib.flat li .thumb svg{width:28px;height:28px}
 .lib.flat b{display:block;font-size:18px;line-height:1.25}
 .lib.flat small{display:block;font-size:15px;color:var(--soft);margin-top:2px}
 .lib.flat li.on{background:rgba(7,87,106,.07);border-radius:14px;padding-left:8px}
@@ -608,9 +630,8 @@ h1{letter-spacing:-.02em}
 @media (prefers-reduced-motion:reduce){.area-sheet{animation:none}.libmap{transition:none!important}}
 .area-sheet .area-head h2{font-size:24px}
 .area-sheet .round{width:48px;height:48px}
-.peek-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:8px}
+.peek-acts{display:flex;margin-top:8px}
 .peek-acts .pillbtn{min-height:52px;padding:0 24px}
-.peek-acts .link{padding:0 4px}
 .libmap{transition:transform .25s ease}
 .bodycard{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.45)}
 .lib-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin-top:18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:17px;color:var(--soft)}
@@ -869,7 +890,7 @@ const libFor = name => LIB.find(l => l.match.test(name || ''));
 // author National Stroke Association; the playlist reports 29, one is not publicly listed). Titles are verbatim.
 // Body areas are classified from each official title (the movement it names), not from a clinician.
 // Videos are only embedded from YouTube, never copied. No dose is ever attached: the person's own sheet decides.
-const NSA = { by:'National Stroke Association', playlist:'PLeOR_M4J7GRGf5y87by_WonPs-f0QmJ4F', name:'Come Back Strong Rehab Exercises' };
+const NSA = { by:'National Stroke Association', playlist:'PLeOR_M4J7GRGf5y87by_WonPs-f0QmJ4F' };
 const BODY_FRAME = [1011, 1388];  // pixel frame of img/body-front.* (Eliv's illustration); hotspots use the same coordinates
 const BODY_AREAS = [  // bilateral areas glow on both sides
   { id:'shoulder', label:'Shoulder', say:/shoulder/, pts:[[392,305],[698,305]] },
@@ -918,9 +939,11 @@ const CATALOG = [
   ...LIB.map(l => ({ ...l, ...LIB_EXTRA[l.id] })),
   ...NSA_VIDEOS.filter(v => !MERGED.has(v.id)).map(v => ({ id:`nsa-${v.id}`, name:v.title, areas:v.areas, video:v.id, nsaOnly:true }))
 ];
+// Keep saved-plan details addressable even when the exercise has no source video to browse.
+const BROWSE_EXERCISES = CATALOG.filter(l => l.video);
 const libById = id => CATALOG.find(x => x.id === id);
 const areaById = id => BODY_AREAS.find(a => a.id === id);
-const inArea = id => id && id !== 'all' ? CATALOG.filter(x => x.areas.includes(id)) : CATALOG;
+const inArea = id => id && id !== 'all' ? BROWSE_EXERCISES.filter(x => x.areas.includes(id)) : BROWSE_EXERCISES;
 const onPlan = l => !l.nsaOnly && planFor(l);  // NSA-only videos never claim to be on a plan
 const planFor = l => (s.plan || []).find(e => l.match.test(e.name));
 const FORM_CHECK_MODES = new Set(['seated-knee-extension','heel-slide','sit-to-stand','quad-set','heel-raise']);
@@ -1290,7 +1313,7 @@ async function agentTurn(said) {
   if (v.confirm) { const c = v.confirm; v.confirm = null; return /\b(yes|yeah|yep|ok|okay|sure|correct|right)\b/i.test(said) ? c.yes() : vReply('OK, I left it out.', null); }
   if (s.screen === 'libitem' && /^(?:please )?read(?: it| this| aloud| the steps| the instructions| the exercise)?[.!?]*$/i.test(said.trim())) {
     const l = libById(s.libItem);
-    v.route = 'local-rule'; return vReply(l?.steps?.length ? `${l.name}. ${l.steps.join(' ')}` : `${l?.name || 'This one'}. Tap play to watch how it is done.`, null);
+    v.route = 'local-rule'; return vReply(l?.steps?.length ? `${l.name}. ${l.steps.join(' ')}` : `${l?.name || 'This one'}. Tap Watch video to see how it is done.`, null);
   }
   let r = null;
   if (typeof AI?.voiceTurn === 'function') {
@@ -1358,33 +1381,42 @@ function libraryDetailScreen(l) {
   if (!l) return libraryMapScreen();
   const mine = onPlan(l);
   const asked = todaysNotes().some(n => n.note === `Can I do ${l.name.toLowerCase()}?`);
-  const inner = `<h1>${esc(l.name)}</h1>${l.fig ? `<div class="library-demo">${figure(l.id,true)}</div>` : ''}${l.video ? videoBlock(l) : ''}${mine ? `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>` : `<div class="lib-status"><span>Not on my plan</span>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="pillbtn" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
+  const inner = `<h1>${esc(l.name)}</h1>${l.video ? videoBlock(l) : ''}${l.fig ? `<div class="library-demo">${figure(l.id,true)}</div>` : ''}${mine ? `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>` : `<div class="lib-status"><span>Not on my plan</span>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="pillbtn" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
   if (WIDE.matches) return librarySplit(l.id, `<div class="body library-detail">${inner}</div>`);
   return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body library-detail">${inner}</div>${tabs('library')}</div>`;
 }
-// Official YouTube embed, loaded only after a tap (no YouTube request before that). Offline: says so, keeps attribution.
+// Only exercise detail loads a thumbnail. The player loads after a tap.
 function videoBlock(l) {
   const v = NSA_BY_ID[l.video], online = navigator.onLine !== false;
-  const credit = `<p class="vcredit">Video: <a href="https://www.youtube.com/watch?v=${v.id}&amp;list=${NSA.playlist}" target="_blank" rel="noopener">${NSA.by}</a>, “${esc(v.title)}”, from “${NSA.name}” on YouTube.</p>`;
-  if (!online) return `<div class="vframe off" role="note">${ico('play', 30)}<span>The video needs the internet.</span></div>${credit}`;
-  if (s.videoOn === v.id) return `<div class="vframe" data-video="${v.id}" data-title="${esc(v.title)}"></div>${credit}`;
-  return `<button class="vframe vposter" onclick="App.playVideo('${v.id}')" aria-label="Play video: ${esc(v.title)}, ${v.len}"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><span class="vplay">${ico('play', 30)}</span></button>${credit}`;
+  const credit = `<p class="vcredit">${NSA.by} · <a href="https://www.youtube.com/watch?v=${v.id}&amp;list=${NSA.playlist}" target="_blank" rel="noopener">YouTube</a></p>`;
+  if (!online) return `<p class="video-offline">The video needs the internet.</p>${credit}`;
+  if (s.videoOn === v.id) return `<div class="vframe" data-video="${v.id}" data-title="${esc(v.title)}" tabindex="-1"></div>${credit}`;
+  return `<div class="vframe video-poster"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><button class="video-watch" onclick="App.playVideo('${v.id}')" aria-label="Watch video: ${esc(v.title)} (${v.len})">${ico('play', 24)}</button><span class="video-length" aria-hidden="true">${v.len}</span></div>${credit}`;
 }
-function libThumb(l) {
-  if (l.fig) return `<span class="thumb">${figure(l.id)}</span>`;
-  const img = navigator.onLine !== false ? `<img src="https://i.ytimg.com/vi/${l.video}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '';
-  return `<span class="thumb vthumb">${img}<span class="vplay">${ico('play', 16)}</span></span>`;
-}
-const libMeta = l => onPlan(l) ? 'On my plan' : l.video ? `Video · ${NSA_BY_ID[l.video].len}` : areaById(l.areas[0])?.label || '';
+const libMeta = l => onPlan(l) ? 'On my plan' : `Video · ${NSA_BY_ID[l.video].len}`;
+// The knee, hand and spine are IconOven Stroke. The other four match its 24 px grid and line weight.
+const LIBRARY_AREA_ICONS = {
+  shoulder: '<path d="M8 3v2.5c0 1.1-.7 2.1-1.8 2.5C3.3 9 2.5 11 2.5 14v6.5m13.5-17.5v2.5c0 1.1.7 2.1 1.8 2.5 2.9 1 3.7 3 3.7 6v6.5M7 14v6.5m10-6.5v6.5"/><circle cx="18.2" cy="11.4" r="1.6"/>',
+  elbow: '<path d="M5 3v11.3c0 3.6 2.8 5.8 5.8 4.7L21 15.3M10.8 3v8.1c0 .8.6 1.3 1.4 1l7.3-2.8"/><circle cx="8.4" cy="15.8" r="1.25"/>',
+  hand: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.25 14.5V8a1.25 1.25 0 0 1 2.5 0V4.75a1.25 1.25 0 0 1 2.5 0v-.5a1.25 1.25 0 0 1 2.5 0v1a1.25 1.25 0 0 1 2.5 0v7.25l1.6-1.6a1.4 1.4 0 0 1 2 2l-3.6 4.35a5.5 5.5 0 0 1-3.75 4h-.75a5.5 5.5 0 0 1-5.5-5.5Zm2.5-6V12m2.5-7v7m2.5-6.5V12"/>',
+  trunk: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m6.42 3.11l4.48-.31q1-.07 1.07.93l.04.49q.07 1-.93 1.07L6.6 5.6q-1 .07-1.07-.93l-.04-.49q-.07-1 .93-1.07m1.79 5.17l4.49-.16q1-.03 1.04.97l.01.5q.04 1-.96 1.03l-4.49.16q-1 .03-1.04-.97l-.01-.5q-.04-1 .96-1.03m.09 4.94l4.49.16q1 .03.96 1.03l-.01.5q-.04 1-1.04.97l-4.49-.16q-1-.03-.96-1.03l.01-.5q.04-1 1.04-.97M6.6 18.4l4.48.31q1 .07.93 1.07l-.04.49q-.07 1-1.07.93l-4.48-.31q-1-.07-.93-1.07l.04-.49q.07-1 1.07-.93m8.65-15.65c1.5 2.75 2 5.75 2 9.25s-.5 6.5-2 9.25"/>',
+  hip: '<path d="M4 5c-1 1.9-1 5 .5 7 1 1.3 3 1.6 4 2.7.8.8.5 2 1.3 2.7.8.7 3.6.7 4.4 0 .8-.7.5-1.9 1.3-2.7 1-1.1 3-1.4 4-2.7C21 10 21 6.9 20 5c-3 0-5.1 2-8 2S7 5 4 5Zm2 9v6m12-6v6"/>',
+  knee: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M9.5 2.75h5v6C16 9 17 10 17 11.25v.25H7v-.25C7 10 8 9 9.5 8.75ZM7 14.5h10v.25c0 1.25-1 2.25-2.5 2.5v4h-5v-4C8 17 7 16 7 14.75Z"/><circle cx="19.75" cy="13" r="1.5"/></g>',
+  ankle: '<path d="M8 3v9.5c0 1.8-1.5 3-1.5 4.5 0 1.8 1.4 3 3.4 3H20a2 2 0 0 0-.2-4l-4.5-.7c-1.5-.2-2.3-1.2-2.3-2.6V3"/><circle cx="10.4" cy="13.6" r="1.35"/>',
+};
+const libraryAreaIcon = area => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LIBRARY_AREA_ICONS[area]}</svg>`;
 // Library list markup shared by the phone list, the area sheet and the wide-screen left pane.
-function libList(list, active) {
-  return `<ul class="list lib flat">${list.map(l => `<li${l.id === active ? ' class="on"' : ''}><button onclick="App.lib('${l.id}')"${l.id === active ? ' aria-current="true"' : ''}>${libThumb(l)}<span><b>${esc(l.name)}</b><small>${esc(libMeta(l))}</small></span></button></li>`).join('')}</ul>`;
+function libList(list, scope, active) {
+  return `<ul class="list lib flat">${list.map(l => {
+    const area = scope === 'all' ? l.areas[0] : scope;
+    return `<li${l.id === active ? ' class="on"' : ''}><button onclick="App.lib('${l.id}')"${l.id === active ? ' aria-current="true"' : ''}><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span><span><b>${esc(l.name)}</b><small>${esc(libMeta(l))}</small></span></button></li>`;
+  }).join('')}</ul>`;
 }
 const scopeLabel = () => s.libScope && s.libScope !== 'all' ? areaById(s.libScope)?.label : 'All exercises';
 // Wide screens (>=1100px): list and detail side by side, no back button needed.
 function librarySplit(active, detail) {
   const list = inArea(s.libScope);
-  return `<div class="stage">${top('',{tabbed:true})}<div class="split-row"><div class="body lib-pane"><div class="titlebar"><h1>${esc(scopeLabel())}</h1><div class="hacts"><button class="round" onclick="App.tab('library')" aria-label="Back to the body map">${ico('back', 22)}</button></div></div><p class="liblist-count">${list.length} exercises</p>${libList(list, active)}</div>${detail}</div>${tabs('library')}</div>`;
+  return `<div class="stage">${top('',{tabbed:true})}<div class="split-row"><div class="body lib-pane"><div class="titlebar"><h1>${esc(scopeLabel())}</h1><div class="hacts"><button class="round" onclick="App.tab('library')" aria-label="Back to the body map">${ico('back', 22)}</button></div></div><p class="liblist-count">${list.length} exercises</p>${libList(list, s.libScope, active)}</div>${detail}</div>${tabs('library')}</div>`;
 }
 // Front-facing illustration (raster base) with independent SVG hotspots in the same pixel frame, so they stay aligned at any size.
 function bodyMap() {
@@ -1394,12 +1426,12 @@ function bodyMap() {
     const aria = i === 0 ? `role="button" tabindex="0" aria-label="${esc(a.label)}, ${n} exercises" aria-haspopup="dialog" aria-pressed="${on}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.bodyArea('${a.id}')}"` : 'aria-hidden="true"';
     return `<g class="hs${on ? ' on' : ''}" data-area="${a.id}" ${aria} onclick="App.bodyArea('${a.id}')">${on ? `<circle class="glow" cx="${x}" cy="${y}" r="92"/>` : ''}<circle class="halo" cx="${x}" cy="${y}" r="40"/><circle class="dot" cx="${x}" cy="${y}" r="23"/><circle class="hit" cx="${x}" cy="${y}" r="68"/></g>`;
   }).join('')).join('');
-  return `<div class="bodymap"><picture><source srcset="img/body-front.webp" type="image/webp"><img src="img/body-front.png" alt="" width="${BODY_FRAME[0]}" height="${BODY_FRAME[1]}" decoding="async"></picture><svg viewBox="0 0 ${BODY_FRAME[0]} ${BODY_FRAME[1]}" role="group" aria-label="Body areas"><defs><radialGradient id="rbGlow"><stop offset="0" stop-color="#e0525f" stop-opacity=".55"/><stop offset=".55" stop-color="#e0525f" stop-opacity=".2"/><stop offset="1" stop-color="#e0525f" stop-opacity="0"/></radialGradient></defs>${spots}</svg></div>`;
+  return `<div class="bodymap"><img src="img/body-front.png" alt="" width="${BODY_FRAME[0]}" height="${BODY_FRAME[1]}" decoding="async"><svg viewBox="0 0 ${BODY_FRAME[0]} ${BODY_FRAME[1]}" role="group" aria-label="Body areas"><defs><radialGradient id="rbGlow"><stop offset="0" stop-color="#e0525f" stop-opacity=".55"/><stop offset=".55" stop-color="#e0525f" stop-opacity=".2"/><stop offset="1" stop-color="#e0525f" stop-opacity="0"/></radialGradient></defs>${spots}</svg></div>`;
 }
-// Preview of the selected area: a few exercises, then the filtered list or everything.
+// Preview of the selected area, with a link to its full set of exercises.
 function areaPreview(inSheet) {
   const a = areaById(s.libSel), list = inArea(a.id);
-  return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div>${inSheet ? `<button class="round" onclick="App.closeArea()" aria-label="Close">${ico('x', 20)}</button>` : ''}</div>${libList(list.slice(0, inSheet ? 2 : 3))}<div class="peek-acts"><button class="pillbtn" onclick="App.libList('${a.id}')">View library</button><button class="link" onclick="App.libList('all')">View full library</button></div>`;
+  return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div>${inSheet ? `<button class="round" onclick="App.closeArea()" aria-label="Close">${ico('x', 20)}</button>` : ''}</div>${libList(list.slice(0, inSheet ? 2 : 3), a.id)}<div class="peek-acts"><button class="pillbtn" onclick="App.libList('${a.id}')">View ${esc(a.label.toLowerCase())} exercises</button></div>`;
 }
 const areaSheet = () => `<div class="sheetbg area-bg" onclick="if(event.target===this)App.closeArea()"><div class="sheetpanel area-sheet" role="dialog" aria-modal="true" aria-labelledby="areaTitle"><div class="grab"></div>${areaPreview(true)}</div></div>`;
 const libEmptyPane = () => `<div class="hero-icon">${ico('book', 56)}</div><h2>Tap an area</h2><p class="sub">See exercise videos for that part of the body.</p>`;
@@ -1495,7 +1527,7 @@ function view() {
     case 'liblist': {
       const list = inArea(s.libScope);
       if (WIDE.matches) return librarySplit(null, `<div class="body lib-empty"><div class="hero-icon">${ico('book', 56)}</div><h2>Pick an exercise</h2><p class="sub">Watch how it's done.</p></div>`);
-      return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body"><h1>${esc(scopeLabel())}</h1><p class="liblist-count">${list.length} exercises</p>${libList(list)}</div>${tabs('library')}</div>`;
+      return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body"><h1>${esc(scopeLabel())}</h1><p class="liblist-count">${list.length} exercises</p>${libList(list, s.libScope)}</div>${tabs('library')}</div>`;
     }
     case 'libitem': return libraryDetailScreen(libById(s.libItem));
     case 'plan': {
@@ -1686,7 +1718,7 @@ function command(raw) {
     case 'saved': if (!s.check) return answer(raw); if (/change|wrong|^\s*no\b/.test(w)) return App.checkIn(); if (/next|done|yes|right/.test(w)) return App.next(); return answer(raw);
     case 'done': if (/note|tell|add/.test(w)) return App.addNote(); return App.log();
     case 'log': if (/send|share|therapist/.test(w)) return App.share(); if (/today/.test(w)) return App.tab('today'); if (/plan/.test(w)) return App.tab('plan'); break;
-    case 'library': case 'liblist': { const l = CATALOG.find(x => x.match?.test(w) || w.includes(x.name.toLowerCase())); if (l) return App.lib(l.id); const a = BODY_AREAS.find(x => x.say.test(w)); if (a) return s.screen === 'library' ? App.bodyArea(a.id) : App.libList(a.id); if (/\b(all|everything|full)\b/.test(w)) return App.libList('all'); if (/close|back|body/.test(w)) return App.tab('library'); if (/today/.test(w)) return App.tab('today'); if (/plan/.test(w)) return App.tab('plan'); break; }
+    case 'library': case 'liblist': { const l = BROWSE_EXERCISES.find(x => x.match?.test(w) || w.includes(x.name.toLowerCase())); if (l) return App.lib(l.id); const a = BODY_AREAS.find(x => x.say.test(w)); if (a) return s.screen === 'library' ? App.bodyArea(a.id) : App.libList(a.id); if (/\b(all|everything|full)\b/.test(w)) return App.libList('all'); if (/close|back|body/.test(w)) return App.tab('library'); if (/today/.test(w)) return App.tab('today'); if (/plan/.test(w)) return App.tab('plan'); break; }
     case 'libitem': if (/read|hear|how/.test(w)) return App.hear(); if (/ask|therapist/.test(w)) return App.askAbout(); if (/back|library/.test(w)) return App.tab('library'); break;
     case 'plan': if (/library|how/.test(w)) return App.tab('library'); if (/new|scan|sheet|photo/.test(w)) return App.capture(); if (/today|start/.test(w)) return App.tab('today'); if (/log|history/.test(w)) return App.tab('log'); break;
     case 'share': if (/send|yes/.test(w)) return App.send(); break;
@@ -1962,14 +1994,14 @@ window.App = {
     if (!WIDE.matches) document.getElementById('areaTitle')?.focus({ preventScroll: true });
     const a = areaById(id), n = inArea(id).length;
     // Speaks only in voice mode; listening (which re-renders) only when voice mode is on.
-    speak(`${a.label}. ${n} exercises. Say view library, or everything.`, () => s.voiceMode && listen(t => { const w = t.toLowerCase(); if (/every|all|full/.test(w)) App.libList('all'); else if (/view|show|library|yes|open/.test(w)) App.libList(id); else if (/close|back|no/.test(w)) App.closeArea(); }));
+    speak(`${a.label}. ${n} exercises. Say view exercises to see this area.`, () => s.voiceMode && listen(t => { const w = t.toLowerCase(); if (/every|all|full/.test(w)) App.libList('all'); else if (/view|show|library|yes|open/.test(w)) App.libList(id); else if (/close|back|no/.test(w)) App.closeArea(); }));
   },
   closeArea() { stopListening(); const id = s.libSel; s.libSel = null; if (!applyAreaSel()) render(); document.querySelector(`#phone .hs[data-area="${id}"][tabindex]`)?.focus({ preventScroll: true }); },
   libList(scope) { stopListening(); s.libScope = scope && scope !== 'all' && areaById(scope) ? scope : 'all'; s.libSel = null; go('liblist'); const n = inArea(s.libScope).length; speak(`${scopeLabel()}. ${n} exercises. Say a name to open one.`, () => s.voiceMode && listen(command)); },
   libBack() { stopListening(); if (s.screen === 'libitem' && s.libFrom === 'list') { s.videoOn = null; go('liblist'); } else App.tab('library'); },
-  playVideo(id) { if (!NSA_BY_ID[id]) return; stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.videoOn = navigator.onLine === false ? null : id; render(); },
-  lib(id) { const l = libById(id); if (!l) return; stopListening(); s.libFrom = s.screen === 'liblist' || (s.screen === 'libitem' && s.libFrom === 'list') ? 'list' : 'map'; s.libItem = id; s.libSel = null; s.videoOn = null; go('libitem'); const mine = onPlan(l); speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} ${l.steps?.length ? 'Say read it, to hear how.' : 'Tap play to watch how.'}`, () => s.voiceMode && listen(command)); },
-  hear() { stopListening(); const l = libById(s.libItem); if (l?.steps?.length) speak(`${l.name}. ${l.steps.join(' ')}`, () => listen(command), true); else if (l) speak(`${l.name}. Tap play to watch how it is done.`, () => listen(command), true); },
+  playVideo(id) { if (!NSA_BY_ID[id]) return; stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.videoOn = navigator.onLine === false ? null : id; render(); document.querySelector('#phone [data-video]')?.focus({ preventScroll: true }); },
+  lib(id) { const l = libById(id); if (!l) return; stopListening(); s.libFrom = s.screen === 'liblist' || (s.screen === 'libitem' && s.libFrom === 'list') ? 'list' : 'map'; if (s.screen === 'library' && s.libSel) s.libScope = s.libSel; s.libItem = id; s.libSel = null; s.videoOn = null; go('libitem'); const mine = onPlan(l); speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} ${l.steps?.length ? 'Say read it, to hear how.' : 'Tap Watch video to see how.'}`, () => s.voiceMode && listen(command)); },
+  hear() { stopListening(); const l = libById(s.libItem); if (l?.steps?.length) speak(`${l.name}. ${l.steps.join(' ')}`, () => listen(command), true); else if (l) speak(`${l.name}. Tap Watch video to see how it is done.`, () => listen(command), true); },
   askAbout() { stopListening(); const l = libById(s.libItem); if (!l) return; const q = `Can I do ${l.name.toLowerCase()}?`; if (!s.notes.some(n => n.note === q && new Date(n.at).toDateString() === today())) { s.notes.push({ note: q, at: new Date().toISOString() }); persist(); } s.notice = 'Added to My log for your therapist.'; render(); speak('I added that question for your therapist.'); },
   addNote() { stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.noteFrom = s.screen; s.noteDraft = ''; s.vmOpen = false; go('note'); App.recordNote(); },
   recordNote() { if (s.screen !== 'note') return; s.noteDraft = ''; s.micError = null; listen(t => { if (s.screen !== 'note') return; s.noteDraft = t.trim(); render(); }, true); },

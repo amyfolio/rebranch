@@ -15,8 +15,11 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
     pg.add_init_script("Object.defineProperty(navigator, 'share', {value: async data => {window.sharedNote=data}})")
     errors = []
+    youtube_requests = []
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.on("console", lambda m: m.type == "error" and errors.append(m.text))
+    pg.on("request", lambda r: youtube_requests.append(r.url) if r.url.startswith(("https://i.ytimg.com/", "https://www.youtube-nocookie.com/")) else None)
+    pg.route("https://i.ytimg.com/vi/**/mqdefault.jpg", lambda route: route.fulfill(path=HERE.parent / "app/img/body-front.png", content_type="image/png"))
     pg.goto(URL, wait_until="domcontentloaded"); pg.wait_for_function("window.App && App._ready")
     pg.evaluate("async()=>{await App.resetAll(); App.toggleAudio(); App.fast()}")
     st = lambda: pg.evaluate("App._state")
@@ -140,28 +143,38 @@ with sync_playwright() as p:
     check("Library: one sketch image + 7 focusable SVG hotspots (13 points, bilateral areas)", pg.locator("#phone .bodymap img").count() == 1 and pg.locator("#phone .bodymap .hs[tabindex]").count() == 7 and pg.locator("#phone .bodymap .hs").count() == 13)
     align = pg.evaluate("""(()=>{const m=document.querySelector('#phone .bodymap').getBoundingClientRect();const [W,H]=App._lib.BODY_FRAME,im=document.querySelector('#phone .bodymap img').getBoundingClientRect();return Math.abs(im.width/im.height-W/H)<.01&&App._lib.BODY_AREAS.every(a=>[...document.querySelectorAll(`#phone .hs[data-area=${a.id}] .dot`)].every((d,i)=>{const r=d.getBoundingClientRect();return Math.abs((r.x+r.width/2-m.x)/m.width*W-a.pts[i][0])<2&&Math.abs((r.y+r.height/2-m.y)/m.height*H-a.pts[i][1])<2}))})()""")
     check("Library: hotspots stay aligned with the sketch at 390px", align)
-    check("Library: no YouTube request before a video is played", pg.locator("#phone iframe").count() == 0)
     pg.locator("#phone .hs[data-area=knee][tabindex]").click(); pg.wait_for_timeout(100); shot("20b-library-knee")
     knee = pg.evaluate("App._lib.inArea('knee').length")
-    check("Tap a point: soft red glow on that area only, preview sheet with both library actions", st()["libSel"] == "knee" and pg.locator("#phone .hs.on").count() == 2 and pg.locator("#phone .hs.on .glow").count() == 2 and pg.locator("#phone .area-sheet[role=dialog]").count() == 1 and pg.locator("#phone .area-sheet").get_by_role("button", name="View library", exact=True).count() == 1 and pg.locator("#phone .area-sheet").get_by_role("button", name="View full library", exact=True).count() == 1 and pg.locator("#phone .libmap[inert]").count() == 1)
+    sheet = pg.locator("#phone .area-sheet[role=dialog]")
+    check("Tap a point: glow on that area and one action to browse that area", st()["libSel"] == "knee" and pg.locator("#phone .hs.on").count() == 2 and pg.locator("#phone .hs.on .glow").count() == 2 and sheet.get_by_role("button", name="View knee exercises", exact=True).count() == 1 and sheet.get_by_role("button", name="View full library", exact=True).count() == 0 and pg.locator("#phone .libmap[inert]").count() == 1)
+    check("Knee preview uses the same knee icon for Heel slide and Sit to stand", sheet.locator("[data-icon-area=knee] svg").count() == 2 and all(sheet.locator("li", has_text=name).locator("[data-icon-area=knee]").count() == 1 for name in ("Heel slide", "Sit to stand")))
     check("Selected glow stays visible above the sheet", pg.evaluate("document.querySelector('#phone .hs.on .dot').getBoundingClientRect().bottom < document.querySelector('#phone .area-sheet').getBoundingClientRect().top"))
     pg.keyboard.press("Escape"); check("Escape closes the area sheet", st()["libSel"] is None and pg.locator("#phone .area-sheet").count() == 0)
     rebuilds = pg.evaluate("""async()=>{const ph=document.getElementById('phone');let n=0;const mo=new MutationObserver(m=>{n+=m.filter(x=>x.target===ph).length});mo.observe(ph,{childList:true});
       for (const a of ['knee','hip','shoulder']) { App.bodyArea(a); await new Promise(r=>setTimeout(r,80)); App.closeArea(); await new Promise(r=>setTimeout(r,80)); } mo.disconnect(); return n}""")
     check("Performance: selecting/closing body areas updates in place (0 full-screen rebuilds)", rebuilds == 0)
-    pg.evaluate("App.bodyArea('knee')"); btn("View library").click(); pg.wait_for_function("App._state.screen==='liblist'")
-    check("View library: filtered to the selected area", pg.locator("#phone .lib li").count() == knee and knee > 0)
-    pg.evaluate("App.libList('all')"); shot("20c-library-all")
-    check("View full library: every exercise (existing 5 + NSA videos)", pg.locator("#phone .lib li").count() == pg.evaluate("App._lib.CATALOG.length") == 31)
-    check("Library marks exercises on my plan as the meta line", pg.locator("#phone .lib li small", has_text="On my plan").count() == 2 and pg.locator("#phone .tag").count() == 0)
+    pg.evaluate("App.bodyArea('knee')"); btn("View knee exercises").click(); pg.wait_for_function("App._state.screen==='liblist'")
+    check("Area action filters both the exercises and their icons", pg.locator("#phone .lib li").count() == pg.locator("#phone .lib [data-icon-area=knee] svg").count() == knee and knee > 0)
+    pg.evaluate("App.tab('library')"); btn("View full library").click(); shot("20c-library-all")
+    check("View full library: every source-backed exercise, with a local icon", pg.locator("#phone .lib li").count() == pg.locator("#phone .lib .thumb svg").count() == pg.evaluate("App._lib.NSA_VIDEOS.length") == 28)
+    check("Every body area has a different SVG", pg.evaluate("""() => {
+        const icons = new Map([...document.querySelectorAll('#phone .lib [data-icon-area]')].map(tile => [tile.dataset.iconArea, tile.querySelector('svg').innerHTML]));
+        return App._lib.BODY_AREAS.every(area => icons.has(area.id)) && new Set(icons.values()).size === App._lib.BODY_AREAS.length;
+    }"""))
+    check("Library marks matching exercises on my plan", pg.locator("#phone .lib li small", has_text="On my plan").count() == pg.evaluate("App._lib.inArea('all').filter(l => !l.nsaOnly && App._state.plan.some(p => l.match.test(p.name))).length") > 0 and pg.locator("#phone .tag").count() == 0)
     check("Existing exercise ids preserved", pg.evaluate("['heel-slide','knee-extension','sit-to-stand','quad-set','heel-raise'].every(id=>App._lib.libById(id) && App._lib.LIB.some(l=>l.id===id))"))
-    pg.locator("#phone .lib li", has_text="Calf Stretch").click(); pg.wait_for_function("App._state.screen==='libitem'")
-    check("NSA video: tap-to-play poster with attribution, no invented steps or dose", pg.locator("#phone .vposter").count() == 1 and "National Stroke Association" in phone() and pg.locator("#phone .steps").count() == 0 and "Not on my plan" in phone())
-    pg.locator("#phone .vposter").click()
+    check("Library map, sheet and list make no YouTube requests", not youtube_requests)
+    thumb_url = "https://i.ytimg.com/vi/0xd5KRCQP-s/mqdefault.jpg"
+    with pg.expect_request(thumb_url):
+        pg.locator("#phone .lib li", has_text="Calf Stretch").click()
+    pg.wait_for_function("document.querySelector('.video-poster img')?.naturalWidth > 0")
+    check("Detail loads only its own thumbnail before play", youtube_requests == [thumb_url] and pg.locator("#phone iframe").count() == 0)
+    check("Thumbnail has a compact play control, attribution and no invented steps or dose", pg.locator("#phone .video-watch").bounding_box()["width"] == 48 and "National Stroke Association" in phone() and pg.locator("#phone .steps").count() == 0 and "Not on my plan" in phone())
+    pg.locator("#phone .video-watch").click()
     check("Play loads the official YouTube embed for that video", pg.evaluate("[...document.querySelectorAll('#phone iframe')].map(f=>f.src).join()").startswith("https://www.youtube-nocookie.com/embed/0xd5KRCQP-s"))
     pg.evaluate("App.libBack()"); check("Back from an item returns to the list it came from; video closed", st()["screen"] == "liblist" and pg.locator("#phone iframe").count() == 0)
     pg.context.set_offline(True); pg.evaluate("App.lib('nsa-0xd5KRCQP-s')")
-    check("Offline: video says it needs the internet, attribution and therapist action remain", pg.locator("#phone .vframe.off").count() == 1 and pg.locator("#phone .vcredit").count() == 1 and btn("Ask my therapist first").count() == 1)
+    check("Offline: video says it needs the internet, attribution and therapist action remain", pg.locator("#phone .video-offline").count() == 1 and pg.locator("#phone .vcredit").count() == 1 and btn("Ask my therapist first").count() == 1)
     pg.context.set_offline(False); pg.evaluate("App.tab('library')")
     check("Tabs: no header voice button; glass tab pill plus a separate mic circle", pg.locator("#phone .round.voice").count() == 0 and pg.locator("#phone .tabs .tab-mic").count() == 1 and pg.evaluate("[...document.querySelectorAll('#phone .tabs button')].map(b=>b.className.includes('tab-mic')?'MIC':b.innerText.trim()).join('|')") == "Today|My plan|Library|My log|MIC")
     nb = lambda: pg.locator("#phone .stage:has(> .tabs) > .bottom").count() == 0
@@ -218,6 +231,10 @@ with sync_playwright() as p:
     # ---------- voice mode (one tap in, then just talk; local rules in mock mode) ----------
     pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("async()=>{await App.resetAll(); App.toggleAudio && 0}")
     pg.evaluate("App._state.plan=[{name:'Heel slide',sets:1,reps:10,holdSeconds:null,side:'both',notes:'',unclear:[]},{name:'Seated knee extension',sets:1,reps:10,holdSeconds:null,side:null,notes:'',unclear:[]}]; App._go('ready')")
+    pg.evaluate("App.tab('plan')")
+    pg.locator("#phone .list li.tap", has_text="Seated knee extension").click()
+    check("A plan exercise without source video still opens from My plan", "From my therapist's sheet" in phone() and pg.locator("#phone .steps li").count() == 4 and pg.locator("#phone .video-watch").count() == 0)
+    pg.evaluate("App._go('ready')")
     pg.locator("#phone .tabs .tab-mic").click(); pg.wait_for_function("App._state.vmOpen")
     shot("23-voice-open")
     check("Voice mode: one tap opens full-screen orb with End", pg.locator("#phone .vm .orb").count() == 1 and pg.locator("#phone .vm .vbtn.end").count() == 1)
@@ -276,7 +293,7 @@ with sync_playwright() as p:
     shot("40-desktop-log")
     check("Desktop 1440: no tab screen overflows sideways; left sidebar nav with visible labels", all(not w["over"] and w["side"] for w in wide))
     pg.evaluate("App.lib('sit-to-stand')"); pg.wait_for_timeout(100)
-    check("Desktop 1440: Library shows list and detail side by side", pg.locator("#phone .split-row .lib li").count() == 31 and pg.locator("#phone .split-row .library-detail").count() == 1)
+    check("Desktop 1440: Library shows list and detail side by side", pg.locator("#phone .split-row .lib li").count() == 28 and pg.locator("#phone .split-row .library-detail").count() == 1)
     pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("App.tab('today')"); pg.wait_for_timeout(100)
     check("Phone 390: bottom glass tab pill still used, no desktop split", pg.evaluate("(()=>{const n=document.querySelector('#phone .tabs');const r=n.getBoundingClientRect();return getComputedStyle(n).flexDirection==='row'&&r.bottom>innerHeight-120&&r.width>300})()") and pg.locator("#phone .split-row").count() == 0)
     # ---------- offline reopen (service worker) ----------
@@ -288,6 +305,11 @@ with sync_playwright() as p:
     try: off.wait_for_function("window.App && App._ready", timeout=10000); reopened = True
     except Exception: reopened = False
     check("Offline: app reopens with no connection (cached by sw.js)", reopened and off.locator("#phone .stage").count() >= 1)
+    if reopened:
+        off.evaluate("App.tab('library')")
+        off.wait_for_function("document.querySelector('.bodymap img')?.naturalWidth > 0")
+        off.evaluate("App.libList('all')")
+        check("Offline reopen: the body image and all Library rows render locally", off.locator("#phone .lib .thumb svg").count() == 28)
     ctx.close()
     check("No page errors", not errors)
     if errors: print(errors)
