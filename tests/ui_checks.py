@@ -171,23 +171,38 @@ with sync_playwright() as p:
     pg.fill("#phone .lib-search input", "calf")
     vis_ids = [li.get_attribute("data-id") for li in pg.locator("#phone .lib.gallery li").all() if li.is_visible()]
     check("Library search filters the gallery in place", vis_ids == ["nsa-0xd5KRCQP-s"])
-    pg.fill("#phone .lib-search input", ""); pg.locator("#phone .mode-toggle button", has_text="Body").click(); pg.wait_for_function("document.querySelector('#phone .bodymap')")
+    pg.locator("#phone .mode-toggle button", has_text="Body").click(); pg.wait_for_function("document.querySelector('#phone .bodymap')")
     check("Body tab has no search box", pg.locator("#phone .lib-search").count() == 0); shot("20-library")
     check("Library: one sketch image + 7 focusable SVG hotspots (13 points, bilateral areas)", pg.locator("#phone .bodymap img").count() == 1 and pg.locator("#phone .bodymap .hs[tabindex]").count() == 7 and pg.locator("#phone .bodymap .hs").count() == 13)
     align = pg.evaluate("""(()=>{const m=document.querySelector('#phone .bodymap').getBoundingClientRect();const [W,H]=App._lib.BODY_FRAME,im=document.querySelector('#phone .bodymap img').getBoundingClientRect();return Math.abs(im.width/im.height-W/H)<.01&&App._lib.BODY_AREAS.every(a=>[...document.querySelectorAll(`#phone .hs[data-area=${a.id}] .dot`)].every((d,i)=>{const r=d.getBoundingClientRect();return Math.abs((r.x+r.width/2-m.x)/m.width*W-a.pts[i][0])<2&&Math.abs((r.y+r.height/2-m.y)/m.height*H-a.pts[i][1])<2}))})()""")
     check("Library: hotspots stay aligned with the sketch at 390px", align)
     pg.locator("#phone .hs[data-area=knee][tabindex]").click(); pg.wait_for_timeout(100); shot("20b-library-knee")
+    pg.wait_for_function("getComputedStyle(document.querySelector('.hs.on .dot')).fill === 'rgb(212, 80, 94)'")
+    hotspot_colors = """() => ['knee','elbow'].map(area => {
+        const spot = document.querySelector('.hs[data-area=' + area + ']');
+        const halo = getComputedStyle(spot.querySelector('.halo'));
+        return [halo.fill, halo.stroke, getComputedStyle(spot.querySelector('.dot')).fill];
+    })"""
+    mobile_hotspot_colors = pg.evaluate(hotspot_colors)
     knee = pg.evaluate("App._lib.inArea('knee').length")
     sheet = pg.locator("#phone .area-sheet[role=dialog]")
     check("Tap a point: glow on that area and one action to browse that area", st()["libSel"] == "knee" and pg.locator("#phone .hs.on").count() == 2 and pg.locator("#phone .hs.on .glow").count() == 2 and sheet.get_by_role("button", name="View more", exact=True).count() == 1 and sheet.get_by_role("button", name="View full library", exact=True).count() == 0 and pg.locator("#phone .libmap[inert]").count() == 1)
     check("Knee preview uses the same knee icon for Heel slide and Sit to stand", sheet.locator("[data-icon-area=knee] svg").count() == 2 and all(sheet.locator("li", has_text=name).locator("[data-icon-area=knee]").count() == 1 for name in ("Heel slide", "Sit to stand")))
     check("Selected glow stays visible above the sheet", pg.evaluate("document.querySelector('#phone .hs.on .dot').getBoundingClientRect().bottom < document.querySelector('#phone .area-sheet').getBoundingClientRect().top"))
+    sheet.locator('li[data-id="heel-slide"] button').click()
+    btn("Back to the library").click()
+    check("Phone Back restores the body-area preview and the tapped exercise", st()["libSel"] == "knee" and sheet.locator('li[data-id="heel-slide"] button').evaluate("el => document.activeElement === el"))
     pg.keyboard.press("Escape"); check("Escape closes the area sheet", st()["libSel"] is None and pg.locator("#phone .area-sheet").count() == 0)
+    pg.evaluate("App.bodyArea('elbow')")
+    check("A phone preview showing every exercise omits View more", sheet.locator(".lib li").count() == 2 and btn("View more").count() == 0)
+    pg.keyboard.press("Escape")
     rebuilds = pg.evaluate("""async()=>{const ph=document.getElementById('phone');let n=0;const mo=new MutationObserver(m=>{n+=m.filter(x=>x.target===ph).length});mo.observe(ph,{childList:true});
       for (const a of ['knee','hip','shoulder']) { App.bodyArea(a); await new Promise(r=>setTimeout(r,80)); App.closeArea(); await new Promise(r=>setTimeout(r,80)); } mo.disconnect(); return n}""")
     check("Performance: selecting/closing body areas updates in place (0 full-screen rebuilds)", rebuilds == 0)
     pg.evaluate("App.bodyArea('knee')"); btn("View more").click(); pg.wait_for_function("App._state.screen==='liblist'")
-    check("Area action filters both the exercises and their icons", pg.locator("#phone .lib li").count() == pg.locator("#phone .lib [data-icon-area=knee] svg").count() == knee and knee > 0)
+    check("Area list shows every matching exercise and icon despite the Gallery search", pg.locator("#phone .lib li:visible").count() == pg.locator("#phone .lib [data-icon-area=knee] svg").count() == knee and knee > 0)
+    btn("Back to the library").click()
+    check("Phone Back from the full area list restores its preview", st()["libSel"] == "knee" and btn("View more").evaluate("el => document.activeElement === el"))
     pg.evaluate("App.libList('all')"); shot("20c-library-all")
     check("View full library: every source-backed exercise, with a local icon", pg.locator("#phone .lib li").count() == pg.locator("#phone .lib .thumb svg").count() == pg.evaluate("App._lib.NSA_VIDEOS.length") == 28)
     check("Every body area has a different SVG", pg.evaluate("""() => {
@@ -198,17 +213,21 @@ with sync_playwright() as p:
     check("Every library entry has the same fields: video, illustration and how-to steps", pg.evaluate("App._lib.inArea('all').every(l => l.video && l.steps && l.steps.length >= 3 && l.areas.length)"))
     check("Existing exercise ids preserved", pg.evaluate("['heel-slide','knee-extension','sit-to-stand','quad-set','heel-raise'].every(id=>App._lib.libById(id) && App._lib.LIB.some(l=>l.id===id))"))
     check("Library map, sheet and list make no YouTube requests", not youtube_requests)
-    thumb_url = "https://i.ytimg.com/vi/0xd5KRCQP-s/mqdefault.jpg"
-    with pg.expect_request(thumb_url):
-        pg.locator("#phone .lib li", has_text="Calf Stretch").click()
-    pg.wait_for_function("document.querySelector('.video-poster img')?.naturalWidth > 0")
-    check("Detail loads only its own thumbnail before play", youtube_requests == [thumb_url] and pg.locator("#phone iframe").count() == 0)
-    check("Thumbnail has a compact play control, attribution, sourced steps and no invented dose", pg.locator("#phone .video-watch").bounding_box()["width"] == 48 and "National Stroke Association" in phone() and pg.locator("#phone .steps li").count() >= 3 and "Steps from the National Stroke Association video" in phone() and "Not on my plan" in phone())
-    pg.locator("#phone .video-watch").click()
+    pg.locator("#phone .lib li", has_text="Calf Stretch").click()
+    check("Detail makes no YouTube requests before play", not youtube_requests and pg.locator("#phone iframe").count() == 0)
+    check("Detail shows a labeled play action and steps without extra video credit text", btn("Watch video").count() == 1 and pg.locator("#phone .steps li").count() >= 3 and "National Stroke Association" not in phone())
+    check("Detail puts Add in the title row, then area, safety, illustration, steps and therapist action", pg.locator("#phone .library-detail").evaluate("""el => {
+        const y = s => el.querySelector(s).getBoundingClientRect().top;
+        return el.querySelector('.library-detail-head .library-add')?.getAttribute('aria-label') === 'Add to my plan'
+            && y('.library-detail-area') < y('.safety') && y('.safety') < y('.library-hero-art')
+            && y('.library-hero-art') < y('.library-guide') && y('.steps') < y('.library-therapist-action');
+    }"""))
+    btn("Watch video").click()
     check("Play loads the official YouTube embed for that video", pg.evaluate("[...document.querySelectorAll('#phone iframe')].map(f=>f.src).join()").startswith("https://www.youtube-nocookie.com/embed/0xd5KRCQP-s"))
+    check("Playing a video adds no separate credit text to the app", "National Stroke Association" not in phone())
     pg.evaluate("App.libBack()"); check("Back from an item returns to the list it came from; video closed", st()["screen"] == "liblist" and pg.locator("#phone iframe").count() == 0)
     pg.context.set_offline(True); pg.evaluate("App.lib('nsa-0xd5KRCQP-s')")
-    check("Offline: video says it needs the internet, attribution and therapist action remain", pg.locator("#phone .video-offline").count() == 1 and pg.locator("#phone .vcredit").count() == 1 and btn("Ask my therapist first").count() == 1)
+    check("Offline: video says it needs the internet and the therapist action remains", pg.locator("#phone .video-offline").count() == 1 and btn("Ask my therapist first").count() == 1)
     pg.context.set_offline(False); pg.evaluate("App.tab('library')")
     check("Tabs: no header voice button; glass tab pill plus a separate mic circle", pg.locator("#phone .round.voice").count() == 0 and pg.locator("#phone .tabs .tab-mic").count() == 1 and pg.evaluate("[...document.querySelectorAll('#phone .tabs button')].map(b=>b.className.includes('tab-mic')?'MIC':b.innerText.trim()).join('|')") == "Today|My plan|Library|My log|MIC")
     nb = lambda: pg.locator("#phone .stage:has(> .tabs) > .bottom").count() == 0
@@ -217,7 +236,7 @@ with sync_playwright() as p:
     check("No tab screen pins a button panel above the floating nav", ok_nb); pg.evaluate("App.libList('all')")
     pg.locator("#phone .lib li", has_text="Heel slide").click(); pg.wait_for_function("App._state.screen==='libitem'"); shot("21-library-item-on-plan")
     t = phone()
-    check("On-plan exercise: steps + dose from MY sheet only", pg.locator("#phone .steps li").count() == 4 and "From my therapist's sheet" in t and "5 times" in t)
+    check("On-plan exercise: steps + dose from MY sheet only, without a duplicate Add button", pg.locator("#phone .steps li").count() == 4 and "From my therapist's sheet" in t and "5 times" in t and btn("Add to my plan").count() == 0)
     pg.evaluate("App.tab('library')"); pg.evaluate("App.area('All')"); pg.locator("#phone .lib li", has_text="Sit to stand").click(); pg.wait_for_function("App._state.screen==='libitem'")
     t = phone()
     check("Not on plan: no dose shown, 'Ask my therapist first'", "Ask my therapist first" in t and not any(w in t for w in ["times", "seconds", "sets"]))
@@ -228,7 +247,7 @@ with sync_playwright() as p:
     pg.evaluate("App._command('start')"); pg.wait_for_function("App._state.screen==='getready'")
     check("Tab bar hidden during the exercise", tabbar().count() == 0)
     pg.locator("#phone .ptop .round").click(); btn("Finish for today").click()
-    pg.reload(); pg.wait_for_function("window.App && App._state.screen")
+    pg.reload(); pg.wait_for_function("window.App && App._ready")
     check("Reopen lands on the Today tab", st()["screen"] == "ready" and tabbar().count() == 4)
     pg.set_viewport_size({"width": 320, "height": 640}); pg.evaluate("App._go('ready')")
     check("No overflow at 320px", not overflow()); shot("16-ready-320")
@@ -267,7 +286,7 @@ with sync_playwright() as p:
     pg.evaluate("App._state.plan=[{name:'Heel slide',sets:1,reps:10,holdSeconds:null,side:'both',notes:'',unclear:[]},{name:'Seated knee extension',sets:1,reps:10,holdSeconds:null,side:null,notes:'',unclear:[]}]; App._go('ready')")
     pg.evaluate("App.openPlan('__sheet')")
     pg.locator("#phone .list li.tap", has_text="Seated knee extension").click()
-    check("A plan exercise without source video still opens from My plan", "From my therapist's sheet" in phone() and pg.locator("#phone .steps li").count() == 4 and pg.locator("#phone .video-watch").count() == 0)
+    check("A plan exercise without source video still opens from My plan", "From my therapist's sheet" in phone() and pg.locator("#phone .steps li").count() == 4 and btn("Watch video").count() == 0)
     pg.evaluate("App._go('ready')")
     pg.locator("#phone .tabs .tab-mic").click(); pg.wait_for_function("App._state.vmOpen")
     shot("23-voice-open")
@@ -311,31 +330,87 @@ with sync_playwright() as p:
     check("Routine: ends by itself, all saved, voice off again", len(st()["entries"]) == 2 and not st()["routine"])
     pg.evaluate("App._state.screen='saved'; App._state.idx=0")
     pg.evaluate("async()=>{await App.resetAll(); App.libList('all')}"); pg.locator("#phone .lib li", has_text="Sit to stand").click(); pg.wait_for_function("App._state.screen==='libitem'")
-    check("Library: source video preview replaces the exercise drawing", pg.locator(".video-poster img").count() == 1 and pg.locator("svg.figure").count() == 0)
+    check("Library: one hero illustration, numbered steps and an on-demand video", pg.locator(".library-detail img.library-hero-art").count() == 1 and pg.locator(".video-poster img").count() == 0 and btn("Watch video").count() == 1 and pg.locator(".library-step-number").count() == pg.locator(".library-guide .steps li").count())
     from pose_checks import run_pose_checks
     run_pose_checks(pg, check, shot)
     # ---------- responsive: desktop sidebar (>=761px) vs phone tab pill ----------
-    pg.set_viewport_size({"width": 1440, "height": 900}); wide = []
+    pg.set_viewport_size({"width": 1440, "height": 900}); wide = []; nav_styles = []
     for t in ["today", "plan", "library", "log"]:
         pg.evaluate(f"App.tab('{t}')"); pg.wait_for_timeout(100)
         wide.append(pg.evaluate("""(()=>{const p=document.querySelector('#phone'),pr=p.getBoundingClientRect(),n=document.querySelector('#phone .tabs');if(!n)return {over:true,side:false};const nr=n.getBoundingClientRect();
           return {over:document.documentElement.scrollWidth>innerWidth||[...p.querySelectorAll('*')].some(e=>e.getBoundingClientRect().right>pr.right+1),
                   side:getComputedStyle(n).flexDirection==='column'&&nr.left<40&&nr.height>400&&parseFloat(getComputedStyle(n.querySelector('.tabpill button')).fontSize)>=16}})()"""))
+        nav_styles.append(pg.evaluate("""() => {
+            const style = el => {const s=getComputedStyle(el);return [s.backgroundImage,s.boxShadow,s.borderRadius,s.color,s.width]};
+            const nav = document.querySelector('#phone .tabs');
+            return [style(nav.querySelector('.tabpill')), style(nav.querySelector('button.on')),
+                    style(nav.querySelector('.tab-mic')), nav.querySelector('.tab-mic').getAttribute('data-orb')];
+        }"""))
     shot("40-desktop-log")
     check("Desktop 1440: no tab screen overflows sideways; left sidebar nav with visible labels", all(not w["over"] and w["side"] for w in wide))
+    check("Desktop navigation uses the same glass pill, active button and voice orb across all tabs",
+          all(style == nav_styles[0] and style[-1] == "mic" for style in nav_styles))
     pg.evaluate("App.libMode('gallery')"); pg.wait_for_timeout(100)
+    pg.fill("#librarySearch", "")
     check("Desktop 1440: Library gallery fills the page, no empty side pane", pg.locator("#phone .lib.gallery li").count() == 28 and pg.locator("#phone .lib-empty, #phone .lib-right").count() == 0)
+    glass_material = """el => {
+        const style = getComputedStyle(el);
+        return [style.backgroundImage, style.backdropFilter, style.boxShadow, style.borderTopColor];
+    }"""
+    gallery_glass = pg.locator("#phone .gcard button").first.evaluate(glass_material)
     pg.evaluate("App.lib('sit-to-stand')"); pg.wait_for_timeout(300)
     check("Desktop 1440: exercise slides in as a panel over the gallery", pg.locator("#phone .lib.gallery li").count() == 28 and pg.locator("#phone .lib-drawer .library-detail").count() == 1 and pg.locator("#phone .lib-drawer").bounding_box()["width"] >= 479)
-    pg.evaluate("App.libBack()"); pg.wait_for_timeout(100)
-    check("Desktop 1440: closing the panel returns to the gallery", pg.locator("#phone .lib-drawer").count() == 0 and st()["screen"] == "library")
+    pg.locator("#phone .lib-drawer-bg").click(position={"x": 8, "y": 8})
+    check("Desktop 1440: clicking outside the drawer returns to the gallery", pg.locator("#phone .lib-drawer").count() == 0 and st()["screen"] == "library")
     pg.evaluate("App.libMode('map')"); pg.wait_for_timeout(200)
-    check("Desktop 1440: Body is a dashboard: map plus an embedded list of body areas", pg.locator("#phone .body-dash .bodymap").count() == 1 and pg.locator("#phone .lib-right .area-grid li").count() == 7 and pg.locator("#phone .lib-empty").count() == 0)
-    pg.locator("#phone .area-grid button", has_text="Knee").click(); pg.wait_for_timeout(200)
-    check("Desktop 1440: choosing an area shows its cards in the same section, no overlay", pg.locator("#phone .lib-right .lib.gallery li").count() == pg.evaluate("App._lib.inArea('knee').length") and pg.locator("#phone .area-sheet").count() == 0 and pg.locator("#phone .hs.on").count() == 2)
-    pg.locator("#phone .lib-right button[aria-label='Back to all body areas']").click(); pg.wait_for_timeout(100)
-    check("Desktop 1440: closing the area returns to the body areas overview", pg.locator("#phone .lib-right .area-grid li").count() == 7)
-    pg.evaluate("App.closeArea(); App.libMode('gallery')")
+    check("Desktop Body opens on Shoulder with the seven area labels beside the map",
+          pg.locator("#phone .library-map-board .bodymap").count() == 1
+          and pg.locator("#phone .body-area-labels button").all_inner_texts() == ["Shoulder", "Trunk", "Elbow", "Wrist & Hand", "Hip", "Knee", "Ankle & foot"]
+          and pg.locator("#phone .body-area-labels button[aria-pressed=true]").inner_text() == "Shoulder"
+          and pg.locator("#phone #areaTitle").inner_text() == "Shoulder"
+          and pg.locator("#phone .lib-preview .gcard").count() == 6)
+    check("Desktop Body has two card columns and no map frame", pg.locator("#phone .lib-preview .gallery").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2") and pg.locator("#phone .body-dash .bodycard").count() == 0)
+    body_tile = pg.locator("#phone .lib-preview .gcard button").first
+    body_glass = body_tile.evaluate(glass_material)
+    body_tile.hover()
+    check("Desktop Body cards keep the glass gradient and blur with zero shadow, including on hover", gallery_glass[0] != "none"
+          and gallery_glass[1] != "none" and [body_glass[i] for i in (0, 1, 3)] == [gallery_glass[i] for i in (0, 1, 3)]
+          and body_glass[2] == body_tile.evaluate(glass_material)[2] == "none"
+          and body_tile.evaluate("el => getComputedStyle(el.closest('li')).boxShadow === 'none'"))
+    pg.locator("#librarySearch").press_sequentially("quadruped")
+    check("Desktop Body search filters the selected area in place",
+          pg.locator("#phone .body-dash").count() == 1 and pg.locator("#librarySearch").input_value() == "quadruped"
+          and pg.locator("#phone .lib-preview .gcard:visible button").count() == 1
+          and pg.get_by_role("button", name="Quadruped Weight Shifts").count() == 1
+          and pg.locator("#phone .area-result-count").inner_text() == "1 match"
+          and pg.locator("#librarySearch").evaluate("el => document.activeElement === el"))
+    pg.fill("#librarySearch", "no-such-exercise")
+    check("Desktop Body search displays a scoped empty state", pg.locator("#phone .lib-preview .lib-empty-search").is_visible()
+          and pg.locator("#phone .area-result-count").inner_text() == "0 matches")
+    pg.locator("#phone .mode-toggle button", has_text="Gallery").click()
+    check("Body search leaves Gallery results unfiltered", pg.locator("#librarySearch").input_value() == ""
+          and pg.locator("#phone .library-gallery .gcard:visible").count() == 28)
+    pg.fill("#librarySearch", "calf")
+    pg.locator("#phone .mode-toggle button", has_text="Body").click()
+    check("Returning to Body restores its own search", pg.locator("#librarySearch").input_value() == "no-such-exercise")
+    pg.fill("#librarySearch", "")
+    pg.locator("#phone .body-area-labels button", has_text="Knee").click(); pg.wait_for_timeout(200)
+    pg.wait_for_function("getComputedStyle(document.querySelector('.hs.on .dot')).fill === 'rgb(212, 80, 94)'")
+    check("Desktop and phone use the same selected and unselected hotspot colors", pg.evaluate(hotspot_colors) == mobile_hotspot_colors)
+    check("Desktop 1440: selected area shows every card despite the Gallery search", pg.locator("#phone .lib-right .lib.gallery li:visible").count() == pg.evaluate("App._lib.inArea('knee').length") and pg.locator("#phone .area-sheet").count() == 0 and pg.locator("#phone .hs.on").count() == 2)
+    check("Desktop 1440: the selected area has no outer card", pg.locator("#phone .lib-preview").evaluate("el => getComputedStyle(el).backgroundImage === 'none' && getComputedStyle(el).boxShadow === 'none'"))
+    last_tile = pg.locator("#phone .lib-preview li button").last
+    last_tile.scroll_into_view_if_needed()
+    source_scroll = pg.locator("#phone .lib-preview").evaluate("el => el.scrollTop")
+    last_tile.click()
+    check("Desktop drawer starts focus on its title and omits the Close button", pg.locator("#libraryExerciseTitle").evaluate("el => document.activeElement === el") and pg.locator("#phone .body-dash[inert]").count() == 1 and pg.locator("#phone .lib-drawer").get_by_role("button", name="Close", exact=True).count() == 0)
+    pg.keyboard.press("Shift+Tab")
+    check("Desktop drawer wraps keyboard focus", pg.locator("#phone .lib-drawer").evaluate("el => el.contains(document.activeElement)"))
+    pg.keyboard.press("Escape")
+    check("Desktop Escape restores area, scroll position and tile focus", st()["libSel"] == "knee" and last_tile.evaluate("el => document.activeElement === el") and pg.locator("#phone .lib-preview").evaluate("el => el.scrollTop") == source_scroll)
+    pg.locator("#phone .hs[data-area=elbow][tabindex]").press("Enter")
+    check("Desktop map and labels stay in sync when a hotspot changes the area", pg.locator("#phone .body-area-labels button[aria-pressed=true]").inner_text() == "Elbow" and pg.locator("#phone .lib-preview .gcard").count() == 2)
+    pg.evaluate("App.closeArea(); App.libMode('gallery'); App.libSearch('')")
     pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("App.tab('today')"); pg.wait_for_timeout(100)
     check("Phone 390: bottom glass tab pill still used, no desktop split", pg.evaluate("(()=>{const n=document.querySelector('#phone .tabs');const r=n.getBoundingClientRect();return getComputedStyle(n).flexDirection==='row'&&r.bottom>innerHeight-120&&r.width>300})()") and pg.locator("#phone .split-row").count() == 0)
     # ---------- offline reopen (service worker) ----------
@@ -468,7 +543,7 @@ with sync_playwright() as p:
     t = bp.locator("#phone").inner_text()
     check("Saved my reps, moved to Morning, video quote dropped once changed", f"{reps0 + 1} times" in t and "In my plan · Morning" in t and "From the video:" not in t)
     bp.evaluate("App.libList('all')"); bp.locator("#phone .lib li", has_text="Calf Stretch").click(); bp.wait_for_function("App._state.screen==='libitem'")
-    check("Library detail: Add to my plan beside Ask my therapist first, plus the video's safety note", bb("Add to my plan").count() == 1 and bb("Ask my therapist first").count() == 1 and "push through pain" in bp.locator("#phone .safety").inner_text())
+    check("Library detail: header Add, therapist action below the steps, and the video's safety note", bb("Add to my plan").count() == 1 and bb("Ask my therapist first").count() == 1 and "push through pain" in bp.locator("#phone .safety").inner_text())
     bb("Add to my plan").click(); bp.wait_for_function("App._state.screen==='editexercise'")
     bp.evaluate("App.stepDose('reps', 6)"); bb("Evening").click(); bb("Add to my plan").click(); bp.wait_for_function("App._state.screen==='libitem'")
     check("Added from the detail page: toast with View plan", "Added to Evening" in bp.locator("#toast").inner_text() and bp.locator("#toast button", has_text="View plan").count() == 1)
@@ -478,7 +553,7 @@ with sync_playwright() as p:
     bp.locator("#phone .slot-card").nth(1).locator(".home-list li").first.click(); bp.wait_for_function("App._state.screen!=='ready'")
     bp.evaluate("App._state.idx=0; App._go('exercise')"); bp.wait_for_function("App._state.screen==='exercise'")
     bb("How to").click()
-    check("How to: sheet with the official video, exercise paused", bp.locator("#phone .howto-sheet").is_visible() and bp.locator("#phone .howto-sheet .vframe").count() == 1 and bp.evaluate("App._state.paused"))
+    check("How to: paused exercise sheet keeps the video without separate credit text", bp.locator("#phone .howto-sheet").is_visible() and bp.locator("#phone .howto-sheet .vframe").count() == 1 and bp.evaluate("App._state.paused") and "National Stroke Association" not in bp.locator("#phone .howto-sheet").inner_text())
     bb("Back to exercise").click()
     check("How to closes back to the paused exercise", bp.locator("#phone .howto-sheet").count() == 0 and bp.evaluate("App._state.screen") == "exercise")
     check("Starting the evening card runs the evening exercise", bp.evaluate("App._state.slotView") == "evening")

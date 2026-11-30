@@ -212,7 +212,7 @@ h2{font-size:26px;line-height:1.2;font-weight:700}
 .dark .dots i{background:rgba(255,255,255,.25)}.dark .dots i.on{background:#fff}
 .list{list-style:none;padding:0;margin-top:22px;display:flex;flex-direction:column;gap:10px}
 .list li{background:var(--paper);border-radius:22px;padding:16px 18px;display:flex;gap:14px;align-items:center}
-.list .n{width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
+.list .n,.library-step-number{width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
 .list small{display:block;color:var(--soft);font-size:16px}
 .list .warn{color:var(--stop)}
 .home .home-date{color:var(--soft);font-size:17px;margin-top:4px}
@@ -355,7 +355,7 @@ h1{letter-spacing:-.02em}
 .home-routine{position:relative}
 .home-progress{background:rgba(15,61,76,.10);height:6px}.home-progress i{background:var(--accent)}
 .home-thumb,.lib li .thumb{background:#eef0f2}
-.rowplay,.list .n{background:var(--tint);color:var(--accent)}
+.rowplay,.list .n,.library-step-number{background:var(--tint);color:var(--accent)}
 /* Player: the count sits in a pearl sphere; ready = thin teal ring */
 .pbody{isolation:isolate}
 .pcount{position:relative;width:min(26vh,180px);height:min(26vh,180px);border-radius:50%;align-items:center;flex-direction:column;justify-content:center;gap:0;margin-top:4px;background:radial-gradient(circle at 34% 28%,#fff 0,#f6f7f8 35%,#dfe3e6 75%,#c9ced2 100%);box-shadow:inset -10px -14px 26px rgba(20,40,50,.10),0 22px 36px rgba(20,30,35,.16)}
@@ -406,7 +406,7 @@ h1{letter-spacing:-.02em}
   radial-gradient(60% 35% at 20% 96%,rgba(143,180,193,.30),transparent 72%),
   linear-gradient(180deg,#f2f3f5,#e9ebee)}
 .card,.list li,.facts div,.sheetpanel,.scan-tile,.library-dose,.home-thumb,.lib li .thumb,
-.cta.second,.ibtn span,.round,.rowplay,.list .n,.review-tools button,.mic.tap,.mic.on,.tabs .tabpill,.notice{background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.4),0 10px 30px rgba(20,40,50,.08)}
+.cta.second,.ibtn span,.round,.rowplay,.list .n,.library-step-number,.review-tools button,.mic.tap,.mic.on,.tabs .tabpill,.notice{background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.4),0 10px 30px rgba(20,40,50,.08)}
 .cta,.ibtn.main span,.week .today.has span,.tabs .tabpill button.on{background:linear-gradient(180deg,rgba(38,98,116,.90) 0%,rgba(15,61,76,.92) 55%,rgba(10,45,57,.94) 100%);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.18),0 12px 26px rgba(15,61,76,.26);color:#fff}
 .cta.listening{background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.4),0 10px 30px rgba(20,40,50,.08);color:var(--accent)}
 .cta.danger{background:rgba(184,56,74,.12);border:1px solid rgba(255,255,255,.6);color:var(--stop);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
@@ -515,15 +515,6 @@ h1{letter-spacing:-.02em}
 }
 /* Wide: two-pane Library (list + detail), two-column Today and My plan; centred form-sheet dialogs */
 @media (min-width:1100px){
-  .body-dash .lib-right{padding:24px 26px 40px;border-radius:30px;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border:1px solid rgba(255,255,255,.7);box-shadow:0 12px 32px -12px rgba(15,63,76,.18);overflow:auto;align-self:start;max-height:calc(100vh - 60px)}
-.body-dash .area-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.body-dash .area-head h2{font-size:26px}.body-dash .area-head small{color:var(--soft);font-size:16px}
-.area-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.area-grid button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.8);cursor:pointer;box-shadow:0 1px 2px rgba(15,63,76,.06)}
-.area-grid button:hover{box-shadow:0 10px 24px -10px rgba(7,87,106,.25)}
-.area-grid button:focus-visible{outline:3px solid var(--accent)}
-.area-grid b{display:block;font-size:18px;color:#0f3f4c}.area-grid small{color:var(--soft);font-size:15px}
-.body-dash .lib.gallery{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .split-row{flex:1;min-height:0;width:100%;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:28px;padding:24px 36px 0}
   .split-row>.body{padding:0 4px 48px;min-height:0}
   .split-row>.lib-pane .list{margin-top:18px}
@@ -630,8 +621,6 @@ h1{letter-spacing:-.02em}
 .video-watch:focus-visible{outline:2px solid white;outline-offset:3px}
 .video-length{position:absolute;right:10px;bottom:10px;padding:3px 7px;border-radius:6px;background:rgba(18,28,32,.88);color:white;font-size:14px;font-variant-numeric:tabular-nums}
 .video-offline{margin-top:18px;color:var(--soft);font-size:17px}
-.vcredit{font-size:15px;color:var(--soft);margin-top:10px;line-height:1.45}
-.vcredit a{color:#07576A;font-weight:600}
 .liblist-count{color:var(--soft);font-size:17px;margin-top:4px}
 /* Library, simplified (2026-11-30 re-audit): flat rows, compact actions, no live blur on the big layers */
 .lib.flat{gap:0;margin-top:6px}
@@ -652,9 +641,6 @@ h1{letter-spacing:-.02em}
 .peek-acts .pillbtn{min-height:52px;padding:0 24px}
 .libmap{transition:transform .25s ease}
 .bodycard{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.45)}
-.lib-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin-top:18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:17px;color:var(--soft)}
-.lib-status .pillbtn{min-height:48px;font-size:17px;padding:0 18px}
-.lib-status .link{min-height:48px}
 .lib-preview{display:flex;flex-direction:column;gap:12px}
 .plan-empty{display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .plan-empty h2{font-size:22px;margin-bottom:4px}
@@ -673,7 +659,6 @@ h1{letter-spacing:-.02em}
 .howto-art img{height:clamp(72px,15vh,150px);width:auto;max-width:min(320px,80vw);object-fit:contain}
 .howto-art span{display:inline-flex;align-items:center;gap:6px}
 @media (max-height:700px){.pbody .pname{margin-bottom:22px}.howto-art img{height:64px}}
-.steps-src{margin:6px 0 0;color:var(--soft);font-size:14px}
 .dose-src{display:block;margin-top:4px;color:var(--soft);font-size:14px;line-height:1.35}
 .howto-sheet .vframe{width:100%}  /* keep the title clear of the counter's glow */
 .pick-areas button.on{background:var(--accent);color:var(--accent-ink)}
@@ -735,12 +720,22 @@ h1{letter-spacing:-.02em}
 }
 .lib-drawer:not(.anim){animation:none}
 .lib-drawer{position:relative;padding:28px 28px 0;background:rgba(248,250,251,.92);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border-left:1px solid rgba(255,255,255,.8);box-shadow:-24px 0 60px -30px rgba(15,63,76,.35)}
-.lib-drawer .drawer-close{position:absolute;top:22px;right:22px;left:auto;margin:0;z-index:2}
-.lib-drawer .library-detail{display:flex;flex-direction:column;gap:14px;padding-bottom:0}
-.lib-drawer .library-detail>h1{font-size:30px;line-height:1.2;padding-right:64px;margin:0}
-.lib-drawer .ex-art{max-height:220px;padding:14px;border-radius:20px;background:radial-gradient(120% 90% at 50% 40%,#fff 0%,#eef3f5 70%);box-sizing:border-box;margin:0}
-.lib-drawer .lib-status,.lib-drawer .library-dose{order:99;position:sticky;bottom:0;margin:8px -28px 0;padding:16px 28px 22px;background:rgba(248,250,251,.98);border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:0 -10px 24px -16px rgba(15,63,76,.25)}
-.lib-drawer .library-section h2{font-size:20px}
+.lib-drawer .library-detail{display:flex;flex-direction:column;padding-bottom:28px}
+.library-detail .library-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.library-detail-head h1{margin:4px 0 0;min-width:0;overflow-wrap:anywhere}
+.lib-drawer .library-detail-head h1{font-size:30px;line-height:1.2}
+.library-detail-actions{display:flex;flex:none;gap:8px}
+.library-detail .library-detail-actions .round,.library-guide .lib-video-action{position:relative;inset:auto;flex:none;margin:0}
+.library-detail-actions .round:focus-visible,.library-guide .lib-video-action:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.library-detail-area{align-self:flex-start;margin-top:12px}
+.library-detail .library-hero-art{width:100%;max-width:100%;height:clamp(170px,31vh,328px);max-height:none;flex:none;margin:14px auto 18px;object-fit:contain}
+.library-detail .library-guide{margin-top:12px}
+.library-guide-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.library-guide-head h2{font-size:24px}
+.library-detail .library-guide .steps{padding:0;list-style:none}
+.library-guide .steps li{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:14px}
+.library-detail .library-dose{margin-top:18px}
+.library-therapist-action{display:flex;justify-content:center;margin:24px 0 0}
 @media (prefers-reduced-motion: reduce){.area-sheet,.lib-drawer{animation:none!important}.lib.gallery li button{transition:none}}
 .plan-cards .plan-card{gap:14px}
 .plan-card b{display:block;font-size:20px}.plan-card small{color:var(--soft);font-size:16px}
@@ -770,20 +765,50 @@ h1{letter-spacing:-.02em}
 
 /* Design system (Rebranch DS, 2026-12-01): every new Library surface uses the one liquid-glass material
    (glass-hi -> glass-lo 135deg, glass-edge, glass-blur, shadow-glass) and the type tokens row-title / meta. */
-.lib.gallery li button,.area-grid button,.body-dash .lib-right,.lib-drawer,.mode-toggle,.lib-search,.pick-search,.plan-dest,.name-ideas button,.pick-slot button,.howto-btn,.fc-badge,.plan-cards .plan-card,.pick-areas button:not(.on){background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 10px 30px rgba(20,40,50,.08)}
+.lib.gallery li button,.lib-drawer,.mode-toggle,.lib-search,.pick-search,.plan-dest,.name-ideas button,.pick-slot button,.howto-btn,.fc-badge,.plan-cards .plan-card,.pick-areas button:not(.on){background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 10px 30px rgba(20,40,50,.08)}
 .lib.gallery li button{border-radius:22px;transition:box-shadow .2s ease}
-.lib.gallery li button:hover,.area-grid button:hover,.plan-dest:hover{transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 14px 34px rgba(20,40,50,.11)}
-.area-grid button{border-radius:22px}
-.body-dash .lib-right,.lib-drawer{border-radius:28px}
+.lib.gallery li button:hover,.plan-dest:hover{transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 14px 34px rgba(20,40,50,.11)}
 .lib-drawer{border-radius:28px 0 0 28px}
+.stage.library-detail-stage:has(>.tabs)>.body{margin-bottom:calc(90px + env(safe-area-inset-bottom));padding-bottom:24px}
 .gart{background:rgba(255,255,255,.55);border-radius:16px}
-.gtext b,.area-grid b,.plan-dest b{font:600 18px/1.3 var(--font);color:var(--ink)}
-.gtext small,.area-grid small,.plan-dest small{font-size:15px;line-height:1.35;color:var(--soft)}
+.gtext b,.plan-dest b{font:600 18px/1.3 var(--font);color:var(--ink)}
+.gtext small,.plan-dest small{font-size:15px;line-height:1.35;color:var(--soft)}
 .fc-badge{border-radius:12px;color:var(--ink);font:600 13px/1.3 var(--font)}
 .mode-toggle{border-radius:999px}
 .mode-toggle button{color:var(--ink)}
 .mode-toggle button.on{background:var(--accent);color:var(--accent-ink)}
-.body-dash .area-head h2{color:var(--ink)}
+/* Desktop Library reference layout */
+.stage.library-desktop:has(>.tabs){
+  padding-top:clamp(26px,5.2vh,56px);
+  padding-right:clamp(28px,3.4vw,68px);
+  padding-bottom:24px;
+  padding-left:clamp(252px,18.4vw,300px);
+}
+.library-desktop .lib-head{flex:none;gap:clamp(12px,1.65vw,28px)}
+.library-desktop .lib-search{flex:0 1 clamp(235px,26vw,420px)}
+.library-desktop .lib-search:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.library-desktop .mode-toggle button{min-width:clamp(78px,7.35vw,128px);justify-content:center}
+.body-dash{display:grid;grid-template-columns:minmax(0,1.11fr) minmax(0,1fr);column-gap:clamp(22px,3.4vw,56px);flex:1;min-height:0;margin-top:clamp(25px,6vh,63px)}
+.library-map-board{position:relative;min-width:0;height:min(100%,74vh);display:grid;align-items:center}
+.library-map-board .bodymap{position:absolute;left:68%;top:49%;transform:translate(-50%,-50%);width:min(91%,53.5vh)}
+.body-area-labels{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;height:74%;margin:0;padding:0 0 0 9%;list-style:none;pointer-events:none}
+.body-area-labels button{min-height:44px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--ink);font:600 clamp(15px,1.42vw,23px) var(--font);text-align:left;cursor:pointer;pointer-events:auto}
+.body-area-labels button[aria-pressed=true]{color:var(--stop)}
+.body-area-labels button:hover{text-decoration:underline}
+.body-area-labels button:focus-visible{outline:2px solid var(--accent)}
+.body-dash .lib-right{min-width:0;padding:0 17px 12px 3px;overflow:auto;scrollbar-width:thin}
+.body-dash .area-head{margin-bottom:clamp(20px,2.5vh,29px)}
+.body-dash .area-head h2{font-size:clamp(30px,2.7vw,43px)}
+.body-dash .area-head small{flex:none;margin:0}
+.body-dash .lib.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,26px);margin:0}
+.body-dash .lib.gallery li button{gap:10px;padding:8px 8px 16px}
+.body-dash .lib.gallery li:hover{transform:none;box-shadow:none}
+.body-dash .lib.gallery li button,.body-dash .lib.gallery li button:hover{box-shadow:none}
+.body-dash .gart{aspect-ratio:1.72}
+.body-dash .gart img{inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
+.body-dash .gtext small{display:none}
+.body-dash .fc-badge{top:16px;left:16px}
+.library-desktop:has(>.tabs)>.library-gallery{padding:20px 0 36px}
 @media (prefers-reduced-motion: reduce){.lib.gallery li button{transition:none}}
 </style>
 </head>
@@ -1067,7 +1092,7 @@ const libFor = name => LIB.find(l => l.match.test(name || ''));
 // author National Stroke Association; the playlist reports 29, one is not publicly listed). Titles are verbatim.
 // Body areas are classified from each official title (the movement it names), not from a clinician.
 // Videos are only embedded from YouTube, never copied. No dose is ever attached: the person's own sheet decides.
-const NSA = { by:'National Stroke Association', playlist:'PLeOR_M4J7GRGf5y87by_WonPs-f0QmJ4F' };
+const NSA = { by:'National Stroke Association' };
 const BODY_FRAME = [1011, 1388];  // pixel frame of img/body-front.* (Eliv's illustration); hotspots use the same coordinates
 const BODY_AREAS = [  // bilateral areas glow on both sides
   { id:'shoulder', label:'Shoulder', say:/shoulder/, pts:[[392,305],[698,305]] },
@@ -1287,7 +1312,20 @@ function planTabs() {
 const WIDE = window.matchMedia('(min-width:1100px)');
 WIDE.addEventListener?.('change', () => { if (window.App?._ready) render(); });
 // Library: Escape closes the area sheet; going on/offline swaps video players and fallbacks in place.
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && s.libSel && s.screen === 'library' && !s.vmOpen) App.closeArea(); });
+document.addEventListener('keydown', e => {
+  if (s.vmOpen) return;
+  const drawer = document.querySelector('.lib-drawer');
+  if (e.key === 'Escape' && drawer) { e.preventDefault(); App.libBack(); }
+  else if (e.key === 'Escape' && !WIDE.matches && s.libSel && s.screen === 'library') App.closeArea();
+  else if (e.key === 'Tab' && drawer) {
+    const stops = [...drawer.querySelectorAll('button:not([disabled]), a[href], iframe')].filter(el => el.getClientRects().length);
+    const edge = e.shiftKey ? stops[0] : stops.at(-1);
+    if (document.activeElement === edge || !stops.includes(document.activeElement)) {
+      e.preventDefault();
+      (e.shiftKey ? stops.at(-1) : stops[0])?.focus();
+    }
+  }
+});
 ['online', 'offline'].forEach(ev => window.addEventListener(ev, () => { if (window.App?._ready && ['library', 'liblist', 'libitem'].includes(s.screen)) { if (ev === 'offline') s.videoOn = null; render(); } }));
 const TABS = [['today', 'Today', 'sun'], ['plan', 'My plan', 'sheet'], ['library', 'Library', 'book'], ['log', 'My log', 'cal']];
 function tabs(active) {
@@ -1613,22 +1651,42 @@ function libraryDetailScreen(l) {
   if (!l) return libraryMapScreen();
   const mine = onPlan(l);
   const asked = todaysNotes().some(n => n.note === `Can I do ${l.name.toLowerCase()}?`);
-  const inner = `<h1>${esc(l.name)}</h1>${illusFor(l) ? `<img class="ex-art" src="${illusFor(l)}" alt="Drawing of ${esc(l.name)}" decoding="async">` : ''}${l.video ? videoBlock(l) : ''}${safetyNote(l) ? `<p class="safety">${ico('hand', 20)} ${esc(safetyNote(l))}</p>` : ''}${mine ? (isOwn(mine) && !mine.page ? `<div class="library-dose own-dose"><div><small>In my plan${planName(mine.slot) ? ` · ${esc(planName(mine.slot))}` : ''}</small><b>${esc(dose(mine) || 'Reps not set')}</b>${mine.doseSource === 'video' && mine.doseQuote ? `<small class="dose-src">From the video: “${esc(mine.doseQuote)}”</small>` : ''}</div><button class="pillbtn" onclick="App.editOwn()">${dose(mine) ? 'Change' : 'Set reps'}</button></div>` : `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>`) : `<div class="lib-status"><span>Not on my plan</span><button class="pillbtn" onclick="App.addFromLibrary('${l.id}')">${ico('plus', 20)} Add to my plan</button>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="link" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${l.nsaOnly ? `<p class="steps-src">Steps from the ${NSA.by} video</p>` : ''}` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
-  if (WIDE.matches) {
+  const wide = WIDE.matches;
+  const scope = s.libFrom === 'list' ? s.libScope : s.libFrom === 'map'
+    ? (s.libMode === 'gallery' ? s.galArea : selectedBodyArea()) : null;
+  const areas = l.areas || [];
+  const area = areaById(areas.includes(scope) ? scope : areas[0]);
+  const add = mine ? '' : `<button class="round library-add" onclick="App.addFromLibrary('${l.id}')" aria-label="Add to my plan">${ico('plus', 25)}</button>`;
+  const head = `<header class="library-detail-head"><h1 id="libraryExerciseTitle" tabindex="-1">${esc(l.name)}</h1>${add ? `<div class="library-detail-actions">${add}</div>` : ''}</header>`;
+  const art = illusFor(l), note = safetyNote(l), video = NSA_BY_ID[l.video];
+  const playing = video && s.videoOn === video.id;
+  const watch = video && navigator.onLine !== false && !playing
+    ? `<button class="round lib-video-action" onclick="App.playVideo('${video.id}')" aria-label="Watch video" title="Watch video (${esc(video.len)})">${ico('play', 24)}</button>` : '';
+  const guide = `<section class="library-guide" aria-labelledby="libraryGuideTitle">
+    <div class="library-guide-head"><h2 id="libraryGuideTitle">How to do it</h2>${watch}</div>
+    ${playing ? videoBlock(l) : ''}
+    ${l.steps?.length ? `<ol class="steps" role="list">${l.steps.map((text, i) => `<li><span class="library-step-number" aria-hidden="true">${i + 1}</span><span>${esc(text)}</span></li>`).join('')}</ol>` : ''}
+    ${video && navigator.onLine === false ? '<p class="video-offline">The video needs the internet.</p>' : ''}
+  </section>`;
+  const plan = mine ? (isOwn(mine) && !mine.page
+    ? `<div class="library-dose own-dose"><div><small>In my plan${planName(mine.slot) ? ` · ${esc(planName(mine.slot))}` : ''}</small><b>${esc(dose(mine) || 'Reps not set')}</b>${mine.doseSource === 'video' && mine.doseQuote ? `<small class="dose-src">From the video: “${esc(mine.doseQuote)}”</small>` : ''}</div><button class="pillbtn" onclick="App.editOwn()">${dose(mine) ? 'Change' : 'Set reps'}</button></div>`
+    : `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>`)
+    : `<div class="library-therapist-action"><button id="libraryAskAction" class="pillbtn" onclick="${asked ? "App.tab('log')" : 'App.askAbout()'}">${ico('note', 20)} ${asked ? 'View my log' : 'Ask my therapist first'}</button></div>`;
+  const inner = `${head}${area ? `<span class="tag library-detail-area">${esc(area.label)}</span>` : ''}${note ? `<p class="safety">${ico('hand', 20)} ${esc(note)}</p>` : ''}${art ? `<img class="ex-art library-hero-art" src="${art}" alt="Drawing of ${esc(l.name)}" decoding="async">` : ''}${guide}${formCheckControl(l)}${plan}`;
+  if (wide) {
     const base = s.libFrom === 'list' ? libListScreen() : s.libFrom === 'plan' && planLabel(s.planId) ? planScreen() : libraryMapScreen();
     const anim = Date.now() - (s.drawerAt || 0) < 500 ? ' anim' : '';
-    const drawer = `<div class="sheetbg lib-drawer-bg" onclick="if(event.target===this)App.libBack()"><aside class="sheetpanel lib-drawer${anim}" role="dialog" aria-modal="true" aria-label="${esc(l.name)}"><button class="round drawer-close" onclick="App.libBack()" aria-label="Close">${ico('x', 24)}</button><div class="library-detail">${inner}</div></aside></div>`;
+    const drawer = `<div class="sheetbg lib-drawer-bg" onclick="if(event.target===this)App.libBack()"><aside class="sheetpanel lib-drawer${anim}" role="dialog" aria-modal="true" aria-labelledby="libraryExerciseTitle" aria-description="Press Escape to close"><div class="library-detail">${inner}</div></aside></div>`;
     return base.replace(/<\/div>$/, `${drawer}</div>`);
   }
-  return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body library-detail">${inner}</div>${tabs('library')}</div>`;
+  return `<div class="stage library-detail-stage">${top('Library',{back:true,tabbed:true})}<div class="body library-detail">${inner}</div>${tabs('library')}</div>`;
 }
-// Only exercise detail loads a thumbnail. The player loads after a tap.
+// The in-session guide uses a poster. Both guides load the player on request.
 function videoBlock(l) {
   const v = NSA_BY_ID[l.video], online = navigator.onLine !== false;
-  const credit = `<p class="vcredit">${NSA.by} · <a href="https://www.youtube.com/watch?v=${v.id}&amp;list=${NSA.playlist}" target="_blank" rel="noopener">YouTube</a></p>`;
-  if (!online) return `<p class="video-offline">The video needs the internet.</p>${credit}`;
-  if (s.videoOn === v.id) return `<div class="vframe" data-video="${v.id}" data-title="${esc(v.title)}" tabindex="-1"></div>${credit}`;
-  return `<div class="vframe video-poster"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><button class="video-watch" onclick="App.playVideo('${v.id}')" aria-label="Watch video: ${esc(v.title)} (${v.len})">${ico('play', 24)}</button><span class="video-length" aria-hidden="true">${v.len}</span></div>${credit}`;
+  if (!online) return '<p class="video-offline">The video needs the internet.</p>';
+  if (s.videoOn === v.id) return `<div class="vframe" data-video="${v.id}" data-title="${esc(v.title)}" tabindex="-1"></div>`;
+  return `<div class="vframe video-poster"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><button class="video-watch" onclick="App.playVideo('${v.id}')" aria-label="Watch video: ${esc(v.title)} (${v.len})">${ico('play', 24)}</button><span class="video-length" aria-hidden="true">${v.len}</span></div>`;
 }
 const libMeta = l => onPlan(l) ? 'On my plan' : `Video · ${NSA_BY_ID[l.video].len}`;
 // The knee, hand and spine are IconOven Stroke. The other four match its 24 px grid and line weight.
@@ -1646,7 +1704,7 @@ const libraryAreaIcon = area => `<svg viewBox="0 0 24 24" fill="none" stroke="cu
 function libList(list, scope, active) {
   return `<ul class="list lib flat">${list.map(l => {
     const area = scope === 'all' ? l.areas[0] : scope;
-    return `<li${l.id === active ? ' class="on"' : ''}><button onclick="App.lib('${l.id}')"${l.id === active ? ' aria-current="true"' : ''}><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span><span><b>${esc(l.name)}</b><small>${esc(libMeta(l))}</small></span></button></li>`;
+    return `<li data-id="${l.id}"${l.id === active ? ' class="on"' : ''}><button onclick="App.lib('${l.id}')"${l.id === active ? ' aria-current="true"' : ''}><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span><span><b>${esc(l.name)}</b><small>${esc(libMeta(l))}</small></span></button></li>`;
   }).join('')}</ul>`;
 }
 const exerciseAreaIcon = name => {
@@ -1656,17 +1714,25 @@ const exerciseAreaIcon = name => {
 const scopeLabel = () => s.libScope && s.libScope !== 'all' ? areaById(s.libScope)?.label : 'All exercises';
 // Wide screens (>=1100px): list and detail side by side, no back button needed.
 // Library gallery (Mobbin: Uxcel, MasterClass): illustration tile, name, body area and video length.
-function libGallery(list, scope) {
+function libGallery(list, scope, query = '') {
   return `<ul class="lib gallery">${list.map(l => {
     const area = scope && scope !== 'all' ? scope : l.areas[0], art = illusFor(l);
-    return `<li class="gcard" data-id="${l.id}"${libMatch(l) ? '' : ' hidden'}><button onclick="App.lib('${l.id}')" aria-label="${esc(l.name)}"><span class="gart">${art ? `<img src="${art}" alt="" loading="lazy" decoding="async">` : libraryAreaIcon(area)}</span><span class="gtext"><b>${esc(l.name)}</b><small><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span>${esc(areaById(area)?.label || '')} · ${esc(libMeta(l))}</small></span>${formCheckCapability(l) ? `<span class="fc-badge">${ico('cam', 14)} Form check</span>` : ''}</button></li>`;
+    return `<li class="gcard" data-id="${l.id}"${libMatch(l, query) ? '' : ' hidden'}><button onclick="App.lib('${l.id}')" aria-label="${esc(l.name)}"><span class="gart">${art ? `<img src="${art}" alt="" loading="lazy" decoding="async">` : libraryAreaIcon(area)}</span><span class="gtext"><b>${esc(l.name)}</b><small><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span>${esc(areaById(area)?.label || '')} · ${esc(libMeta(l))}</small></span>${formCheckCapability(l) ? `<span class="fc-badge">${ico('cam', 14)} Form check</span>` : ''}</button></li>`;
   }).join('')}</ul>`;
 }
-const libMatch = l => (s.libQuery || '').toLowerCase().split(/\s+/).filter(Boolean).every(w => pickText(l).includes(w));
-function applyLibFilter() {
+const libMatch = (l, query = '') => query.toLowerCase().split(/\s+/).filter(Boolean).every(w => pickText(l).includes(w));
+const areaResultCount = (n, query) => query.trim() ? `${n} ${n === 1 ? 'match' : 'matches'}` : `${n} ${n === 1 ? 'exercise' : 'exercises'}`;
+function applyLibFilter(pane, query) {
+  if (!pane) return;
   let shown = 0;
-  document.querySelectorAll('#phone .lib.gallery li[data-id]').forEach(li => { const L = libById(li.dataset.id), ok = !!L && libMatch(L) && ((s.galArea || 'all') === 'all' || L.areas.includes(s.galArea)); li.hidden = !ok; if (ok) shown++; });
-  const e = document.querySelector('#phone .lib-empty-search'); if (e) e.hidden = shown > 0;
+  pane.querySelectorAll('.lib.gallery li[data-id]').forEach(li => {
+    li.hidden = !libMatch(libById(li.dataset.id), query);
+    if (!li.hidden) shown++;
+  });
+  const empty = pane.querySelector('.lib-empty-search');
+  if (empty) empty.hidden = shown > 0;
+  const count = pane.querySelector('.area-result-count');
+  if (count) count.textContent = areaResultCount(shown, query);
 }
 const libModeToggle = () => `<div class="mode-toggle" role="group" aria-label="Library view">${[['map', 'Body'], ['gallery', 'Gallery']].map(([k, label]) => `<button class="${(s.libMode || 'map') === k ? 'on' : ''}" aria-pressed="${(s.libMode || 'map') === k}" onclick="App.libMode('${k}')">${label}</button>`).join('')}</div>`;
 function libListScreen() {
@@ -1677,31 +1743,41 @@ function librarySplit(active, detail) {
   const list = inArea(s.libScope);
   return `<div class="stage">${top('',{tabbed:true})}<div class="split-row"><div class="body lib-pane"><div class="titlebar"><h1>${esc(scopeLabel())}</h1><div class="hacts"><button class="round" onclick="App.tab('library')" aria-label="Back to the body map">${ico('back', 22)}</button></div></div><p class="liblist-count">${list.length} exercises</p>${libList(list, s.libScope, active)}</div>${detail}</div>${tabs('library')}</div>`;
 }
+const selectedBodyArea = () => s.libSel || (WIDE.matches ? 'shoulder' : null);
+const bodyAreaLabels = () => `<ul class="body-area-labels" aria-label="Body areas">${['shoulder','trunk','elbow','hand','hip','knee','ankle'].map(id => {
+  const label = id === 'hand' ? 'Wrist & Hand' : areaById(id).label;
+  return `<li><button data-area="${id}" aria-pressed="${selectedBodyArea() === id}" aria-controls="libraryAreaResults" onclick="App.bodyArea('${id}')">${esc(label)}</button></li>`;
+}).join('')}</ul>`;
 // Front-facing illustration (raster base) with independent SVG hotspots in the same pixel frame, so they stay aligned at any size.
 function bodyMap() {
-  const sel = s.libSel;
+  const sel = selectedBodyArea();
   const spots = BODY_AREAS.map(a => a.pts.map(([x, y], i) => {
     const on = a.id === sel, n = inArea(a.id).length;
-    const aria = i === 0 ? `role="button" tabindex="0" aria-label="${esc(a.label)}, ${n} exercises" aria-haspopup="dialog" aria-pressed="${on}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.bodyArea('${a.id}')}"` : 'aria-hidden="true"';
+    const aria = i === 0 ? `role="button" tabindex="0" aria-label="${esc(a.label)}, ${n} exercises" ${WIDE.matches ? 'aria-controls="libraryAreaResults"' : 'aria-haspopup="dialog"'} aria-pressed="${on}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.bodyArea('${a.id}')}"` : 'aria-hidden="true"';
     return `<g class="hs${on ? ' on' : ''}" data-area="${a.id}" ${aria} onclick="App.bodyArea('${a.id}')">${on ? `<circle class="glow" cx="${x}" cy="${y}" r="92"/>` : ''}<circle class="halo" cx="${x}" cy="${y}" r="40"/><circle class="dot" cx="${x}" cy="${y}" r="23"/><circle class="hit" cx="${x}" cy="${y}" r="68"/></g>`;
   }).join('')).join('');
   return `<div class="bodymap"><img src="img/body-front.png" alt="" width="${BODY_FRAME[0]}" height="${BODY_FRAME[1]}" decoding="async"><svg viewBox="0 0 ${BODY_FRAME[0]} ${BODY_FRAME[1]}" role="group" aria-label="Body areas"><defs><radialGradient id="rbGlow"><stop offset="0" stop-color="#e0525f" stop-opacity=".55"/><stop offset=".55" stop-color="#e0525f" stop-opacity=".2"/><stop offset="1" stop-color="#e0525f" stop-opacity="0"/></radialGradient></defs>${spots}</svg></div>`;
 }
 // Preview of the selected area, with a link to its full set of exercises.
 function areaPreview(inSheet) {
-  const a = areaById(s.libSel), list = inArea(a.id);
-  if (!inSheet && WIDE.matches) return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div><button class="round" onclick="App.closeArea()" aria-label="Back to all body areas">${ico('x', 20)}</button></div>${libGallery(list, a.id)}`;
-  return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div>${inSheet ? `<button class="round" onclick="App.closeArea()" aria-label="Close">${ico('x', 20)}</button>` : ''}</div>${libList(list.slice(0, inSheet && !WIDE.matches ? 2 : list.length), a.id)}<div class="peek-acts"><button class="pillbtn" onclick="App.libList('${a.id}')">View more</button></div>`;
+  const a = areaById(selectedBodyArea()), list = inArea(a.id);
+  if (!inSheet) {
+    const query = s.libBodyQuery || '';
+    const shown = list.filter(l => libMatch(l, query)).length;
+    return `<div class="area-head"><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small class="tag area-result-count">${areaResultCount(shown, query)}</small></div>${libGallery(list, a.id, query)}<p class="pick-empty lib-empty-search"${shown ? ' hidden' : ''}>No exercises found in this area</p>`;
+  }
+  const previewCount = 2;
+  return `<div class="area-head"><div><h2 id="areaTitle" tabindex="-1">${esc(a.label)}</h2><small>${list.length} exercises</small></div>${inSheet ? `<button class="round" onclick="App.closeArea()" aria-label="Close">${ico('x', 20)}</button>` : ''}</div>${libList(list.slice(0, previewCount), a.id)}${list.length > previewCount ? `<div class="peek-acts"><button class="pillbtn" onclick="App.libList('${a.id}', true)">View more</button></div>` : ''}`;
 }
 const areaSheet = () => `<div class="sheetbg area-bg" onclick="if(event.target===this)App.closeArea()"><div class="sheetpanel area-sheet" role="dialog" aria-modal="true" aria-labelledby="areaTitle"><div class="grab"></div>${areaPreview(true)}</div></div>`;
-const libEmptyPane = () => `<div class="area-head"><div><h2>Body areas</h2><small>${BROWSE_EXERCISES.length} exercises in the library</small></div></div><ul class="area-grid">${BODY_AREAS.map(a => `<li><button onclick="App.bodyArea('${a.id}')"><span class="pd-ico">${libraryAreaIcon(a.id)}</span><span><b>${esc(a.label)}</b><small>${inArea(a.id).length} exercises</small></span></button></li>`).join('')}</ul>`;
 // Selecting/closing an area updates the dots and the sheet in place: a full render() repaints every glass layer,
 // the illustration and the tab bar, which made each tap lag (measured ~2 rebuilds per tap before this).
 function applyAreaSel() {
   const map = document.querySelector('#phone .bodymap');
   if (s.screen !== 'library' || !map) return false;
+  const selection = selectedBodyArea();
   map.querySelectorAll('.hs').forEach(g => {
-    const on = g.dataset.area === s.libSel, glow = g.querySelector('.glow');
+    const on = g.dataset.area === selection, glow = g.querySelector('.glow');
     g.classList.toggle('on', on); if (g.hasAttribute('tabindex')) g.setAttribute('aria-pressed', on);
     if (on && !glow) { const c = g.querySelector('.halo'); g.insertAdjacentHTML('afterbegin', `<circle class="glow" cx="${c.getAttribute('cx')}" cy="${c.getAttribute('cy')}" r="92"/>`); }
     else if (!on && glow) glow.remove();
@@ -1709,8 +1785,10 @@ function applyAreaSel() {
   const stage = map.closest('.stage');
   if (WIDE.matches) {
     const pane = stage.querySelector('.lib-right'); if (!pane) return false;
-    pane.className = `body lib-right ${s.libSel ? 'lib-preview' : 'lib-overview'}`;
-    pane.innerHTML = s.libSel ? areaPreview(false) : libEmptyPane(); return true;
+    stage.querySelectorAll('.body-area-labels button').forEach(button => button.setAttribute('aria-pressed', button.dataset.area === selection));
+    pane.innerHTML = areaPreview(false);
+    pane.scrollTop = 0;
+    return true;
   }
   stage.querySelector('.area-bg')?.remove();
   const body = stage.querySelector('.libmap'), nav = stage.querySelector('.tabs');
@@ -1724,31 +1802,36 @@ function fitLibrarySel() {
   if (s.screen !== 'library' || !s.libSel) return;
   const body = document.querySelector('#phone .libmap'), panel = document.querySelector('#phone .area-sheet'), dot = document.querySelector('#phone .hs.on .dot');
   if (!body || !panel || !dot) return;
-  if (WIDE.matches) {  // desktop: the panel slides in from the right, so move the map into the space left of it
-    const card = body.querySelector('.bodycard'), st = body.closest('.stage').getBoundingClientRect(), pl = panel.getBoundingClientRect().left;
-    const c = card ? card.getBoundingClientRect() : null; if (!c) return;
-    body.style.transform = `translateX(${Math.round(Math.min(0, (st.left + pl) / 2 - (c.left + c.width / 2)))}px)`;
-    return;
-  }
   const stageTop = body.closest('.stage').getBoundingClientRect().top, sheetTop = panel.getBoundingClientRect().top, d = dot.getBoundingClientRect();
   const dy = Math.min(0, stageTop + (sheetTop - stageTop) * 0.55 - (d.top + d.height / 2));
   body.style.transform = `translateY(${Math.round(dy)}px)`;
 }
 function libraryMapScreen() {
   const mode = s.libMode || 'map';
-  const search = mode === 'gallery' ? `<label class="pick-search lib-search">${ico('search', 22)}<input type="search" value="${esc(s.libQuery || '')}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.libSearch(this.value)" enterkeyhint="search"></label>` : '';
-  const head = `<div class="titlebar lib-head"><h1>Library</h1>${search}<div class="hacts">${libModeToggle()}</div></div><p class="home-date">${mode === 'map' ? 'Tap an area' : `${BROWSE_EXERCISES.length} exercises`}</p>`;
+  const desktop = WIDE.matches, gallery = mode === 'gallery';
+  const query = (gallery ? s.libQuery : s.libBodyQuery) || '';
+  const search = gallery || desktop ? `<label class="pick-search lib-search">${ico('search', 22)}<input id="librarySearch" type="search" value="${esc(query)}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.libSearch(this.value)" enterkeyhint="search"></label>` : '';
+  const head = `<div class="titlebar lib-head"><h1>Library</h1>${search}<div class="hacts">${libModeToggle()}</div></div>`;
+  const caption = `<p class="home-date">${gallery ? `${BROWSE_EXERCISES.length} exercises` : 'Tap an area'}</p>`;
+  const stage = desktop ? 'stage library-desktop' : 'stage';
+  const nav = tabs('library');
   if (mode === 'gallery') {
     const g = s.galArea || 'all';
     const chips = `<div class="areas pick-areas gal-areas" role="group" aria-label="Body area">${[['all', 'All'], ...BODY_AREAS.map(a => [a.id, a.label])].map(([id, label]) => `<button class="${g === id ? 'on' : ''}" aria-pressed="${g === id}" onclick="App.galArea('${id}')">${label}</button>`).join('')}</div>`;
-    const shown = inArea(g).filter(libMatch);
-    return `<div class="stage">${top('',{tabbed:true})}<div class="body libgal">${head}${chips}${libGallery(inArea(g), g)}<p class="pick-empty lib-empty-search"${shown.length ? ' hidden' : ''}>No exercises found</p></div>${tabs('library')}</div>`;
+    const list = inArea(g);
+    const hasResults = list.some(l => libMatch(l, query));
+    return `<div class="${stage}">${desktop ? head : top('',{tabbed:true})}<div class="body libgal library-gallery">${desktop ? '' : head + caption}${chips}${libGallery(list, g, query)}<p class="pick-empty lib-empty-search"${hasResults ? ' hidden' : ''}>No exercises found</p></div>${nav}</div>`;
   }
+  if (desktop) return `<div class="${stage}">${head}<div class="body-dash"><div class="library-map-board">${bodyAreaLabels()}${bodyMap()}</div><section class="body lib-right lib-preview" id="libraryAreaResults" aria-labelledby="areaTitle" aria-live="polite">${areaPreview(false)}</section></div>${nav}</div>`;
   const map = `<section class="card bodycard" aria-label="Body map">${bodyMap()}</section>`;
-  if (WIDE.matches) return `<div class="stage">${top('',{tabbed:true})}<div class="split-row body-dash"><div class="body lib-pane libmap">${head}${map}</div><section class="body lib-right ${s.libSel ? 'lib-preview' : 'lib-overview'}" aria-live="polite">${s.libSel ? areaPreview(false) : libEmptyPane()}</section></div>${tabs('library')}</div>`;
   const sheet = s.libSel ? areaSheet() : '';
   const bg = s.libSel ? ' inert' : '';  // modal sheet: map, header and tabs leave the focus order while it is open
-  return `<div class="stage">${top('',{tabbed:true})}<div class="body libmap"${bg}>${head}${map}</div>${bg ? tabs('library').replace('<nav ', '<nav inert ') : tabs('library')}${sheet}</div>`;
+  return `<div class="stage">${top('',{tabbed:true})}<div class="body libmap"${bg}>${head}${caption}${map}</div>${bg ? nav.replace('<nav ', '<nav inert ') : nav}${sheet}</div>`;
+}
+
+function librarySourcePane() {
+  return document.querySelector(s.screen === 'liblist' || s.libMode === 'gallery'
+    ? '#phone .libgal' : WIDE.matches ? '#phone .lib-right' : '#phone .area-sheet');
 }
 
 // ---------- screens ----------
@@ -1921,13 +2004,27 @@ function syncVideo() {
 function render() {
   parkVideo();
   const active = document.activeElement;
-  const selection = active?.id === 'noteText' ? [active.selectionStart, active.selectionEnd] : null;
+  const oldDrawer = document.querySelector('#phone .lib-drawer');
+  const oldDetail = oldDrawer || document.querySelector('#phone .body.library-detail');
+  const detailTitle = oldDetail?.querySelector('h1')?.textContent;
+  const detailScroll = oldDetail?.scrollTop || 0;
+  const selection = ['noteText', 'librarySearch'].includes(active?.id) ? [active.selectionStart, active.selectionEnd] : null;
   const focusId = active?.id;  // keep keyboard/screen-reader focus (e.g. the area sheet title) across rebuilds
   document.getElementById('phone').innerHTML = `<div style="height:100%">${view()}</div>${voiceLayer()}`;
+  const drawer = document.querySelector('#phone .lib-drawer');
+  if (drawer) {
+    const overlay = drawer.parentElement;
+    for (const sibling of overlay.parentElement.children) if (sibling !== overlay) sibling.inert = true;
+  }
+  const detail = drawer || document.querySelector('#phone .body.library-detail');
+  if (detailTitle && detail?.querySelector('h1')?.textContent === detailTitle) detail.scrollTop = detailScroll;
   if (focusId) {
     const focused = document.getElementById(focusId);
     focused?.focus({ preventScroll: true });
     if (selection) focused?.setSelectionRange(...selection);
+  }
+  if (drawer && !s.vmOpen && !drawer.contains(document.activeElement)) {
+    drawer.querySelector('#libraryExerciseTitle').focus({ preventScroll: true });
   }
   syncOrbs(); syncVideo(); fitLibrarySel();
   const feedbackBox = document.querySelector('.review-feedback');
@@ -2372,10 +2469,63 @@ window.App = {
     speak(`${a.label}. ${n} exercises. Say view exercises to see this area.`, () => s.voiceMode && listen(t => { const w = t.toLowerCase(); if (/every|all|full/.test(w)) App.libList('all'); else if (/view|show|library|yes|open/.test(w)) App.libList(id); else if (/close|back|no/.test(w)) App.closeArea(); }));
   },
   closeArea() { stopListening(); const id = s.libSel; s.libSel = null; if (!applyAreaSel()) render(); document.querySelector(`#phone .hs[data-area="${id}"][tabindex]`)?.focus({ preventScroll: true }); },
-  libList(scope) { stopListening(); s.libScope = scope && scope !== 'all' && areaById(scope) ? scope : 'all'; s.libSel = null; go('liblist'); const n = inArea(s.libScope).length; speak(`${scopeLabel()}. ${n} exercises. Say a name to open one.`, () => s.voiceMode && listen(command)); },
-  libBack() { stopListening(); if (s.screen === 'libitem' && s.libFrom === 'plan' && planLabel(s.planId)) { s.videoOn = null; go('planview'); } else if (s.screen === 'libitem' && s.libFrom === 'list') { s.videoOn = null; go('liblist'); } else App.tab('library'); },
-  playVideo(id) { if (!NSA_BY_ID[id]) return; stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.videoOn = navigator.onLine === false ? null : id; render(); document.querySelector('#phone [data-video]')?.focus({ preventScroll: true }); },
-  lib(id) { const l = libById(id); if (!l) return; stopListening(); s.libFrom = s.screen === 'planview' || (s.screen === 'libitem' && s.libFrom === 'plan') ? 'plan' : s.screen === 'liblist' || (s.screen === 'libitem' && s.libFrom === 'list') ? 'list' : 'map'; if (s.screen === 'library' && s.libSel) s.libScope = s.libSel; s.libItem = id; s.libSel = null; s.videoOn = null; if (s.screen !== 'libitem') s.drawerAt = Date.now(); go('libitem'); const mine = onPlan(l); speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} ${l.steps?.length ? 'Say read it, to hear how.' : 'Tap Watch video to see how.'}`, () => s.voiceMode && listen(command)); },
+  libList(scope, fromArea = false) {
+    stopListening();
+    s.libScope = scope && scope !== 'all' && areaById(scope) ? scope : 'all';
+    s.libListFromArea = fromArea;
+    s.libSel = null;
+    go('liblist');
+    speak(`${scopeLabel()}. ${inArea(s.libScope).length} exercises. Say a name to open one.`, () => s.voiceMode && listen(command));
+  },
+  libBack() {
+    stopListening();
+    if (s.screen === 'libitem') {
+      s.videoOn = null;
+      if (s.libFrom === 'plan' && planLabel(s.planId)) { go('planview'); return; }
+      go(s.libFrom === 'list' ? 'liblist' : 'library');
+      const pane = librarySourcePane();
+      if (pane) {
+        pane.scrollTop = s.libReturnScroll || 0;
+        pane.querySelector(`li[data-id="${CSS.escape(s.libItem)}"] button`)?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (s.screen === 'liblist' && s.libListFromArea) {
+      s.libListFromArea = false;
+      s.libSel = s.libScope;
+      go('library');
+      const trigger = document.querySelector('#phone .peek-acts button') || document.getElementById('areaTitle');
+      trigger?.focus({ preventScroll: true });
+      return;
+    }
+    App.tab('library');
+  },
+  playVideo(id) {
+    if (!NSA_BY_ID[id]) return;
+    stopListening();
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    s.videoOn = navigator.onLine === false ? null : id;
+    render();
+    const player = document.querySelector('#phone [data-video]');
+    player?.scrollIntoView({ block: 'nearest' });
+    player?.focus({ preventScroll: true });
+  },
+  lib(id) {
+    const l = libById(id);
+    if (!l) return;
+    stopListening();
+    if (s.screen !== 'libitem') {
+      s.libFrom = s.screen === 'planview' ? 'plan' : s.screen === 'liblist' ? 'list' : 'map';
+      s.libReturnScroll = librarySourcePane()?.scrollTop || 0;
+      s.drawerAt = Date.now();
+    }
+    s.libItem = id;
+    s.videoOn = null;
+    go('libitem');
+    if (!WIDE.matches) document.getElementById('libraryExerciseTitle')?.focus({ preventScroll: true });
+    const mine = onPlan(l);
+    speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} ${l.steps?.length ? 'Say read it, to hear how.' : 'Tap Watch video to see how.'}`, () => s.voiceMode && listen(command));
+  },
   hear() { stopListening(); const l = libById(s.libItem); if (l?.steps?.length) speak(`${l.name}. ${l.steps.join(' ')}`, () => listen(command), true); else if (l) speak(`${l.name}. Tap Watch video to see how it is done.`, () => listen(command), true); },
   askAbout() { stopListening(); const l = libById(s.libItem); if (!l) return; const q = `Can I do ${l.name.toLowerCase()}?`; if (!s.notes.some(n => n.note === q && new Date(n.at).toDateString() === today())) { s.notes.push({ note: q, at: new Date().toISOString() }); persist(); } s.notice = 'Added to My log for your therapist.'; render(); speak('I added that question for your therapist.'); },
   addNote(index = null) {
@@ -2502,7 +2652,12 @@ window.App = {
   },
   libMode(m) { stopListening(); s.libMode = m === 'map' ? 'map' : 'gallery'; s.libSel = null; go('library'); },
   galArea(id) { s.galArea = id; render(); },
-  libSearch(q) { s.libQuery = q; applyLibFilter(); },
+  libSearch(q) {
+    const gallery = s.libMode === 'gallery';
+    if (gallery) s.libQuery = q;
+    else s.libBodyQuery = q;
+    applyLibFilter(document.querySelector(gallery ? '#phone .library-gallery' : '#libraryAreaResults'), q);
+  },
   slot(k) { s.slotView = planName(k) ? k : null; render(); },
   startSlot(k, at) { s.slotView = planName(k) ? k : null; App.routine(at); },
   editOwn() {
