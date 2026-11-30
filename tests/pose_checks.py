@@ -43,6 +43,7 @@ def run_pose_checks(pg, check, shot=None):
             continue
         pg.evaluate("mode=>{poseFrames(mode,true,5);poseFrames(mode,false,5)}", mode)
         check(f"{mode}: visible movement and return count one cycle", pg.evaluate("App._state.pose.reps===1"))
+        check(f"{mode}: a clean rep is called good form", pg.evaluate("App._state.pose.form?.ok===true && !!document.querySelector('.pose-hud .form-chip.ok')"))
         # Loss of visibility must invalidate an unfinished cycle, not finish it on reacquisition.
         pg.evaluate("mode=>{poseFrames(mode,true,5);App._poseFeed(null,poseTestTime+=250);poseFrames(mode,false,6)}", mode)
         check(f"{mode}: tracking loss cannot complete a rep", pg.evaluate("App._state.pose.reps===1"))
@@ -54,6 +55,16 @@ def run_pose_checks(pg, check, shot=None):
             shot('28-form-check')
         pg.evaluate("App.endPose();App.endPose()")
         check(f"{mode}: save preserves estimated camera provenance without invented score/pain", pg.evaluate("mode=>{const e=App._state.entries.at(-1);return e.done===2 && e.source==='camera' && e.countEstimated && e.trackingMode===mode && e.formScore==null && e.pain===null}", mode))
+    # Form feedback: faults are named and the rep is not counted; partial and rushed reps get a cue.
+    pg.evaluate("""async()=>{await poseBegin('heel-slide');poseFrames('heel-slide',false,6);poseFrames('heel-slide',false,20);
+      poseFrames('heel-slide',true,3,1,lm=>{[23,25,27].forEach(i=>lm[i].x+=.1)});poseFrames('heel-slide',true,2);poseFrames('heel-slide',false,5)}""")
+    check("Form: shifting hips is named and that rep does not count", pg.evaluate("App._state.pose.reps===0 && App._state.pose.form?.ok===false && App._state.pose.form.cue.includes('hips')"))
+    pg.evaluate("""async()=>{await poseBegin('seated-knee-extension');poseFrames('seated-knee-extension',false,6);poseFrames('seated-knee-extension',false,20);
+      poseFrames('seated-knee-extension',true,3,1,lm=>{lm[27]={x:.6,y:.64,visibility:.9,presence:.95}});poseFrames('seated-knee-extension',false,5)}""")
+    check("Form: a partial movement asks to move further and does not count", pg.evaluate("App._state.pose.reps===0 && App._state.pose.form?.cue==='Try to move a little further.'"))
+    pg.evaluate("()=>{poseFrames('seated-knee-extension',true,4);poseFrames('seated-knee-extension',false,5)}")
+    check("Form: a rushed rep counts but asks to slow down", pg.evaluate("App._state.pose.reps===1 && App._state.pose.form?.cue==='Slow it down a little.' && !!document.querySelector('.pose-hud .form-chip.fix')"))
+    pg.evaluate("App.endPose();App.endPose()")
     # Same physical geometry at a different image aspect ratio must produce the same count.
     pg.evaluate("async()=>{await poseBegin('seated-knee-extension');poseFrames('seated-knee-extension',false,6,1.8);poseFrames('seated-knee-extension',true,5,1.8);poseFrames('seated-knee-extension',false,5,1.8)}")
     check('Camera aspect ratio does not distort movement detection', pg.evaluate("App._state.pose.reps===1"))

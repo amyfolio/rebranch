@@ -175,6 +175,9 @@ h2{font-size:26px;line-height:1.2;font-weight:700}
 .pose-hud .box{background:rgba(0,0,0,.65);color:#fff;border-radius:18px;padding:10px;text-align:center;flex:1;min-width:0;font-size:15px}
 .pose-hud .box b{display:block;font-size:40px;line-height:1.1}
 .pose-hud .box:last-child b{font-size:20px;line-height:2.2}
+.form-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:16px;font:700 15px var(--font);color:#fff}
+.form-chip.ok{background:rgba(31,122,90,.85)}
+.form-chip.fix{background:rgba(176,92,20,.9)}
 .pose-msg{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:18px;padding:12px 16px;font-size:20px;font-weight:600;text-align:center}
 .say{text-align:center;font-size:17px;color:var(--soft);min-height:24px}
 .dark .say{color:#b7c6cc}
@@ -705,6 +708,7 @@ h1{letter-spacing:-.02em}
 .lib.gallery li .thumb{width:18px;height:18px;flex:none;background:none;display:inline-grid;place-items:center;border-radius:0}
 .lib.gallery li .thumb svg{width:18px;height:18px}
 .gal-areas{margin-top:4px}
+.fc-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:12px;background:var(--tint);color:var(--accent);font:700 13px var(--font)}
 @keyframes drawerIn{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
 @media (min-width:1100px){
   .area-bg,.lib-drawer-bg{justify-content:flex-end;align-items:stretch}
@@ -1309,7 +1313,7 @@ function newPose(name, mode, from) {
   return {exercise:name,mode,from,reps:0,phase:'setup',angle:null,tracking:false,msg:'Loading the camera…'};
 }
 function resetPoseTracking(P, msg) {
-  Object.assign(P,{phase:'setup',tracking:false,angle:null,base:null,sample:null,pending:null,side:null,lastFrame:null,status:'Position',msg});
+  Object.assign(P,{phase:'setup',tracking:false,angle:null,base:null,sample:null,pending:null,side:null,lastFrame:null,status:'Position',msg,cycleFault:false,faultSince:0,peak:0});
 }
 function poseStep(lm, now = performance.now(), aspect = 1) {
   const P = s.pose; if (!P || !POSE_MODES[P.mode]) return;
@@ -1358,26 +1362,47 @@ function poseStep(lm, now = performance.now(), aspect = 1) {
   if (Math.abs(scale/B.scale-1)>.22 || Math.abs(thigh/B.thigh-1)>.3 || Math.abs(shin/B.shin-1)>.3 || (foot && Math.abs(footLength/B.footLength-1)>.25)) {resetPoseTracking(P,'Position changed. '+cfg.setup);return;}
   if (manual) {P.status='Visible';P.msg=cfg.move;return;}
   const hipShift=distance({x:B.hipX,y:B.hipY},h)/B.scale, hipRise=(B.hipY-h.y)/B.scale;
-  let moved=false,returned=false,valid=true;
+  let moved=false,returned=false,fault='',travel=0;
   switch(P.mode) {
-    case 'seated-knee-extension': valid=upright && hipShift<.12; moved=angle-B.angle>=25;returned=Math.abs(angle-B.angle)<10;break;
-    case 'heel-slide': valid=hipShift<.12; moved=B.angle-angle>=25 && B.reach-frame.reach>.08;returned=Math.abs(angle-B.angle)<10 && Math.abs(B.reach-frame.reach)<.04;break;
-    case 'sit-to-stand': valid=upright && Math.abs(h.x-B.hipX)<B.scale*.5 && distance(a,{x:B.ankleX,y:B.ankleY})<B.scale*.12; moved=angle-B.angle>=25 && hipRise>.18;returned=Math.abs(angle-B.angle)<12 && Math.abs(hipRise)<.07;break;
-    case 'heel-raise': valid=upright && Math.abs(angle-B.angle)<18 && Math.abs(h.x-B.hipX)<B.scale*.12; moved=frame.lift-B.lift>.22 && hipRise>.025;returned=Math.abs(frame.lift-B.lift)<.09 && Math.abs(hipRise)<.025;break;
+    case 'seated-knee-extension': fault=!upright?'Sit up tall against the chair.':hipShift>=.12?'Keep your hips still on the chair.':''; travel=angle-B.angle; moved=travel>=25;returned=Math.abs(angle-B.angle)<10;break;
+    case 'heel-slide': fault=hipShift>=.12?'Keep your hips flat and still.':''; travel=B.angle-angle; moved=travel>=25 && B.reach-frame.reach>.08;returned=Math.abs(angle-B.angle)<10 && Math.abs(B.reach-frame.reach)<.04;break;
+    case 'sit-to-stand': fault=distance(a,{x:B.ankleX,y:B.ankleY})>=B.scale*.12?'Keep your feet flat in one place.':Math.abs(h.x-B.hipX)>=B.scale*.5?'Stand straight up, not to the side.':!upright?'Keep your chest up.':''; travel=angle-B.angle; moved=travel>=25 && hipRise>.18;returned=Math.abs(angle-B.angle)<12 && Math.abs(hipRise)<.07;break;
+    case 'heel-raise': fault=!upright?'Stand tall and hold your support.':Math.abs(angle-B.angle)>=18?'Keep your knees straight as you rise.':Math.abs(h.x-B.hipX)>=B.scale*.12?'Keep your weight over your feet.':''; travel=(frame.lift-B.lift)*100; moved=frame.lift-B.lift>.22 && hipRise>.025;returned=Math.abs(frame.lift-B.lift)<.09 && Math.abs(hipRise)<.025;break;
   }
-  if (!valid) {resetPoseTracking(P,'Tracking paused. '+cfg.setup);return;}
+  if (fault) {
+    if (!P.faultSince) P.faultSince = now;
+    P.cycleFault = P.cycleFault || P.phase === 'away' || travel >= 12; P.status='Fix'; P.form={ok:false,cue:fault}; P.msg=fault;
+    if (now-(P.cueAt||0) > 4000 || P.lastCue !== fault) { P.cueAt = now; P.lastCue = fault; speak(fault, null, true); }
+    if (now-P.faultSince > 3000) resetPoseTracking(P, `${fault} Then get back into your starting position.`);
+    return;
+  }
+  P.faultSince = 0;
+  if (P.phase==='start') P.peak = Math.max(P.peak||0, travel); else P.peak = 0;
   const target=P.phase==='start' ? (moved?'away':null) : (returned?'start':null);
-  if (!target) {P.pending=null;P.status=P.phase==='away'?'Return':'Ready';return;}
+  if (!target) {
+    P.pending=null;P.status=P.phase==='away'?'Return':'Ready';
+    if (P.phase==='start' && P.peak>=12 && Math.abs(travel)<6) {  // came back without the full movement
+      P.peak=0; P.form={ok:false,cue:'Try to move a little further.'}; P.msg=P.form.cue;
+      if (now-(P.cueAt||0) > 4000) { P.cueAt = now; P.lastCue = P.form.cue; speak(P.form.cue, null, true); }
+    }
+    return;
+  }
   if (P.pending?.target!==target) P.pending={target,since:now};
   if(now-P.pending.since<200)return;
   P.pending=null;
-  if(target==='away') {P.phase='away';P.cycleStart=now;P.status='Return';P.msg=cfg.back;}
-  else if(now-P.cycleStart>=600) {P.phase='start';P.reps++;P.status='Ready';P.msg=`${P.reps} counted. ${cfg.move}`;speak(String(P.reps),null,true);}
+  if(target==='away') {P.phase='away';P.cycleStart=now;P.status='Return';P.msg=cfg.back;P.peak=0;}
+  else if(P.cycleFault) {P.phase='start';P.cycleFault=false;P.status='Ready';P.form={ok:false,cue:P.lastCue||cfg.move};P.msg=`That one didn't count. ${P.form.cue}`;}
+  else if(now-P.cycleStart>=600) {
+    P.phase='start';P.reps++;P.status='Ready';
+    const quick = now-P.cycleStart < 1200;
+    P.form={ok:!quick,cue:quick?'Slow it down a little.':'Good form.'};
+    P.msg=`${P.reps}. ${P.form.cue}`;speak(`${P.reps}. ${quick ? 'Slow it down a little.' : 'Good.'}`,null,true);
+  }
 }
 function poseHud(P) {
   const seen = P.seen || {}, parts = [seen.body && 'body', seen.hands && (seen.hands > 1 ? 'hands' : 'hand'), seen.face && 'face'].filter(Boolean);
   const ok = parts.length > 0;
-  return `<span class="trk ${ok ? 'ok' : ''}"><i></i>${esc(ok ? 'I see your ' + parts.join(', ') : 'Get in view')}</span><div class="pcnt"><b>${P.reps || 0}</b><span>${P.mode === 'quad-set' ? 'reps · by you' : 'reps · estimate'}</span></div>`;
+  return `<span class="trk ${ok ? 'ok' : ''}"><i></i>${esc(ok ? 'I see your ' + parts.join(', ') : 'Get in view')}</span>${P.form && P.mode !== 'quad-set' ? `<span class="form-chip ${P.form.ok ? 'ok' : 'fix'}">${P.form.ok ? ico('check', 16) : '!'} ${esc(P.form.ok ? 'Good form' : 'Fix form')}</span>` : ''}<div class="pcnt"><b>${P.reps || 0}</b><span>${P.mode === 'quad-set' ? 'reps · by you' : 'good reps'}</span></div>`;
 }
 function refreshPoseUI() {
   const P=s.pose;if(!P)return;
@@ -1589,7 +1614,7 @@ const scopeLabel = () => s.libScope && s.libScope !== 'all' ? areaById(s.libScop
 function libGallery(list, scope) {
   return `<ul class="lib gallery">${list.map(l => {
     const area = scope && scope !== 'all' ? scope : l.areas[0], art = illusFor(l);
-    return `<li class="gcard"><button onclick="App.lib('${l.id}')" aria-label="${esc(l.name)}"><span class="gart">${art ? `<img src="${art}" alt="" loading="lazy" decoding="async">` : libraryAreaIcon(area)}</span><span class="gtext"><b>${esc(l.name)}</b><small><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span>${esc(areaById(area)?.label || '')} · ${esc(libMeta(l))}</small></span></button></li>`;
+    return `<li class="gcard"><button onclick="App.lib('${l.id}')" aria-label="${esc(l.name)}"><span class="gart">${art ? `<img src="${art}" alt="" loading="lazy" decoding="async">` : libraryAreaIcon(area)}</span><span class="gtext"><b>${esc(l.name)}</b><small><span class="thumb" aria-hidden="true" data-icon-area="${area}">${libraryAreaIcon(area)}</span>${esc(areaById(area)?.label || '')} · ${esc(libMeta(l))}</small>${formCheckCapability(l) ? `<span class="fc-badge">${ico('cam', 14)} Form check</span>` : ''}</span></button></li>`;
   }).join('')}</ul>`;
 }
 const libModeToggle = () => `<div class="mode-toggle" role="group" aria-label="Library view">${[['gallery', 'Gallery', 'grid'], ['map', 'Body map', 'person']].map(([k, label, i]) => `<button class="${(s.libMode || 'gallery') === k ? 'on' : ''}" aria-pressed="${(s.libMode || 'gallery') === k}" onclick="App.libMode('${k}')">${ico(i, 18)}${label}</button>`).join('')}</div>`;
