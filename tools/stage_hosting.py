@@ -19,7 +19,7 @@ files.update({f'app/img/{f.name}': f'app/img/{f.name}' for f in (root / 'app/img
 for n in ['rebranch-ai.js', 'rebranch-ai.mock.js', 'client.js', 'schemas.js', 'config.js']:
     files[f'ai/{n}'] = f'ai/{n}'
 for src, dst in files.items():
-    if not src.endswith('.png'):
+    if not src.endswith(('.png', '.webp')):
         text = (root / src).read_text(encoding='utf-8')
         assert 'FIREBASE_APPCHECK_DEBUG_TOKEN =' not in text and 'debugToken' not in text, f'debug token reference in {src}'
     (out / dst).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(root / src, out / dst)
