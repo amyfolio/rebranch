@@ -11,10 +11,10 @@ Voice-first home rehab for people over 50, built on hybrid on-device + cloud AI 
 [![Firebase AI Logic](https://img.shields.io/badge/Firebase_AI_Logic-hybrid_inference-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/docs/ai-logic/hybrid-on-device-inference)
 [![Gemini Nano](https://img.shields.io/badge/Gemini_Nano-on--device-4285F4?logo=googlegemini&logoColor=white)](https://developer.chrome.com/docs/ai/built-in)
 [![App Check](https://img.shields.io/badge/App_Check-reCAPTCHA_Enterprise-34A853)](https://firebase.google.com/docs/app-check)
-[![Tests](https://img.shields.io/badge/checks-266_passing-2ea44f)](#tests)
+[![Tests](https://img.shields.io/badge/checks-387_passing-2ea44f)](#tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-<img src="docs/screens/hero.png" alt="Rebranch screens: Today, My plan, voice mode, session count, My log" width="100%">
+<img src="docs/screens/hero.png" alt="Rebranch on a phone: Today with Morning and Evening plans, Library body map, exercise steps, a counted session, and All done showing what Gemini heard on device" width="100%">
 
 </div>
 
@@ -43,19 +43,30 @@ After physiotherapy, people go home with a paper sheet or a PDF from HEP2go, Phy
 
 Rebranch turns the sheet the patient already has into a guided, voice-led session they control:
 
-1. **Show the sheet.** Rebranch reads the exercises, sets, reps, holds and side, then reads them back aloud.
-2. **Confirm, never guess.** If the sheet is unclear or two doses conflict, the field stays empty. The patient picks from a crop of their own sheet. An imported sheet only becomes the current plan after "Is this still your plan?".
-3. **Exercise hands-free.** Rebranch counts each rep aloud, times holds and switches sides. Saying "pause" or "next" works hands-free.
-4. **Say how it went.** "I stopped at five, my knee hurt" is understood on-device and saved as 5 done, hard, some pain, with counts kept only if they were actually said.
-5. **Bring it to the therapist.** My log shows the week and the patient's own voice notes, ready to show or send at the next visit.
+1. **Bring in the plan.** Photograph or upload the therapist's sheet (photo or PDF), or build a plan from the Library. Rebranch reads the exercises, sets, reps, holds and side, then reads them back aloud.
+2. **Confirm, never guess.** If the sheet is unclear or two doses conflict, the field stays empty. The patient picks from a crop of their own sheet. An imported sheet only becomes the current plan after "Is this still your plan?", and it never overwrites plans the patient made.
+3. **Exercise hands-free.** Each plan (the therapist's sheet, Morning, Evening or a named plan) has its own routine. Rebranch counts each rep aloud, times holds and switches sides. Saying "pause" or "next" works hands-free.
+4. **Say how it went.** "I stopped at five, my knee hurt" is understood on-device and saved as 5 done, hard, some pain, with counts kept only if they were actually said. The All done screen shows what was heard and where Gemini ran.
+5. **Bring it to the therapist.** My log shows the week and the patient's own notes, ready to show or send at the next visit.
 
 ## Key features
 
-- **Voice first, buttons as fallback.** No typing, no settings, large type. Designed for users over 50.
+- **Voice first, buttons as fallback.** Large type, no settings, typing only as a fallback. Designed for users over 50.
+- **Library with a body map.** 28 exercises browsed by tapping a body area (shoulder to ankle), each with an illustration, steps and the dose from the National Stroke Association's own videos.
+- **Talk to me.** "What can you do?", "Show me heel slide", "Add that to my routine". Rebranch asks before it changes the plan, and every change can be undone.
+- **Plans of your own.** The therapist's sheet, Morning, Evening and named plans stay separate; each has its own routine on Today.
 - **Voice membrane.** A procedural WebGL orb ([`app/voice-orb.js`](app/voice-orb.js)) shows listening, thinking and speaking, and stretches with every counted rep. No video files, no extra AI calls, reduced-motion aware.
 - **Works offline.** The app and the on-device model keep working with no connection after the first visit.
 - **Plan provenance.** Every plan shows where it came from (clinic, issue date, sheet format) and whether the patient has confirmed it.
-- **Form check (experimental).** Camera-based knee angle tracking for seated knee extension, clearly labelled as an estimate.
+- **Check my form.** For Heel slide and Sit to stand, on-device pose tracking names faults (hips lifting, posture, feet, knees, drift, short range, rushed reps) and counts only clean reps. Results are labelled as estimates.
+
+## Screens
+
+<img src="docs/screens/desktop-library.png" alt="Rebranch on desktop: Library with the body map, area list and shoulder exercises" width="100%">
+
+| Today | My plan | Exercise | All done | My log |
+|---|---|---|---|---|
+| <img src="docs/screens/1-today.png" width="160"> | <img src="docs/screens/2-my-plan.png" width="160"> | <img src="docs/screens/4-exercise.png" width="160"> | <img src="docs/screens/6-all-done.png" width="160"> | <img src="docs/screens/7-my-log.png" width="160"> |
 
 ## How it works
 
@@ -107,7 +118,7 @@ python -m http.server 8765 --bind 127.0.0.1
 Open:
 
 - `http://127.0.0.1:8765/app/?ai=real`: real Firebase AI Logic (cloud + Gemini Nano)
-- `http://127.0.0.1:8765/app/?ai=mock&demo=1`: no network, mocked AI, populated example week
+- `http://127.0.0.1:8765/app/?ai=mock`: no network, mocked AI with the same contract
 
 Fictional exercise sheets to try are in [`app/test-sheets/`](app/test-sheets/). To use your own Firebase project, set `firebaseConfig`, `appCheckSiteKey` and `cloudModel` in [`ai/config.js`](ai/config.js). For localhost testing with App Check, register a [debug token](https://firebase.google.com/docs/app-check) in the browser console and never commit it.
 
@@ -115,8 +126,9 @@ Fictional exercise sheets to try are in [`app/test-sheets/`](app/test-sheets/). 
 
 ```bash
 cd ai && node --test tests/*.test.js      # 64 tests: routing, schema validation, safety rules
-cd .. && python tests/ui_checks.py        # 150 end-to-end checks (Playwright, server above running)
-python tests/pose_checks.py               # 52 form-check and camera-control checks
+cd .. && python tests/ui_checks.py        # 260 end-to-end checks (Playwright, server above running)
+python tests/pose_checks.py               # 59 form-check and camera-control checks
+python tests/webkit_checks.py             # 4 Safari/WebKit checks
 ```
 
 ## Deploy
