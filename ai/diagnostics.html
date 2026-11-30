@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PlanPocket backend diagnostics</title>
+<title>Rebranch backend diagnostics</title>
 <style>body{font:16px system-ui;max-width:800px;margin:2rem auto;padding:1rem}button,input{font:inherit;margin:.5rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eee;padding:1rem}</style>
 <h1>Backend diagnostics</h1>
 <p>Developer verification only. Use a fictional test sheet. This page does not save or upload anything until you press a real extraction or summary button.</p>
@@ -18,7 +18,7 @@ import * as mock from './rebranch-ai.mock.js';
 const output = document.querySelector('#output');
 const show = value => output.textContent = JSON.stringify(value, null, 2);
 let diagnostic = null;
-ai.configurePlanPocketAI({ onDiagnostic: detail => { diagnostic = detail; } });
+ai.configureRebranchAI({ onDiagnostic: detail => { diagnostic = detail; } });
 const showReal = result => show({ ...result, ...(diagnostic ? { diagnostic } : {}) });
 const guard = fn => async () => { try { await fn(); } catch (error) { show({ ok:false, message:error.message }); } };
 document.querySelector('#capability').onclick = guard(async () => {
@@ -31,17 +31,17 @@ document.querySelector('#capability').onclick = guard(async () => {
 document.querySelector('#mock').onclick = guard(async () => show(await mock.extractPlan({ images:[] })));
 document.querySelector('#extract').onclick = guard(async () => {
   diagnostic = null;
-  ai.configurePlanPocketAI({ allowCloud:document.querySelector('#consent').checked });
+  ai.configureRebranchAI({ allowCloud:document.querySelector('#consent').checked });
   showReal(await ai.extractPlan({ images:[...document.querySelector('#photos').files] }));
 });
 document.querySelector('#summary').onclick = guard(async () => {
   diagnostic = null;
-  ai.configurePlanPocketAI({ allowCloud:document.querySelector('#consent').checked });
+  ai.configureRebranchAI({ allowCloud:document.querySelector('#consent').checked });
   showReal(await ai.visitSummary({ sessions:[{ note:'Fictional test: I paused because the instructions were unclear.', estimated:true }],plan:[] }));
 });
 document.querySelector('#voice').onclick = guard(async () => {
   diagnostic = null;
-  ai.configurePlanPocketAI({ allowCloud:document.querySelector('#consent').checked });
+  ai.configureRebranchAI({ allowCloud:document.querySelector('#consent').checked });
   showReal(await ai.voiceTurn({ said:document.querySelector('#voice-text').value,
     context:{ screen:'today', plan:[{name:'Heel slide',reps:10,sets:2,holdSeconds:null,side:'left'}],doneToday:[],lastAction:null } }));
 });

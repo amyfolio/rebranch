@@ -134,12 +134,12 @@ test('quota and missing model errors return speakable failures without invented 
   }
 });
 test('unconfigured production module fails closed; fixed commands still work', async () => {
-  live.configurePlanPocketAI({ firebaseConfig: null, appCheckSiteKey: '', allowCloud: false });
+  live.configureRebranchAI({ firebaseConfig: null, appCheckSiteKey: '', allowCloud: false });
   try {
     assert.equal((await live.extractPlan({ images: [photo()] })).error.code, 'blocked');
     assert.equal((await live.parseCheckIn({ said: 'pause' })).ok, true);
   } finally {
-    live.configurePlanPocketAI({ firebaseConfig, appCheckSiteKey, cloudModel, allowCloud: false });
+    live.configureRebranchAI({ firebaseConfig, appCheckSiteKey, cloudModel, allowCloud: false });
   }
 });
 

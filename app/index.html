@@ -599,10 +599,10 @@ const aiReady = loadAI(); // started once; actions that need the AI wait for it 
 async function call(job, input) {
   await aiReady;
   // Cloud consent covers sending the sheet photo only (Eliv-approved wording). Other jobs stay on-device or simulated.
-  const cloud = ((job === 'extractPlan' && s.cloudOK === true) || (job === 'voiceTurn' && s.voiceOK === true)) && typeof AI.configurePlanPocketAI === 'function';
-  if (cloud) AI.configurePlanPocketAI({ allowCloud: true });
+  const cloud = ((job === 'extractPlan' && s.cloudOK === true) || (job === 'voiceTurn' && s.voiceOK === true)) && typeof AI.configureRebranchAI === 'function';
+  if (cloud) AI.configureRebranchAI({ allowCloud: true });
   let res;
-  try { res = await AI[job](input); } finally { if (cloud) AI.configurePlanPocketAI({ allowCloud: false }); }
+  try { res = await AI[job](input); } finally { if (cloud) AI.configureRebranchAI({ allowCloud: false }); }
   // Never replace a real sheet with fictional data: reading a sheet shows the real refusal (copyright filter, App Check, etc.).
   // Only jobs whose cloud use is not yet consented (the therapist note) fall back to the labelled mock.
   if (!REAL_AI && !res.ok && res.error?.code === 'blocked' && job !== 'extractPlan') {
@@ -1635,7 +1635,7 @@ function nextExercise() {
   }
 }
 
-const needsConsent = () => REAL_AI && typeof AI?.configurePlanPocketAI === 'function' && s.cloudOK !== true;
+const needsConsent = () => REAL_AI && typeof AI?.configureRebranchAI === 'function' && s.cloudOK !== true;
 window.App = {
   async pose(name) {
     const capability = formCheckCapability(name);

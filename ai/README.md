@@ -20,13 +20,13 @@ Status: **real cloud summary and photo extraction succeeded**, as verified by th
 With voice cloud consent and connectivity, routing is PREFER_ON_DEVICE with App Check preflight. Otherwise it is ONLY_ON_DEVICE. Consent is checked again after asynchronous attestation, before sending input. Scope permission to the voice turn and revoke it afterward, even after errors:
 
 ```js
-import { configurePlanPocketAI, voiceTurn } from './rebranch-ai.js';
-configurePlanPocketAI({ allowCloud: voiceCloudConsent });
+import { configureRebranchAI, voiceTurn } from './rebranch-ai.js';
+configureRebranchAI({ allowCloud: voiceCloudConsent });
 try {
   const result = await voiceTurn({ said: transcript, context: { screen, plan, doneToday, lastAction } });
   // Only after ok:true: apply the proposed action. Never replace a real error with mock actions.
 } finally {
-  configurePlanPocketAI({ allowCloud: false });
+  configureRebranchAI({ allowCloud: false });
 }
 ```
 
@@ -47,13 +47,13 @@ All functions take the single object argument in `ai-contract.json`. Results are
 Configure the real module before use:
 
 ```js
-import { configurePlanPocketAI, extractPlan } from './rebranch-ai.js';
+import { configureRebranchAI, extractPlan } from './rebranch-ai.js';
 // Config and App Check site key come from config.js, or can be supplied here.
 // After the user agrees to send the selected input to cloud inference:
-configurePlanPocketAI({ allowCloud: true });
+configureRebranchAI({ allowCloud: true });
 const result = await extractPlan({ images: selectedPageBlobs, hint: spokenClarification });
 // Revoke cloud permission for subsequent calls:
-configurePlanPocketAI({ allowCloud: false });
+configureRebranchAI({ allowCloud: false });
 ```
 
 Cloud is off by default, and consent is not persisted by this module. No storage, telemetry or sharing is added. Offline or without consent, extraction is ONLY_ON_DEVICE. Online with consent it is PREFER_ON_DEVICE. A local result flagged as handwriting/uncertain gets one explicit cloud-only reread. All potentially cloud-reaching calls require successful App Check token retrieval first; the Firebase SDK attaches attestation to the request. If attestation fails, the call fails closed. Configure App Check enforcement in the project console too; code alone cannot prove server enforcement. An offline session first needs the browser to have cached the SDK modules and downloaded its local model; no service worker or cold-start offline guarantee is included.
@@ -86,14 +86,14 @@ The verification command below passes **62/62 tests** (v0.5, 2026-11-29; was 53/
 
 Live schema regression: Gemini rejected `notes.enum: ['']` with HTTP 400 INVALID_ARGUMENT; offline validation had not established API compatibility. The corrected model schema omits notes, and normalization supplies the empty public field. Request errors with HTTP 4xx/INVALID_ARGUMENT are now blocked instead of misclassified as offline; 429 remains quota. The corrected schema passed the four coordinator-run real calls; the approved preview was restaged and redeployed by the coordinator.
 
-Developer failure diagnostics: optionally pass `onDiagnostic: detail => ...` to `configurePlanPocketAI`. The diagnostics page enables this and displays job, stage, route, public error code, SDK code, block reason and finish reason. It omits raw error messages, prompts, images, generated content, tokens and citation URLs; no logging/upload is built in. A throwing callback cannot alter the public result. Public contract fields are unchanged.
+Developer failure diagnostics: optionally pass `onDiagnostic: detail => ...` to `configureRebranchAI`. The diagnostics page enables this and displays job, stage, route, public error code, SDK code, block reason and finish reason. It omits raw error messages, prompts, images, generated content, tokens and citation URLs; no logging/upload is built in. A throwing callback cannot alter the public result. Public contract fields are unchanged.
 
 Real-sheet limitation: the coordinator reproduced a `RECITATION` refusal on Versus Arthritis knee page 2 (HTTP 200, zero candidate tokens, response-error, citation to republished wording). This was a model refusal, not dose validation or App Check rejection. The adapter preserves `blocked`, returns no exercises, does not retry the refusal, and now says "I couldn't copy the wording on this sheet. Please use your original sheet." No safety settings or transcription requirements were weakened. The coordinator verified this wording in the real app: the refused sheet reaches its unreadable screen without fictional replacement, while UHS page 1 still reaches real cloud read-back. Frontend checks: 59/59 (coordinator-reported); backend checks: 27/27. Coordinator restaged runtime files and redeployed the approved `iphone` preview. Summary-only mock fallback remains labelled Simulated; summary cloud consent is still a frontend open item.
 
 ```powershell
 node --test ai/tests/client.test.js
 python firebase/stage-backend.py
-npx --yes firebase-tools@15.37.0 emulators:start --only hosting --project demo-planpocket
+npx --yes firebase-tools@15.37.0 emulators:start --only hosting --project demo-rebranch
 ```
 
 Open `http://127.0.0.1:5000/ai/diagnostics.html`. It is a developer harness, separate from product screens. The Hosting emulator does not emulate AI Logic or App Check. Tests use injected SDK responses, not real inference. Staging copies an explicit six-file allowlist; tests, notes and credentials stay out. Staging is done by tools/stage_hosting.py/approval.
@@ -120,7 +120,7 @@ Official sources read:
 ## Waiting on Eliv / next real proof
 
 1. In an interactive terminal: `npx --yes firebase-tools@15.37.0 login`. Complete Google's sign-in yourself; never paste credentials or authorization codes into chat.
-2. In the Firebase console select/create the intended PlanPocket project on **Spark**, with no Cloud Billing account and no optional Analytics. Run `npx --yes firebase-tools@15.37.0 projects:list` and retain the selected project ID; do not guess one.
+2. In the Firebase console select/create the intended Rebranch project on **Spark**, with no Cloud Billing account and no optional Analytics. Run `npx --yes firebase-tools@15.37.0 projects:list` and retain the selected project ID; do not guess one.
 3. Register a web app; select AI Logic → Gemini Developer API → Get started. Put only its public Firebase web config in `ai/config.js`. No Gemini secret key belongs in browser code.
 4. Register App Check with a reCAPTCHA Enterprise web site key/domain and verify AI Logic enforcement. For localhost testing, set `self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` in the developer console before initialization, reload, and register the generated token privately in App Check. Never check a debug token into a file, log it in shared notes or publish a build with debug mode enabled. Public previews require production attestation.
 5. Run diagnostics with one fictional sheet after cloud consent. Retain the actual result, route, elapsed time and any error; first successful cloud fallback is still pending. Then separately test ONLY_ON_DEVICE on a model-ready supported browser, offline after warm-up. Never present local-rule commands as on-device AI.

@@ -7,7 +7,7 @@ let settings = { firebaseConfig, appCheckSiteKey, cloudModel, allowCloud: false 
 let runtimePromise;
 
 // Call before using the contract functions. Cloud consent is session-only.
-export function configurePlanPocketAI(options = {}) {
+export function configureRebranchAI(options = {}) {
   if (runtimePromise && ['firebaseConfig', 'appCheckSiteKey', 'cloudModel'].some(k => Object.hasOwn(options, k))) {
     throw new Error('Reload before changing Firebase initialization settings.');
   }
@@ -23,7 +23,7 @@ async function loadRuntime() {
     const [appSDK, checkSDK, aiSDK] = await Promise.all([
       import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-app-check.js`), import(`${SDK}/firebase-ai.js`)
     ]);
-    const app = appSDK.initializeApp(config, 'planpocket-backend');
+    const app = appSDK.initializeApp(config, 'rebranch-backend');
     // Debug provider, when needed, must be set by the developer on localhost before this module runs.
     // Never enable debug tokens here or disable App Check for a failed request.
     const appCheck = checkSDK.initializeAppCheck(app, {
