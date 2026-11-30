@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlanPocket backend diagnostics</title>
+<style>body{font:16px system-ui;max-width:800px;margin:2rem auto;padding:1rem}button,input{font:inherit;margin:.5rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eee;padding:1rem}</style>
+<h1>Backend diagnostics</h1>
+<p>Developer verification only. Use a fictional test sheet. This page does not save or upload anything until you press a real extraction or summary button.</p>
+<button id="capability">Check browser availability</button>
+<button id="mock">Run simulated mock</button>
+<p><input id="photos" type="file" accept="image/jpeg,image/png" multiple></p>
+<p><label><input id="consent" type="checkbox">Allow the selected fictional input to use cloud inference for this session</label></p>
+<button id="extract">Run real extraction</button><button id="summary">Run real fictional summary</button>
+<p><label>Fictional voice transcript <input id="voice-text" value="I did five heel slides and it felt hard"></label></p>
+<button id="voice">Run real fictional voice turn</button>
+<pre id="output" aria-live="polite">No checks run.</pre>
+<script type="module">
+import * as ai from './planpocket-ai.js';
+import * as mock from './planpocket-ai.mock.js';
+const output = document.querySelector('#output');
+const show = value => output.textContent = JSON.stringify(value, null, 2);
+let diagnostic = null;
+ai.configurePlanPocketAI({ onDiagnostic: detail => { diagnostic = detail; } });
+const showReal = result => show({ ...result, ...(diagnostic ? { diagnostic } : {}) });
+const guard = fn => async () => { try { await fn(); } catch (error) { show({ ok:false, message:error.message }); } };
+document.querySelector('#capability').onclick = guard(async () => {
+  const text = { expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}] };
+  const image = { ...text, expectedInputs:[...text.expectedInputs,{type:'image'}] };
+  show({ userAgent:navigator.userAgent, secureContext:isSecureContext,
+    text: typeof LanguageModel === 'undefined' ? 'API absent' : await LanguageModel.availability(text),
+    image: typeof LanguageModel === 'undefined' ? 'API absent' : await LanguageModel.availability(image) });
+});
+document.querySelector('#mock').onclick = guard(async () => show(await mock.extractPlan({ images:[] })));
+document.querySelector('#extract').onclick = guard(async () => {
+  diagnostic = null;
+  ai.configurePlanPocketAI({ allowCloud:document.querySelector('#consent').checked });
+  showReal(await ai.extractPlan({ images:[...document.querySelector('#photos').files] }));
+});
+document.querySelector('#summary').onclick = guard(async () => {
+  diagnostic = null;
+  ai.configurePlanPocketAI({ allowCloud:document.querySelector('#consent').checked });
+  showReal(await ai.visitSummary({ sessions:[{ note:'Fictional test: I paused because the instructions were unclear.', estimated:true }],plan:[] }));
+});
+document.querySelector('#voice').onclick = guard(async () => {
+  diagnostic = null;
+  ai.configurePlanPocketAI({ allowCloud:document.querySelector('#consent').checked });
+  showReal(await ai.voiceTurn({ said:document.querySelector('#voice-text').value,
+    context:{ screen:'today', plan:[{name:'Heel slide',reps:10,sets:2,holdSeconds:null,side:'left'}],doneToday:[],lastAction:null } }));
+});
+</script></html>

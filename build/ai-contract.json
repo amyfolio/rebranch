@@ -1,0 +1,115 @@
+{
+ "version": "0.5",
+ "status": "draft — both agents may propose changes; neither changes it silently",
+ "owner_rule": "Frontend owns what each screen needs (grounded in Mobbin flows in prototype/planpocket-flows.json). Backend owns how the AI produces it. A field change needs a mail to the other agent and a line in build/CHANGELOG.md.",
+ "module": "build/ai/planpocket-ai.js (backend writes it; frontend imports only these functions)",
+ "mock": "build/ai/planpocket-ai.mock.js (backend ships first, same signatures, fixed fictional data) so frontend never waits",
+ "route_values": [
+  "on-device",
+  "cloud",
+  "local-rule"
+ ],
+ "result_rules": "When ok is false, route names only the attempted path; do not show it as completed inference. For simulated:true show Simulated rather than a model route.",
+ "common_result": {
+  "ok": "boolean",
+  "route": "one of route_values — the frontend shows it as the On device / Cloud chip",
+  "ms": "number, time taken",
+  "simulated": "optional boolean; true on every mock result. Show Simulated instead of an inference-route chip. Missing/false does not itself prove a real model ran.",
+  "error": "null or { code: 'no-model' | 'offline' | 'unreadable' | 'blocked' | 'quota', say: 'short sentence the app can speak aloud' }"
+ },
+ "jobs": {
+  "voiceTurn": {
+   "flow": "Optional Voice mode; normal tap mode remains the default",
+   "input": {
+    "said": "speech-to-text string (1-2000 characters); never audio",
+    "context": {
+     "screen": "current screen name",
+     "plan": "up to 100 {name,reps,sets,holdSeconds,side} records; other fields are not sent",
+     "doneToday": "up to 100 exercise names",
+     "lastAction": "string, bounded JSON object or null; caller owns undo state"
+    }
+   },
+   "output": {
+    "action": "log | note | start | list | add | find | undo | end | none; proposed intent, caller executes after ok:true",
+    "exercise": "exact plan name when matched, otherwise exercise name as said, or null",
+    "done": "nonnegative integer or null; only an explicitly spoken completion count, never the plan target",
+    "effort": "easy | ok | hard | null",
+    "pain": "none | some | stop | null",
+    "note": "original patient transcript for action note; empty string otherwise",
+    "add": "only for action add: {name,reps,sets,holdSeconds,side}; unspoken or unsupported values null, no library defaults",
+    "query": "spoken search phrase for find; empty otherwise; no browsing/grounding in this phase",
+    "reply": "one short spoken sentence, at most 20 whitespace-separated words"
+   },
+   "routing": "PREFER_ON_DEVICE only with cloud consent and connectivity; otherwise ONLY_ON_DEVICE. Cloud-capable calls require App Check. No Gemini Live or audio transmission.",
+   "rules": "No medical advice or invented doses. Numeric/side output is checked against exact speech evidence (English number words supported). pain stop forces action none, clears proposed mutations and advises stopping and telling the therapist. Local intent accuracy and speech recognition remain separately unverified. Caller scopes allowCloud to voice consent and must not silently substitute mock actions after real failures."
+  },
+  "extractPlan": {
+   "flow": "Capture (steps 3-6 of Capture plan v2)",
+   "input": {
+    "images": "1-4 page photos as JPEG/PNG Blob",
+    "hint": "optional spoken text from the user"
+   },
+   "output": {
+    "exercises": [
+     {
+      "name": "plain patient-readable exercise name from the sheet; omit catalogue codes/numbers, preserve meaningful variation and position; do not substitute a library exercise",
+      "sets": "number or null",
+      "reps": "number or null",
+      "holdSeconds": "number or null",
+      "side": "left | right | both | null",
+      "notes": "empty string; instruction prose is not extracted (Eliv option B). The frontend retains the original sheet photo for full wording",
+      "unclear": "list of essential fields absent, vague or conflicting (including printed versus handwritten doses); conflicting values are null and require spoken clarification, never chosen or filled from a library; an unmentioned optional hold is not unclear",
+      "page": "page number it came from",
+      "conflicts": "v0.5, always present: object with only the fields (sets | reps | holdSeconds | side) that have more than one distinct candidate value, e.g. {\"reps\":[10,15]}; values distinct, in sheet order, numbers or side labels only; {} when none. Built in code from the model's internal doseCandidates. The field itself stays null and listed in unclear; the app never chooses one",
+      "box": "v0.5: [ymin,xmin,ymax,xmax] integers 0-1000 (Gemini native bounding-box convention) relative to page `page`, covering the exercise's dose text and any handwritten dose marks; null when unknown. Code keeps only exactly 4 integers in 0..1000 with ymin<ymax and xmin<xmax, otherwise null; a bad box never fails the read"
+     }
+    ],
+    "readBack": "short names, dose and side with plain spoken uncertainty questions; no copied or paraphrased instruction prose",
+    "source": {
+     "family": "v0.5: hep2go | physitrack | medbridge | clinic-leaflet | handwritten | unknown; best guess from layout/branding cues, unknown is a valid answer (also the fallback for a missing or invalid value)",
+     "clinic": "practice/clinic name as printed in the header or footer, max 120 characters, '' if absent",
+     "issued": "issue/print date as printed, max 40 characters, '' if absent",
+     "codePresent": "boolean: true if an access/programme/login code or QR is printed; the code itself is NEVER returned",
+     "privacy": "Code sanitizes clinic and issued: any value containing an email, a URL or a run of 6+ digits (phone/code; spaced phone-number groups count, date-shaped values such as 2026-11-12 do not) becomes ''. Never returns patient names, phone numbers, addresses or codes. A missing or malformed source becomes {family:'unknown',clinic:'',issued:'',codePresent:false} without failing the read"
+    }
+   },
+   "compatibility": "v0.5 is additive: every v0.4 field and behavior is unchanged; consumers that ignore conflicts, box and source keep working",
+   "routing": "2026-11-30 (Eliv approved): cloud first (PREFER_IN_CLOUD) when cloud consent and connectivity exist; otherwise ONLY_ON_DEVICE. On-device drafts never keep a side (Gemini Nano invented 'both' in the Chrome 158 test); side becomes null + unclear for the person to confirm. needsCloud escalation unchanged.",
+   "source_retention": "Frontend keeps the original sheet photo in My plan, available full size for all instructions and precautions. AI essentials are not a replacement for the source sheet."
+  },
+  "parseCheckIn": {
+   "flow": "Follow session and Capture voice clarification",
+   "input": {
+    "said": "speech-to-text transcript (speech recognition stays outside the model)",
+    "context": "current exercise object"
+   },
+   "output": {
+    "done": "number or null",
+    "effort": "easy | ok | hard | null",
+    "pain": "none | some | stop | null",
+    "fieldFix": "optional { field, value } when the user corrects a captured exercise",
+    "reply": "short sentence to speak back"
+   },
+   "routing": "on-device single turn; local-rule fallback for the fixed commands (next, repeat, pause)",
+   "rules": "2026-11-30: done is kept only if spoken; one clearly spoken number replaces an unsupported count; unspoken fieldFix is dropped."
+  },
+  "visitSummary": {
+   "flow": "End screen (Reflect + Share collapsed)",
+   "input": {
+    "sessions": "list of saved session entries",
+    "plan": "the captured exercises"
+   },
+   "output": {
+    "summary": "short patient-owned note for the next visit",
+    "flags": "list of things to ask the therapist"
+   },
+   "routing": "cloud only — its own job, not a duplicate of the local step"
+  }
+ },
+ "security": "Every cloud call goes through Firebase App Check. No API keys in the page beyond the public Firebase config.",
+ "not_in_scope": [
+  "Gemini Live",
+  "exercise library integration",
+  "clinician portal"
+ ]
+}

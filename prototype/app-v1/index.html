@@ -1,0 +1,1896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eceef1">
+<title>Rebranch</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16191b;--soft:#5d6468;--paper:#f8f9fa;--ground:#eceef1;--line:#dfe2e5;--accent:#0f3d4c;--accent-ink:#fff;--tint:rgba(15,61,76,.08);--stop:#b8384a;--night:#0b2630;--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--font);color:var(--ink);background:#dcdfd8;font-size:20px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.wrap{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:24px}
+#phone{width:390px;height:844px;max-height:calc(100vh - 48px);background:var(--ground);border-radius:44px;overflow:hidden;position:relative;box-shadow:0 18px 60px rgba(0,0,0,.18);flex:none}
+@media (max-width:760px){.wrap{padding:0;display:block}#phone{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;box-shadow:none}#review{margin:16px}}
+.stage{height:100%;display:flex;flex-direction:column}
+.stage.dark{background:var(--night);color:#fff}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 0;min-height:66px}
+.top .t{font-size:17px;color:var(--soft);font-weight:600}
+.dark .top .t{color:#b7c6cc}
+.round{width:52px;height:52px;border-radius:50%;border:0;background:rgba(0,0,0,.06);color:inherit;display:grid;place-items:center;cursor:pointer}
+.dark .round{background:rgba(255,255,255,.14)}
+.round.stop{background:var(--stop);color:#fff}
+.body{flex:1;overflow:auto;padding:12px 24px;display:flex;flex-direction:column}
+.body > *{flex-shrink:0}
+.center{justify-content:center;text-align:center;align-items:center}
+h1{font-size:34px;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+h2{font-size:26px;line-height:1.2;font-weight:700}
+.sub{color:var(--soft);margin-top:10px}
+.dark .sub{color:#b7c6cc}
+.bottom{padding:12px 24px 30px;display:flex;flex-direction:column;gap:12px}
+.cta{min-height:64px;border-radius:32px;border:0;background:var(--accent);color:var(--accent-ink);font:600 22px var(--font);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;width:100%}
+.cta.second{background:rgba(0,0,0,.07);color:var(--ink)}
+.session-actions{display:flex;gap:12px}
+.session-actions .cta{min-height:48px;font-size:17px;flex:1}
+.dark .cta.second{background:rgba(255,255,255,.14);color:#fff}
+.cta.danger{background:rgba(179,65,46,.12);color:var(--stop)}
+.cta.huge{min-height:68px;border-radius:34px;font-size:24px}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--paper);padding:6px 10px 18px}
+.tabs button{flex:1;min-width:0;min-height:72px;border:0;background:none;color:var(--soft);font:600 16px var(--font);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:20px;cursor:pointer}
+.tabs button.on{color:var(--accent);background:var(--tint)}
+.tabs .tab-mic{flex:none;width:76px;height:76px;min-height:76px;margin:-30px 4px 0;border-radius:50%;background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(40,60,48,.28),0 0 0 6px var(--paper);font-size:0;gap:0}
+.tabs .tab-mic.live{box-shadow:0 0 0 6px var(--paper),0 0 0 11px rgba(15,61,76,.3)}
+.top.bare{min-height:18px;padding-top:0}
+.row2{display:flex;gap:12px}.row2 .cta{flex:1;font-size:19px;min-height:60px}
+.chev{flex:none;color:var(--soft);transform:rotate(180deg);margin-left:auto}
+.list li.tap{cursor:pointer}
+.home-thumb{position:relative}.home-list .home-thumb .ok svg{width:16px;height:16px}.home ul.home-list{margin-top:16px}.home-thumb .ok{position:absolute;right:4px;bottom:4px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center}
+.log-sum{font-size:18px;color:var(--soft);margin:4px 0 0}
+/* Floating glass tab bar (iOS 26 style): tab pill + separate mic circle; content scrolls underneath */
+.stage{position:relative}
+.tabs{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;padding:0;background:none;border:0;z-index:4}
+.tabs .tabpill{flex:1;min-width:0;display:flex;padding:5px;border-radius:38px;background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 30px rgba(30,40,34,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+.tabs .tabpill button{min-height:62px;border-radius:32px;font-size:14px;gap:2px;padding:0 2px}
+.tabs .tabpill button.on{background:rgba(15,61,76,.14)}
+.tabs .tab-mic{flex:none;width:72px;height:72px;min-height:72px;margin:0;border-radius:50%;background:rgba(15,61,76,.9);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:0 10px 30px rgba(30,40,34,.25),inset 0 1px 0 rgba(255,255,255,.35)}
+.tabs .tab-mic.live{box-shadow:0 0 0 5px rgba(15,61,76,.25),0 10px 30px rgba(30,40,34,.25)}
+.stage:has(>.tabs)>.body{padding-bottom:112px}
+.stage:has(>.tabs)>.body:has(+.bottom){padding-bottom:12px}
+.stage:has(>.tabs)>.bottom{padding-bottom:104px}
+.list li.tap{cursor:pointer}.rowplay{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--accent);display:grid;place-items:center}
+.home-routine .link{margin-top:4px}
+@media (max-width:360px){.tabs{left:8px;right:8px;gap:6px}.tabs .tabpill button{font-size:12px}.tabs .tab-mic{width:62px;height:62px;min-height:62px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabs .tabpill{background:rgba(255,255,255,.96)}}
+.tabs button{white-space:nowrap}
+@media (max-width:360px){.tabs{padding:6px 4px 16px}.tabs button{font-size:14px}.tabs .tab-mic{width:64px;height:64px;min-height:64px;margin:-26px 2px 0}.row2 .cta{font-size:17px;gap:6px}.row2 .cta svg{width:20px;height:20px}.list.lib li .thumb{width:64px;height:52px}.list.lib li .thumb svg{width:72px}}
+.tabs + .bottom,.stage.tabbed .bottom{padding-bottom:14px}
+.list li.done b{color:var(--soft)}
+.thumbs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.thumbs img,.thumbs .ph{width:84px;height:110px;object-fit:cover;border-radius:12px;background:#2a302c;border:2px solid rgba(255,255,255,.25)}
+.thumbs .ph{display:grid;place-items:center;color:#b7c6cc}
+.mysheet{display:flex;gap:10px;margin-top:10px;overflow-x:auto}
+.mysheet button{border:0;padding:0;background:none;cursor:pointer;min-width:64px;min-height:84px}
+.mysheet img{width:64px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.viewer{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;z-index:5}
+.viewer img{flex:1;min-height:0;object-fit:contain;width:100%}
+.picker-link{text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;border:0;border-radius:20px;background:var(--paper);padding:10px 18px;font:600 19px var(--font);color:var(--ink);cursor:pointer;text-align:left}
+.opt .sw{flex:none;width:58px;height:34px;border-radius:17px;background:#cfd4cc;position:relative;transition:background .2s}
+.opt .sw::after{content:'';position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+.opt.on .sw{background:var(--accent)}
+.opt.on .sw::after{left:27px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.h3{font-size:17px;font-weight:700;color:var(--soft);margin-top:20px}
+.areas{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.areas button{min-height:52px;min-width:72px;padding:0 18px;border-radius:26px;border:0;background:rgba(0,0,0,.07);font:600 18px var(--font);color:var(--ink);cursor:pointer}
+.areas button.on{background:var(--accent);color:#fff}
+.lib li{cursor:pointer;padding:10px 14px 10px 10px}
+.lib li .thumb{flex:none;width:96px;height:64px;border-radius:14px;background:var(--tint);display:grid;place-items:center;overflow:hidden}
+.lib li .thumb svg{width:96px;height:auto}
+.lib li button{all:unset;display:flex;gap:14px;align-items:center;width:100%;min-height:64px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);background:var(--tint);border-radius:10px;padding:2px 8px;margin-top:4px}
+.steps{margin:14px 0 0;padding-left:26px;display:flex;flex-direction:column;gap:10px;font-size:20px}
+.mine{background:var(--tint);border-radius:18px;padding:14px 16px;margin-top:16px;font-size:18px}
+.mine b{display:block;font-size:22px;color:var(--accent)}
+.library-detail h1{font-size:28px;line-height:1.2;margin-top:4px}
+.library-demo{display:grid;place-items:center;background:var(--tint);border-radius:24px;padding:16px 10px;margin-top:20px}
+.library-demo .figure{height:140px;margin:0;max-width:320px}
+.library-dose{margin-top:20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.library-dose small{display:block;font-size:15px;color:var(--soft);margin-bottom:6px}
+.library-dose b{font-size:20px;font-weight:600}
+.library-section{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.library-section h2{font-size:22px}
+.library-detail .steps{margin-top:14px;padding-left:24px;gap:14px;line-height:1.5}
+.library-camera{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);font:600 18px var(--font);padding:14px 16px;min-height:56px;margin:24px 0;cursor:pointer}
+.library-camera .arrow{margin-left:auto}
+.library-footer .cta{font-size:20px}
+.ob-dots{display:flex;gap:8px;justify-content:center;margin-bottom:6px}
+.ob-dots i{width:10px;height:10px;border-radius:50%;background:#cfd4cc}
+.ob-dots i.on{background:var(--accent);width:28px;border-radius:5px}
+.brand{font-size:44px;font-weight:800;letter-spacing:-.02em;margin-top:18px}
+.how{list-style:none;padding:0;margin-top:26px;display:flex;flex-direction:column;gap:14px;text-align:left;width:100%}
+.how li{display:flex;gap:16px;align-items:center;background:var(--paper);border-radius:22px;padding:16px 18px;font-size:21px;font-weight:600}
+.how li span{flex:none;width:52px;height:52px;border-radius:16px;background:var(--tint);color:var(--accent);display:grid;place-items:center}
+.heard{margin-top:22px;background:var(--paper);border-radius:22px;padding:16px 20px;font-size:22px;font-weight:600}
+.vm{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background:linear-gradient(180deg,#1c2420 0%,#26352d 100%);color:#fff}
+.vm .vtop{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 0;min-height:66px;font-size:17px;color:#b7c6cc;font-weight:600}
+.vm .stage-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:0 24px;text-align:center}
+.orb{width:168px;height:168px;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#e8eef0 0%,#a9c4a4 38%,#5d7d66 70%,#3d5546 100%);box-shadow:0 0 0 0 rgba(169,196,164,.5);transition:transform .3s}
+.orb.listening{animation:pulse 1.6s ease-in-out infinite}
+.orb.thinking{animation:spin 1.2s linear infinite;background:conic-gradient(from 0deg,#a9c4a4,#e8eef0,#5d7d66,#a9c4a4)}
+.orb.speaking{animation:breathe .9s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(169,196,164,.45)}50%{box-shadow:0 0 0 26px rgba(169,196,164,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.orb{animation:none!important}}
+.vm .status{font-size:20px;color:#dfe6dc;min-height:28px}
+.vm .you{font-size:19px;color:#b7c6cc;min-height:26px;max-width:320px}
+.vm .reply{font-size:23px;font-weight:600;line-height:1.3;max-width:330px;min-height:30px}
+.vcard{background:rgba(255,255,255,.1);border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center;text-align:left;max-width:340px;width:100%}
+.vcard .ttl{font-weight:700;font-size:18px}.vcard .dt{font-size:16px;color:#cfd8cc}
+.vcard button{margin-left:auto;flex:none;min-height:48px;min-width:72px;border:0;border-radius:24px;background:rgba(255,255,255,.16);color:#fff;font:600 17px var(--font);cursor:pointer}
+.vm .vbottom{display:flex;justify-content:space-between;align-items:center;padding:12px 28px 34px}
+.vm .vbtn{width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+.vm .vbtn.end{background:#b3412e}
+.vm .vbtn.off{background:#fff;color:#1c2420}
+.vm .hint{font-size:16px;color:#9fb0a2}
+.vchoices{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+.vchoices button{min-height:56px;border-radius:28px;border:0;font:600 20px var(--font);cursor:pointer}
+.vchoices .y{background:#e8eef0;color:#1c2420}.vchoices .n{background:rgba(255,255,255,.14);color:#fff}
+.round.voice{background:var(--accent);color:#fff}
+.round.voice.live{box-shadow:0 0 0 4px rgba(15,61,76,.25)}
+.livechip{display:inline-flex;gap:6px;align-items:center;font-size:15px;color:var(--accent);font-weight:600}
+.shutter{width:84px;height:84px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.25);margin:0 auto;display:block;cursor:pointer}
+.shutter:active{background:#fff}
+.pose-wrap{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
+.pose-wrap video,.pose-wrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.pose-hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:10px}
+.pose-hud .box{background:rgba(0,0,0,.65);color:#fff;border-radius:18px;padding:10px;text-align:center;flex:1;min-width:0;font-size:15px}
+.pose-hud .box b{display:block;font-size:40px;line-height:1.1}
+.pose-hud .box:last-child b{font-size:20px;line-height:2.2}
+.pose-msg{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:18px;padding:12px 16px;font-size:20px;font-weight:600;text-align:center}
+.say{text-align:center;font-size:17px;color:var(--soft);min-height:24px}
+.dark .say{color:#b7c6cc}
+.say b{color:var(--ink);font-weight:600}
+.dark .say b{color:#fff}
+.mic{display:inline-flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:48px;padding:0 12px;border-radius:24px}
+.mic.on{background:var(--tint);color:var(--accent)}
+.mic.tap{background:var(--tint);color:var(--accent);font-weight:600;padding:0 18px;min-height:52px}
+.dark .mic.tap{background:rgba(255,255,255,.14);color:#fff}
+.voicehint{font-size:16px;color:var(--soft);margin-top:4px;text-align:center}
+.dark .voicehint{color:#b7c6cc}
+.dark .mic.on{background:rgba(255,255,255,.14);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--tint);color:var(--accent)}
+.chip.cloud{background:#e8eef6;color:#2f5683}
+.chip.sim{background:#f1ece4;color:#7a5b2e}
+.hero-icon{width:96px;height:96px;border-radius:28px;background:var(--tint);color:var(--accent);display:grid;place-items:center;margin:0 auto 28px}
+.frame{flex:1;margin:10px 8px;border:4px solid #fff;border-radius:28px;position:relative;overflow:hidden;display:grid;place-items:center}
+.frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame.found{border-color:#7fa9b6}
+.sheet{width:62%;aspect-ratio:.72;background:#fbfaf6;border-radius:6px;padding:16px 14px;color:#333;font-size:11px;line-height:1.5;transform:rotate(-3deg);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sheet b{display:block;font-size:13px;margin-bottom:8px}
+.sheet i{display:block;height:6px;background:#ddd;border-radius:3px;margin:6px 0}
+.pill{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:17px;font-weight:600;padding:10px 18px;border-radius:22px;white-space:nowrap;z-index:2}
+.card{background:var(--paper);border-radius:28px;padding:26px 24px;box-shadow:0 1px 0 var(--line)}
+.dose{font-size:28px;font-weight:700;color:var(--accent);margin-top:14px}
+.dose.unclear{color:var(--stop);font-size:22px}
+.words{margin-top:14px;font-size:17px;color:var(--soft);border-left:3px solid var(--line);padding-left:12px}
+.dots{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.dark .dots i{background:rgba(255,255,255,.25)}.dark .dots i.on{background:#fff}
+.list{list-style:none;padding:0;margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.list li{background:var(--paper);border-radius:22px;padding:16px 18px;display:flex;gap:14px;align-items:center}
+.list .n{width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none}
+.list small{display:block;color:var(--soft);font-size:16px}
+.list .warn{color:var(--stop)}
+.home .home-date{color:var(--soft);font-size:17px;margin-top:4px}
+.home-routine{margin-top:22px;padding:22px 20px 12px}
+.home-routine .home-count{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-routine h2{font-size:24px}
+.home-routine .home-count span{font-size:18px;color:var(--soft)}
+.home-routine .sub{font-size:17px;margin-top:6px}
+.home-progress{height:6px;background:var(--tint);border-radius:6px;margin:16px 0 18px;overflow:hidden}
+.home-progress i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.home-routine .cta.huge{font-size:22px}
+.home-routine .link{display:block;width:100%;margin-top:4px;font-size:17px}
+.home-heading{font-size:22px;margin:24px 0 12px}
+.home-list{margin-top:0;padding-bottom:24px}
+.home-list li{padding:14px;gap:12px}
+.home-list .home-thumb{width:72px;height:60px;flex:none;display:grid;place-items:center;background:var(--tint);border-radius:14px;overflow:hidden}
+.home-list .home-thumb svg{width:104px;max-width:none;height:auto}
+.home-list b{font-size:18px;line-height:1.3;display:block}
+.home-list small{margin-top:4px}
+.review-tools{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+.review-tools button{min-height:48px;padding:8px 16px;border:1px solid var(--line);border-radius:24px;background:var(--paper);font:600 16px var(--font);color:var(--ink)}
+.review-tools button.on{background:var(--tint);border-color:var(--accent)}
+.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:20px;margin-top:20px}
+.review-tools + .review-grid{margin-top:0}
+.review-tile{min-width:0;background:var(--paper);border-radius:22px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.review-open{display:block;width:100%;border:0;background:none;text-align:left;padding:12px;color:var(--ink);font:inherit;cursor:pointer;flex:1}
+.review-art{height:96px;background:var(--tint);border-radius:14px;display:grid;place-items:center;overflow:hidden;margin-bottom:12px}
+.review-art svg{width:100%;height:auto;max-height:96px}
+.review-art img{height:100%;width:100%;object-fit:contain}
+.review-open b{font-size:17px;line-height:1.3;display:block;overflow-wrap:anywhere}
+.review-open small{font-size:15px;color:var(--soft);display:block;margin-top:8px}
+.review-open .warn{color:var(--stop)}
+.review-remove{width:100%;min-height:48px;border:0;border-top:1px solid var(--line);background:none;color:var(--soft);font:600 16px var(--font);cursor:pointer}
+.review-feedback{display:flex;align-items:center;gap:12px;background:var(--night);color:var(--paper);border-radius:16px;padding:8px 12px 8px 16px;flex:none;margin-bottom:2px}
+.review-feedback .message{font-size:16px;line-height:1.4;flex:1;min-width:0}
+.review-feedback button{min-width:48px;min-height:48px;border:0;background:none;color:var(--paper);font:600 16px var(--font);cursor:pointer;padding:0 8px;flex:none}
+.review-feedback .dismiss{padding:0;display:grid;place-items:center}
+.review-open .review-issue{display:inline-block;padding:4px 8px;background:var(--ground);color:var(--ink);border-radius:8px;font-size:14px;font-weight:600}
+.edit-row{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px 48px;align-items:center;gap:4px;margin-top:16px}
+.edit-row button{height:48px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:600 20px var(--font)}
+.edit-row .edit-value{font-size:17px;background:var(--tint)}
+.edit-row label{font-size:17px;font-weight:600}
+.edit-side{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.edit-side button{min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);font:600 16px var(--font)}
+.edit-side button.on{background:var(--tint);border-color:var(--accent)}
+.scan-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:24px;margin-top:18px}
+.scan-tile{padding:12px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0}
+.scan-cover{height:150px;display:grid;place-items:center;background:var(--tint);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.scan-cover img{width:100%;height:100%;object-fit:contain}
+.scan-tile b{display:block;font-size:18px;overflow-wrap:anywhere}
+.scan-tile small{display:block;font-size:15px;color:var(--soft);margin-top:5px}
+.scan-current{display:block;font-size:15px;color:var(--accent);font-weight:600;margin-top:8px}
+.scan-pages{display:flex;gap:12px;overflow:auto;padding:12px 0 20px;flex:none}
+.scan-pages button{width:120px;min-width:120px;height:160px;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding:8px;cursor:pointer}
+.scan-pages img{width:100%;height:100%;object-fit:contain}
+.ring{width:250px;height:250px;border-radius:50%;border:16px solid #7fa9b6;display:grid;place-items:center;margin:20px auto;font-size:96px;font-weight:700;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.04);border-color:#cfe9d3}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}}
+.instr{background:var(--night);color:#fff;border-radius:28px;padding:20px 22px;margin:0 16px}
+.instr h2{font-size:28px}
+.instr .sub{color:#b7c6cc;margin-top:4px;font-size:18px}
+.instr .dots{justify-content:flex-start;margin:12px 0 0}
+.instr .dots i{background:rgba(255,255,255,.25)}.instr .dots i.on{background:#fff}
+.count{text-align:center;margin-top:6px}
+.ptop{display:flex;align-items:center;gap:14px;padding:18px 18px 0;min-height:66px}
+.pprog{flex:1;display:flex;flex-direction:column;gap:6px;font:600 17px var(--font);color:var(--soft)}
+.pprog .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pprog .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.pbody{align-items:center;justify-content:center;gap:8px;padding-top:4px}
+.pbody{overflow:hidden;min-height:0}.pbody .figure{flex:0 1 200px;min-height:56px;height:auto;width:100%;max-width:360px}.pname,.pcount{flex:none}
+@media (max-height:620px){.pbody .pname h2{font-size:24px}.pcount b{font-size:72px}.say .mic.tap{min-height:44px}}
+.pname{text-align:center}.pname h2{font-size:28px;line-height:1.2}.pname .sub{font-size:19px;margin-top:4px}
+.pcount{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:6px}
+.pcount b{font-size:min(14vh,96px);line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+.pcount span{font-size:24px;color:var(--soft);font-weight:600}
+.pready{width:min(36vh,220px);height:min(36vh,220px);font-size:min(14vh,88px);border-width:14px;margin:8px auto 16px}
+.sheetpanel .mini-check{width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto}
+.sheetpanel .sum{text-align:center;font-size:20px;color:var(--soft)}.sheetpanel .sum b{color:var(--ink)}
+.sheetpanel .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:-12px auto 4px}
+.cta.listening{background:var(--tint);color:var(--accent)}
+.dim{opacity:.35;pointer-events:none}
+.pctl{display:flex;justify-content:space-around;align-items:flex-start}
+.ibtn{border:0;background:none;color:var(--ink);font:600 16px var(--font);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;width:88px;padding:0}
+.ibtn span{width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.07);display:grid;place-items:center}
+.ibtn.main span{width:88px;height:88px;background:var(--accent);color:#fff}
+span.ibtn{visibility:hidden}
+.count b{display:block;font-size:150px;line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.count span{font-size:24px;color:var(--soft);font-weight:600}
+.side{text-align:center;font-size:22px;font-weight:700;color:var(--accent);margin-top:8px}
+.figure{height:150px;margin:6px auto 0;width:100%;max-width:320px}
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:5}
+.sheetpanel{background:var(--paper);width:100%;border-radius:32px 32px 0 0;padding:26px 24px 32px;display:flex;flex-direction:column;gap:12px}
+.sheetpanel h2{text-align:center;margin-bottom:6px}
+.check{width:120px;height:120px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;margin:0 auto 24px}
+.facts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.facts div{background:var(--paper);border-radius:18px;padding:12px 16px;font-size:17px;color:var(--soft);text-align:center;min-width:94px}
+.facts b{display:block;color:var(--ink);font-size:22px}
+.est{color:var(--soft);font-size:17px;margin-top:14px}
+.week{display:flex;justify-content:space-between;margin:18px 0 6px}
+.week div{text-align:center;font-size:15px;color:var(--soft);width:42px}
+.week span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;margin-top:4px;font-weight:600;color:var(--ink)}
+.week .today span{background:var(--accent);color:#fff}
+.week .has span{background:rgba(15,61,76,.14)}
+.week .today span{box-shadow:inset 0 0 0 3px var(--accent);background:none;color:var(--ink)}
+.week .today.has span{background:var(--accent);color:#fff;box-shadow:none}
+.ctrl{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.ctrl div{display:flex;gap:14px;align-items:flex-start;font-size:17px;color:var(--soft)}
+.ctrl svg{flex:none;color:var(--accent);margin-top:2px}
+.ctrl b{color:var(--ink);display:block}
+.note{background:var(--paper);border-radius:22px;padding:20px;margin-top:16px;font-size:18px}
+.note .to{font-size:15px;color:var(--soft);margin-bottom:8px}
+.note ul{margin:10px 0 0 20px;color:var(--soft)}
+.notice{background:#fbeee9;color:var(--stop);border-radius:16px;padding:12px 16px;font-size:17px;margin-top:14px;text-align:center}
+.link{border:0;background:none;color:var(--accent);font:600 18px var(--font);min-height:48px;cursor:pointer}
+.bars{display:inline-flex;gap:3px;height:18px;align-items:center}
+.bars i{width:3px;height:6px;background:currentColor;border-radius:2px}
+.mic.on .bars i{animation:bar .8s ease-in-out infinite}.mic.on .bars i:nth-child(2){animation-delay:.15s}.mic.on .bars i:nth-child(3){animation-delay:.3s}
+@keyframes bar{50%{height:18px}}
+/* reviewer panel: outside the product UI */
+#review{width:340px;font-size:14px;background:#fff;border-radius:18px;padding:16px;line-height:1.45}
+#review[hidden]{display:none}
+.summary-text{white-space:pre-line}
+#review h3{font-size:15px;margin-bottom:6px}
+#review button{font:13px var(--font);padding:7px 10px;border-radius:8px;border:1px solid #ccd;background:#f7f7f9;margin:0 4px 6px 0;cursor:pointer}
+#review pre{font-size:11px;background:#f3f4f2;border-radius:8px;padding:8px;max-height:300px;overflow:auto;white-space:pre-wrap}
+#review ol{padding-left:18px;margin:6px 0 10px}
+#review li.on{font-weight:700}
+#review p{margin:6px 0;color:#555}
+
+/* ===== Theme: minimalist + marbled spheres (2026-11-29, ref: KOOR brand boards) ===== */
+body{background:#e3e5e8}
+.stage:not(.dark){background:linear-gradient(180deg,#f4f5f7 0%,var(--ground) 55%,#e6e8eb 100%)}
+.stage.dark{background:linear-gradient(180deg,#0b2630 0%,#123c4a 60%,#2b6070 100%)}
+.figure{color:#174b5b}
+.card,.list li,.facts div,.sheetpanel,.scan-tile,.library-dose{background:var(--paper);border:0;box-shadow:0 1px 2px rgba(20,30,35,.04),0 14px 34px rgba(20,30,35,.07)}
+.cta{background:var(--accent);box-shadow:0 10px 24px rgba(15,61,76,.22)}
+.cta.second{background:#fff;border:0;color:var(--ink);box-shadow:0 1px 2px rgba(20,30,35,.05)}
+.cta.listening{background:var(--tint);box-shadow:none}
+.dark .cta.second{background:rgba(255,255,255,.12);color:#fff}
+h1{letter-spacing:-.02em}
+/* Today: a small marbled sphere is the brand mark of the routine card */
+.home-routine{position:relative}
+.home-routine::after{content:"";position:absolute;width:46px;height:46px;right:22px;top:-14px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.016 .022' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .86  0 0 0 0 .89  3.2 0 0 0 -1.45'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .05  0 0 0 0 .14  0 2.6 0 0 -1.15'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02' numOctaves='3' seed='29'/%3E%3CfeColorMatrix values='0 0 0 0 .38  0 0 0 0 .5  0 0 0 0 .62  0 0 3 0 -2.1'/%3E%3C/filter%3E%3CradialGradient id='s' cx='34%25' cy='28%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='.25' stop-color='%23fff' stop-opacity='.08'/%3E%3Cstop offset='.7' stop-color='%233a0012' stop-opacity='.18'/%3E%3Cstop offset='1' stop-color='%232a000c' stop-opacity='.62'/%3E%3C/radialGradient%3E%3CclipPath id='c'%3E%3Ccircle cx='100' cy='100' r='100'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url%28%23c%29'%3E%3Crect width='200' height='200' fill='%23c4475f'/%3E%3Crect width='200' height='200' filter='url%28%23d%29'/%3E%3Crect width='200' height='200' filter='url%28%23b%29'/%3E%3Crect width='200' height='200' filter='url%28%23v%29'/%3E%3Ccircle cx='100' cy='100' r='100' fill='url%28%23s%29'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;box-shadow:inset -6px -8px 14px rgba(60,0,20,.35),0 10px 18px rgba(120,30,50,.22)}
+.home-count span{margin-right:46px}
+.home-progress{background:rgba(15,61,76,.10);height:6px}.home-progress i{background:var(--accent)}
+.home-thumb,.lib li .thumb,.library-demo{background:#eef0f2}
+.rowplay,.list .n{background:var(--tint);color:var(--accent)}
+/* Player: the count sits in a pearl sphere; ready = thin teal ring */
+.pbody{isolation:isolate}
+.pcount{position:relative;width:min(26vh,180px);height:min(26vh,180px);border-radius:50%;align-items:center;flex-direction:column;justify-content:center;gap:0;margin-top:4px;background:radial-gradient(circle at 34% 28%,#fff 0,#f6f7f8 35%,#dfe3e6 75%,#c9ced2 100%);box-shadow:inset -10px -14px 26px rgba(20,40,50,.10),0 22px 36px rgba(20,30,35,.16)}
+.pcount b{font-size:max(72px,min(10vh,80px));line-height:1;font-weight:600}.pcount span{font-size:17px;color:var(--soft)}
+.pready{border:3px solid var(--accent);background:none;animation:breathe2 4s ease-in-out infinite;font-weight:500}
+@keyframes breathe2{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.pready{animation:none}}
+.pprog .bar{background:rgba(15,61,76,.10);height:6px}.pprog .bar i{background:var(--accent)}
+.ibtn span{background:#fff;border:0;box-shadow:0 8px 20px rgba(20,30,35,.08)}
+.ibtn.main span{background:var(--accent);box-shadow:0 12px 26px rgba(15,61,76,.28)}
+.sheetpanel .mini-check,.check{background:radial-gradient(circle at 34% 28%,#e3eef2 0,#8fb4c1 18%,#2f6475 48%,#0f3d4c 72%,#081f27 100%);box-shadow:inset -6px -8px 14px rgba(0,0,0,.25),0 10px 20px rgba(15,61,76,.25)}
+/* Log */
+.week .has span{background:rgba(15,61,76,.12)}
+.week .today span{box-shadow:inset 0 0 0 2px var(--accent);background:none}.week .today.has span{background:var(--accent);color:#fff;box-shadow:none}
+.review-tools button.on,.areas button.on{background:var(--tint)}
+/* Tab bar: icon-only glass pill + teal sphere mic */
+.tabs .tabpill{background:rgba(255,255,255,.62);border-color:rgba(255,255,255,.9);box-shadow:0 12px 32px rgba(20,30,35,.12),inset 0 1px 0 #fff}
+.tabs .tabpill button{font-size:0;gap:0;min-height:58px;color:#7d858a}
+.tabs .tabpill button svg{width:28px;height:28px}
+.tabs .tabpill button.on{background:rgba(15,61,76,.09);color:var(--accent)}
+.tabs .tab-mic{width:66px;height:66px;min-height:66px;background:radial-gradient(circle at 34% 28%,#e3eef2 0,#8fb4c1 18%,#2f6475 48%,#0f3d4c 72%,#081f27 100%);border:0;box-shadow:inset -8px -10px 18px rgba(0,0,0,.28),0 12px 26px rgba(15,61,76,.32)}
+.tabs .tab-mic.live{box-shadow:0 0 0 5px rgba(15,61,76,.18),inset -8px -10px 18px rgba(0,0,0,.28)}
+.stage:has(>.tabs)>.body{padding-bottom:104px}.stage:has(>.tabs)>.bottom{padding-bottom:96px}
+/* Voice: deep teal field, marbled sphere as the listening orb */
+.vm{background:linear-gradient(180deg,#0a222b 0%,#0f3d4c 55%,#3f7584 100%)}
+.orb{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.016 .022' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .86  0 0 0 0 .89  3.2 0 0 0 -1.45'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .05  0 0 0 0 .14  0 2.6 0 0 -1.15'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02' numOctaves='3' seed='29'/%3E%3CfeColorMatrix values='0 0 0 0 .38  0 0 0 0 .5  0 0 0 0 .62  0 0 3 0 -2.1'/%3E%3C/filter%3E%3CradialGradient id='s' cx='34%25' cy='28%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='.25' stop-color='%23fff' stop-opacity='.08'/%3E%3Cstop offset='.7' stop-color='%233a0012' stop-opacity='.18'/%3E%3Cstop offset='1' stop-color='%232a000c' stop-opacity='.62'/%3E%3C/radialGradient%3E%3CclipPath id='c'%3E%3Ccircle cx='100' cy='100' r='100'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url%28%23c%29'%3E%3Crect width='200' height='200' fill='%23c4475f'/%3E%3Crect width='200' height='200' filter='url%28%23d%29'/%3E%3Crect width='200' height='200' filter='url%28%23b%29'/%3E%3Crect width='200' height='200' filter='url%28%23v%29'/%3E%3Ccircle cx='100' cy='100' r='100' fill='url%28%23s%29'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;box-shadow:inset -18px -22px 40px rgba(60,0,20,.40),0 30px 60px rgba(0,0,0,.35)}
+.orb.thinking{animation:spin 18s linear infinite;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.016 .022' numOctaves='5' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .86  0 0 0 0 .89  3.2 0 0 0 -1.45'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .05  0 0 0 0 .14  0 2.6 0 0 -1.15'/%3E%3C/filter%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02' numOctaves='3' seed='29'/%3E%3CfeColorMatrix values='0 0 0 0 .38  0 0 0 0 .5  0 0 0 0 .62  0 0 3 0 -2.1'/%3E%3C/filter%3E%3CradialGradient id='s' cx='34%25' cy='28%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='.25' stop-color='%23fff' stop-opacity='.08'/%3E%3Cstop offset='.7' stop-color='%233a0012' stop-opacity='.18'/%3E%3Cstop offset='1' stop-color='%232a000c' stop-opacity='.62'/%3E%3C/radialGradient%3E%3CclipPath id='c'%3E%3Ccircle cx='100' cy='100' r='100'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url%28%23c%29'%3E%3Crect width='200' height='200' fill='%23c4475f'/%3E%3Crect width='200' height='200' filter='url%28%23d%29'/%3E%3Crect width='200' height='200' filter='url%28%23b%29'/%3E%3Crect width='200' height='200' filter='url%28%23v%29'/%3E%3Ccircle cx='100' cy='100' r='100' fill='url%28%23s%29'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}
+
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.sechead .home-heading{margin:0}
+.addpill{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 18px;border-radius:24px;font:600 17px var(--font);color:var(--accent);cursor:pointer;background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.30) 45%,rgba(255,255,255,.44));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 20px rgba(20,40,50,.08)}
+.notetext{font-weight:500;font-size:18px}.notes-empty{margin-top:0}
+.pillbtn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:26px;border:1px solid rgba(255,255,255,.22);font:600 18px var(--font);color:#fff;cursor:pointer;background:linear-gradient(180deg,rgba(38,98,116,.90),rgba(15,61,76,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 22px rgba(15,61,76,.24)}.pillbtn:disabled{opacity:.4;cursor:default}
+.empty-actions{display:flex;flex-direction:column;gap:12px;align-items:stretch;width:100%;margin-top:28px}
+.library-dose.ask .cta{margin-top:6px}
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px}.hacts{display:flex;gap:10px;flex:none}.hacts .round{width:52px;height:52px}
+/* ===== Liquid glass material: one surface for the whole app (2026-11-29) ===== */
+/* Soft ambient colour behind everything so the glass has something to refract */
+.stage:not(.dark){background:
+  radial-gradient(55% 35% at 8% 6%,rgba(47,100,117,.22),transparent 72%),
+  radial-gradient(50% 30% at 96% 30%,rgba(232,137,154,.24),transparent 72%),
+  radial-gradient(60% 35% at 20% 96%,rgba(143,180,193,.30),transparent 72%),
+  linear-gradient(180deg,#f2f3f5,#e9ebee)}
+.card,.list li,.facts div,.sheetpanel,.scan-tile,.library-dose,.library-demo,.home-thumb,.lib li .thumb,
+.cta.second,.ibtn span,.round,.rowplay,.list .n,.review-tools button,.mic.tap,.mic.on,.tabs .tabpill,.notice{background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.4),0 10px 30px rgba(20,40,50,.08)}
+.cta,.ibtn.main span,.week .today.has span,.tabs .tabpill button.on{background:linear-gradient(180deg,rgba(38,98,116,.90) 0%,rgba(15,61,76,.92) 55%,rgba(10,45,57,.94) 100%);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.18),0 12px 26px rgba(15,61,76,.26);color:#fff}
+.cta.listening{background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.4),0 10px 30px rgba(20,40,50,.08);color:var(--accent)}
+.cta.danger{background:rgba(184,56,74,.12);border:1px solid rgba(255,255,255,.6);color:var(--stop);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.sheetpanel{background:linear-gradient(180deg,rgba(255,255,255,.80),rgba(255,255,255,.62));border-bottom:0}
+.sheetbg{background:rgba(20,35,40,.18)}
+.library-dose{border-radius:22px;padding:14px 18px;margin-top:16px}
+.library-demo{border-radius:26px}
+.home-thumb,.lib li .thumb{border-radius:16px}
+.round{color:var(--ink)}
+.review-tools button.on{background:linear-gradient(180deg,rgba(38,98,116,.90) 0%,rgba(15,61,76,.92) 55%,rgba(10,45,57,.94) 100%);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 6px rgba(0,0,0,.18),0 12px 26px rgba(15,61,76,.26);color:#fff}
+.week .has span{background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.4),0 10px 30px rgba(20,40,50,.08)}
+.week .today span{box-shadow:inset 0 0 0 2px var(--accent)}
+/* Exercise: no clipped shadow, controls sit in the same space as the content */
+.pbody{overflow:visible}
+.pcount{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0,rgba(255,255,255,.55) 22%,rgba(255,255,255,.18) 55%,rgba(143,180,193,.28) 80%,rgba(47,100,117,.30) 100%);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.75);
+  box-shadow:inset -8px -12px 24px rgba(47,100,117,.16),inset 6px 8px 18px rgba(255,255,255,.7),0 18px 34px rgba(20,40,50,.10)}
+.stage .bottom{background:none;border:0}
+.tabs,.tabs .tabpill{padding:5px}.tabs{padding:0}
+.stage:has(>.tabs)>.bottom{padding-bottom:110px}.stage:has(>.tabs)>.body{padding-bottom:112px}.stage:has(>.tabs)>.body:has(+.bottom){padding-bottom:12px}
+/* Dark surfaces (camera, voice) use clear glass */
+.dark .cta.second,.vm .vbtn,.vchoices .n,.dark .round{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:#fff}
+.round.stop{background:rgba(184,56,74,.85);color:#fff}
+
+/* Form check: full-bleed camera, floating dark glass (2026-11-29) */
+.pose-stage .pose-wrap{flex:1;height:100%}
+.pose-top{position:absolute;left:14px;right:14px;top:calc(14px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center;z-index:2}
+.pose-title{flex:1;min-width:0;padding:10px 16px;border-radius:22px;color:#fff;background:rgba(10,25,30,.42);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.18)}
+.pose-title b{display:block;font-size:19px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pose-title small{display:flex;align-items:center;gap:5px;font-size:13px;color:#c9d6da;margin-top:2px}
+.pose-foot{position:absolute;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;z-index:2}
+.pose-msg{position:static;transform:none;padding:12px 18px;border-radius:20px;font-size:18px;line-height:1.35;font-weight:600;text-align:center;color:#fff;background:rgba(10,25,30,.48);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.18)}
+.pose-bottom{position:static;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.pose-hud{position:static;display:block;color:#fff}
+.pose-hud .trk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:5px 10px;border-radius:14px;background:rgba(10,25,30,.42);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.pose-hud .trk i{width:8px;height:8px;border-radius:50%;background:#f0b35a}.pose-hud .trk.ok i{background:#7fd6a0}
+.pose-hud .pcnt b{display:block;font-size:84px;line-height:1;font-weight:700;text-shadow:0 4px 18px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.pose-hud .pcnt span{white-space:nowrap;font-size:16px;color:#dfe8eb;font-weight:600}
+.pose-acts{display:flex;gap:10px;align-items:center}
+.pose-btn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3)}
+.pose-done{white-space:nowrap;min-height:64px;padding:0 24px;border-radius:32px;font:600 19px var(--font);color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.22);background:linear-gradient(180deg,rgba(38,98,116,.92),rgba(15,61,76,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.3)}
+.pose-top .round{background:rgba(10,25,30,.48);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.22);color:#fff}
+.pose-hud .pcnt{display:inline-block;margin-top:8px;padding:8px 18px 10px;border-radius:24px;background:rgba(10,25,30,.42);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.16)}
+@media (max-width:360px){.pose-msg{font-size:16px}.pose-hud .pcnt b{font-size:68px}.pose-done{padding:0 18px;font-size:17px}}
+
+/* Desktop / mouse only: hover feedback + tooltips on icon-only controls. Phones (no hover) are unaffected. */
+@media (hover:hover) and (pointer:fine){
+  .cta,.round,.ibtn span,.tabs .tabpill button,.tabs .tab-mic,.pillbtn,.addpill,.rowplay,.pose-done,.pose-btn,.review-tools button,.link{transition:transform .15s ease,filter .15s ease,background-color .15s ease,box-shadow .15s ease}
+  .cta:hover,.pillbtn:hover,.pose-done:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .cta.second:hover,.round:hover,.ibtn:hover span,.addpill:hover,.rowplay:hover,.review-tools button:hover{filter:brightness(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 26px rgba(20,40,50,.14);transform:translateY(-1px)}
+  .ibtn.main:hover span{filter:brightness(1.12)}
+  .tabs .tabpill button:hover:not(.on){background:rgba(15,61,76,.06);color:var(--accent)}
+  .tabs .tab-mic:hover{transform:scale(1.05)}
+  .list li.tap:hover,.lib li:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 14px 30px rgba(20,40,50,.12)}
+  .list li.tap,.lib li{transition:transform .15s ease,box-shadow .15s ease}
+  .link:hover{text-decoration:underline;text-underline-offset:3px}
+  [data-tip],.round[aria-label],.tab-mic[aria-label]{position:relative}
+  [data-tip]:hover::after,.round[aria-label]:hover::after,.tab-mic[aria-label]:hover::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;background:rgba(22,25,27,.92);color:#fff;font:500 14px var(--font);padding:6px 10px;border-radius:8px;pointer-events:none;z-index:30}
+  .round[aria-label]:hover::after,.tab-mic[aria-label]:hover::after{content:attr(aria-label)}
+  .top .round:hover::after,.hacts .round:hover::after,.pose-top .round:hover::after{bottom:auto;top:calc(100% + 10px)}
+  .hacts .round:hover::after{left:auto;right:0;transform:none}
+  .tabs .tab-mic:hover::after{left:auto;right:0;transform:none}
+}
+/* ===== Tablet / desktop (>=761px; phones keep the layout above untouched). 2026-11-29.
+   Mobbin web refs: left icon+label sidebar (Calm, Duolingo, KAYAK), list + detail pane (Perplexity Health, Canva),
+   centred immersive player (Open, Calm). Same liquid-glass material. ===== */
+@media (min-width:761px){
+  body{background:var(--ground)}
+  .wrap{display:flex;align-items:stretch;gap:0;padding:0;height:100vh;height:100dvh}
+  #phone{flex:1;min-width:0;width:auto;height:100%;max-height:none;border-radius:0;box-shadow:none}
+  #review{flex:none;width:340px;height:100%;overflow:auto;border-radius:0;margin:0;border-left:1px solid var(--line);position:relative}
+  #review .review-min{display:inline-block!important}
+  #review.min{width:64px;padding:12px 8px}
+  #review.min > :not(h3){display:none}
+  #review.min h3{font-size:0}
+  /* Sidebar: the tab pill turns into a vertical glass panel with visible labels; the mic sphere sits at its foot */
+  .stage:has(>.tabs){padding-left:232px}
+  .tabs{left:16px;right:auto;top:16px;bottom:16px;width:200px;flex-direction:column;align-items:stretch;gap:0}
+  .tabs .tabpill{flex:1;min-height:0;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 10px 160px;border-radius:30px;overflow-y:auto}
+  .tabs .tabpill::before{content:'Rebranch';display:block;font:700 22px var(--font);letter-spacing:-.01em;color:var(--accent);padding:10px 14px 18px}
+  .tabs .tabpill button{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;min-height:60px;padding:0 16px;border-radius:20px;font:600 19px var(--font)}
+  .tabs .tabpill button svg{width:26px;height:26px;flex:none}
+  .tabs .tab-mic{position:absolute;left:calc(50% - 38px);bottom:56px;width:76px;height:76px;min-height:76px}
+  .tabs .tab-mic::before{content:'Talk to me';position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 17px var(--font);color:var(--accent)}
+  .tabs [data-tip]:hover::after,.tabs .tab-mic:hover::after{content:none}
+  /* Tab screens: content column with a comfortable reading width, no reserved space for a bottom bar */
+  .stage:has(>.tabs)>.body,.stage:has(>.tabs)>.body:has(+.bottom){padding:24px max(36px,calc((100% - 960px)/2)) 48px}
+  .stage:has(>.tabs)>.bottom{padding:12px max(36px,calc((100% - 960px)/2)) 32px}
+  .stage:has(>.tabs)>.top{padding-left:max(18px,calc((100% - 996px)/2));padding-right:max(18px,calc((100% - 996px)/2))}
+  .stage:has(>.tabs) h1{font-size:40px}
+  .scan-gallery{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+  /* Task flows (player, get ready, check-in, camera, onboarding): full-bleed background, centred column */
+  .stage:not(:has(>.tabs))>.top,.stage:not(:has(>.tabs))>.ptop,.stage:not(:has(>.tabs))>.body,.stage:not(:has(>.tabs))>.bottom{padding-left:max(24px,calc((100% - 720px)/2));padding-right:max(24px,calc((100% - 720px)/2))}
+  .frame{width:min(calc(100% - 16px),720px);align-self:center}
+  .pbody .figure{max-width:480px;flex-basis:260px}
+  .pcount{width:min(26vh,220px);height:min(26vh,220px)}
+  .sheetbg{justify-content:center}
+  .sheetpanel{max-width:600px}
+  .viewer img{object-fit:contain}
+  .vm{padding-left:max(0px,calc((100% - 720px)/2));padding-right:max(0px,calc((100% - 720px)/2))}
+}
+@media (min-width:761px) and (max-height:620px){
+  .tabs .tabpill::before{display:none}
+  .tabs .tabpill{padding-bottom:128px}
+  .tabs .tab-mic{bottom:40px;width:64px;height:64px;min-height:64px;left:calc(50% - 32px)}
+  .tabs .tab-mic::before{font-size:15px;top:calc(100% + 4px)}
+}
+/* Wide: two-pane Library (list + detail), two-column Today and My plan; centred form-sheet dialogs */
+@media (min-width:1100px){
+  .split-row{flex:1;min-height:0;width:100%;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:28px;padding:24px 36px 0}
+  .split-row>.body{padding:0 4px 48px;min-height:0}
+  .split-row>.lib-pane .list{margin-top:18px}
+  .split-row>.lib-pane .lib li.on{box-shadow:inset 0 0 0 2px var(--accent),0 10px 30px rgba(20,40,50,.08)}
+  .split-row>.lib-pane .lib li.on b{color:var(--accent)}
+  .split-row>.library-detail,.split-row>.lib-empty{padding:28px 36px 48px;border-radius:30px;background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 30px rgba(20,40,50,.08);margin-bottom:24px}
+  .split-row .library-demo .figure{max-width:460px;margin:0 auto}
+  .lib-empty{justify-content:center;align-items:center;text-align:center;color:var(--soft)}
+  .lib-empty .hero-icon{margin-bottom:12px}
+  .lib-empty h2{color:var(--ink)}
+  .body.home{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);column-gap:28px;align-content:start}
+  .body.home>h1,.body.home>.home-date{grid-column:1 / -1}
+  .body.home>.home-routine{grid-column:1;align-self:start}
+  .body.home>.home-list{grid-column:2;margin-top:0}
+  .body.plan-body:has(>.mysheet){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:28px;align-content:start}
+  .body.plan-body:has(>.mysheet)>*{grid-column:1}
+  .body.plan-body:has(>.mysheet)>.titlebar{grid-column:1 / -1}
+  .body.plan-body:has(>.mysheet)>.mysheet{grid-column:2;grid-row:2 / span 6;flex-direction:column;overflow:visible;margin-top:18px;align-self:start}
+  .body.plan-body:has(>.mysheet)>.mysheet img{width:100%;height:auto}
+  .sheetbg{align-items:center}
+  .sheetpanel{border-radius:32px}
+  .sheetpanel .grab{display:none}
+}
+
+/* continuity: source crop, conflict choice, source line, current-plan step */
+.src-label{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--soft);margin:2px 0 6px}
+.src-crop{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 18px rgba(15,61,76,.08);margin-bottom:14px}
+.conflict{padding:14px 16px;margin:0 0 14px}
+.conflict b{display:block;font-size:18px;line-height:1.3}
+.conflict-opts{display:flex;gap:10px;margin-top:12px}
+.conflict-opts button{flex:1;min-height:64px;font-size:28px;font-weight:700;border-radius:18px;background:var(--paper);border:2px solid var(--line);color:var(--ink);font-family:var(--font)}
+.conflict-opts button.on{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.src-chip{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;margin:4px 0 6px;border-radius:999px;border:0;background:var(--tint);color:var(--accent);font:600 15px var(--font)}
+.src-chip.warn{background:rgba(184,56,74,.1);color:var(--stop)}
+.src-rows{width:100%;text-align:left;margin-top:20px}
+.src-rows small{display:block;font-size:14px;color:var(--soft)}
+.src-rows b{font-size:18px}
+
+/* ===== Voice membrane (2026-11-30): procedural WebGL orb (voice-orb.js) on mic, voice mode and session count ===== */
+.orbgl{position:absolute;left:50%;top:50%;width:230%;height:230%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1}
+.orb-fallback{background:radial-gradient(circle,#EBFDFE 0 30%,#B9F5F5 40%,rgba(185,245,245,0) 62%)}
+.tabs .tab-mic[data-orb],.tabs .tab-mic[data-orb].live,.tabs .tab-mic[data-orb]:hover{background:none;border:0;box-shadow:none;isolation:isolate;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none}
+.tabs .tab-mic .orbgl{width:196%;height:196%}
+.tabs .tab-mic:focus-visible{outline:3px solid #07576A;outline-offset:4px}
+.orb[data-orb]{background:none!important;animation:none!important;box-shadow:none!important;position:relative;isolation:isolate}
+.orb[data-orb] .orbgl{width:180%;height:180%}
+.pcount[data-orb]{background:none!important;box-shadow:none!important;border:0;isolation:isolate}
+.pcount[data-orb] b{color:#07576A}
+.ring.orbhost{border:0;animation:none;background:none;position:relative;isolation:isolate;color:#07576A}
+.pcount[data-orb] .orbgl,.ring.orbhost .orbgl{width:200%;height:200%}
+.ring.orbhost~*,.pname,.pbody .figure{position:relative;z-index:1}  /* text stays above the halo */
+/* voice mode on the light ground, so the aqua gradient reads the same everywhere */
+.vm{background:radial-gradient(55% 35% at 8% 6%,rgba(47,100,117,.16),transparent 72%),radial-gradient(50% 30% at 96% 30%,rgba(216,218,255,.55),transparent 72%),radial-gradient(60% 35% at 20% 96%,rgba(128,217,205,.22),transparent 72%),linear-gradient(180deg,#f2f3f5,#e9ebee);color:var(--ink)}
+.vm .vtop,.vm .hint,.vm .you{color:var(--soft)}
+.vm .status{color:#07576A}
+.vm .reply{color:var(--ink)}
+.vm .vbtn,.vm .vchoices .n{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);color:#07576A;box-shadow:0 8px 20px rgba(20,40,50,.08)}
+.vm .vbtn.off{background:#07576A;color:#fff}
+.vm .vbtn.end{background:#b3412e;color:#fff}
+.vm .vchoices .y{background:#07576A;color:#fff}
+.vm .vcard{background:rgba(255,255,255,.62);color:var(--ink)}.vm .vcard .dt{color:var(--soft)}.vm .vcard button{background:var(--tint);color:#07576A}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main id="phone" aria-live="polite"></main>
+  <input type="file" id="pick" accept="image/jpeg,image/png" multiple hidden onchange="App.picked(this.files); this.value=''">
+  <aside id="review" aria-label="Reviewer controls (not part of the app)">
+    <h3><button class="review-min" onclick="this.closest('#review').classList.toggle('min')" aria-label="Show or hide reviewer controls" style="display:none">&#8646;</button> Reviewer controls — not part of the app</h3>
+    <p id="aiSource"></p>
+    <ol id="steps"></ol>
+    <div>
+      <button onclick="App.fast()">Speed: <span id="speedLabel">normal</span></button>
+      <button onclick="App.toggleAudio()">Speech on/off</button>
+      <button onclick="App.forceUnreadable()">Next capture: unreadable</button>
+      <button onclick="App.example()">Say the example reply</button>
+      <button onclick="App.resetAll()">Reset everything</button>
+      <button onclick="App.onboard()">Show onboarding again</button>
+    </div>
+    <p>Simulated here: AI results (backend mock, fixed fictional data), the camera page detection (auto-captures after a moment), and sending to the therapist. Speech uses the browser's own speech APIs. Exercise drawings are placeholders, not clinical illustrations. <code>?ai=real</code> tries the real Firebase module (needs Eliv's project config).</p>
+    <pre id="state"></pre>
+  </aside>
+</div>
+<script src="voice-orb.js"></script>
+<script type="module">
+// ---------- AI: contract v0.2 (build/ai-contract.json) ----------
+const params = new URLSearchParams(location.search);
+const REVIEW = params.get('review') === '1';
+const REAL_AI = !(REVIEW && params.get('ai') === 'mock');
+document.getElementById('review').hidden = !REVIEW;
+let AI, aiSource;
+async function loadAI() {
+  if (REAL_AI) {
+    try { AI = await import('../../build/ai/planpocket-ai.js'); aiSource = 'build/ai/planpocket-ai.js (real Firebase AI Logic module)'; return; }
+    catch (e) { aiSource = 'AI connection unavailable'; AI = Object.fromEntries(['extractPlan','parseCheckIn','visitSummary','voiceTurn'].map(job => [job, async () => ({ok:false, route:null, error:{code:'blocked',say:'I could not connect. Please try again.'}})])); return; }
+  }
+  try { AI = await import('../../build/ai/planpocket-ai.mock.js'); aiSource = aiSource || 'build/ai/planpocket-ai.mock.js (backend mock)'; }
+  catch {
+    aiSource = 'inline copy of the mock (open via a local server to load build/ai)';
+    const r = d => ({ ok:true, route:'local-rule', ms:0, error:null, simulated:true, ...d });
+    AI = {
+      extractPlan: async () => r({ exercises:[
+        { name:'Example heel slide', sets:1, reps:5, holdSeconds:null, side:'both', notes:'', unclear:[], page:1 },
+        { name:'Example seated knee extension', sets:null, reps:null, holdSeconds:null, side:null, notes:'', unclear:['sets','reps','holdSeconds','side'], page:1 }],
+        readBack:'Simulated fictional plan.' }),
+      parseCheckIn: async () => r({ done:5, effort:'ok', pain:'none', reply:'Simulated check-in: five repetitions recorded for this fictional example.' }),
+      visitSummary: async () => r({ summary:'Simulated fictional visit note: I tried my example routine and would like to discuss the unclear instructions.', flags:['Fictional example: clarify the knee extension dose.'] })
+    };
+  }
+}
+const aiReady = loadAI(); // started once; actions that need the AI wait for it (a fast tap must not skip the consent step)
+// If the real module reports missing setup, fall back to the mock and say so in the reviewer panel.
+async function call(job, input) {
+  await aiReady;
+  // Cloud consent covers sending the sheet photo only (Eliv-approved wording). Other jobs stay on-device or simulated.
+  const cloud = ((job === 'extractPlan' && s.cloudOK === true) || (job === 'voiceTurn' && s.voiceOK === true)) && typeof AI.configurePlanPocketAI === 'function';
+  if (cloud) AI.configurePlanPocketAI({ allowCloud: true });
+  let res;
+  try { res = await AI[job](input); } finally { if (cloud) AI.configurePlanPocketAI({ allowCloud: false }); }
+  // Never replace a real sheet with fictional data: reading a sheet shows the real refusal (copyright filter, App Check, etc.).
+  // Only jobs whose cloud use is not yet consented (the therapist note) fall back to the labelled mock.
+  if (!REAL_AI && !res.ok && res.error?.code === 'blocked' && job !== 'extractPlan') {
+    const mock = await import('../../build/ai/planpocket-ai.mock.js');
+    aiSource = `real module blocked (${res.error.say || 'setup missing'}) → mock`;
+    res = await mock[job](input);
+  }
+  return res;
+}
+
+// ---------- state ----------
+const DEMO = params.get('demo') === '1';
+// Design bridge (?figma=1): loads Figma's capture toolbar so Eliv can capture any screen into Figma herself, no AI tokens.
+if (params.get('figma') === '1') { const fs = document.createElement('script'); fs.src = 'https://mcp.figma.com/mcp/html-to-design/capture.js'; fs.async = true; document.head.appendChild(fs); }
+// Tester link only (?posetest=1): feed a chosen video file to the form checker instead of the camera. Chrome/Edge desktop.
+const POSETEST = params.get('posetest') === '1';
+// Offline reopen: cache the app, the AI module and the CDN libraries it already used (sw.js).
+if ('serviceWorker' in navigator && params.get('nosw') !== '1' && (location.protocol === 'https:' || ['localhost','127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('sw.js').catch(() => {});
+let poseTestFile = null, poseTestVid = null;
+function poseTestStream() {
+  const v = poseTestVid = document.createElement('video');
+  v.src = URL.createObjectURL(poseTestFile); v.loop = true; v.muted = true; v.playsInline = true;
+  return v.play().then(() => (v.captureStream || v.mozCaptureStream).call(v));
+}
+const KEY = 'pp-app-v1';
+const SCREENS = ['current','scandetail','editexercise','addexercise','note','posture','welcome','how','mic','add','plan','library','libitem','consent','camera','pages','reading','unreadable','readback','ready','getready','exercise','saved','done','log','share','sent'];
+const NAMES = { current:'4b Is this still my plan? (source + confirm)', scandetail:'Saved sheet and exercises', editexercise:'Edit exercise', addexercise:'Add exercise', note:'Voice note: listen, review, save', posture:'Posture check (camera, on-device MediaPipe)', welcome:'0a Welcome (first run only)', how:'0b How it works', mic:'0c Can I listen? (microphone + say hello)', add:'1 Add my plan', plan:'Tab: My plan (all exercises, new sheet)', library:'Tab: Library (browse by body area)', libitem:'Library: how to do one exercise', pages:'2b Got page N: add a page or that\'s all', reading:'2c Reading your sheet', consent:'1b OK to use cloud AI (real AI only, asked once)', camera:'2 Point at the sheet', unreadable:'3 If unreadable', readback:'4 Review imported exercise gallery', ready:'5 Ready to start', getready:'6 Get ready', exercise:'7 One exercise at a time', saved:'8 Saved by itself', done:'9 All done', log:"10 Today's log", share:'11 Share with therapist', sent:'12 Sent' };
+const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+// Reconcile the old separate link with the main app; an existing personal plan wins.
+if (!REVIEW && !store.plan?.length) {
+  try {
+    const previous = JSON.parse(localStorage.getItem('pp-app-v1-demo'));
+    if (previous?.plan?.length) {
+      store.plan = previous.plan;
+      store.planRes = previous.planRes;
+      store.photos = store.photos?.length ? store.photos : previous.photos;
+      store.entries = store.entries?.length ? store.entries : previous.entries;
+      store.notes = store.notes?.length ? store.notes : previous.notes;
+    }
+  } catch {}
+}
+// Populate an empty plan without marking onboarding completed.
+// These doses match our existing FICTIONAL clinic test sheet, not a prescription.
+if (!REVIEW && !store.plan?.length) {
+  const at = (daysAgo, hour = 9) => {
+    const d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(hour, 15, 0, 0);
+    return d.toISOString();
+  };
+  const plan = [
+    { name:'Heel slides', sets:2, reps:10 },
+    { name:'Seated knee extension', sets:2, reps:12 },
+    { name:'Standing heel raises (hold a chair)', sets:1, reps:15 },
+    { name:'Sit to stand', sets:3, reps:8 }
+  ].map(e => ({ ...e, holdSeconds:null, side:null, notes:'', unclear:[], page:1 }));
+  Object.assign(store, {
+    demoSeeded:true, voiceOK:store.voiceOK === true, cloudOK:store.cloudOK === true, plan,
+    planRes:{ ok:true, route:'local-rule', simulated:true },
+    photos:store.photos?.length ? store.photos : ['test-sheets/1-clinic-printout.jpg'],
+    entries:store.entries?.length ? store.entries : [1, 2, 4, 6].flatMap((day, i) => plan.map(e => ({
+      exercise:e.name, done:e.reps, effort:i < 2 ? 'ok' : 'hard', pain:null,
+      at:at(day), sessionId:`fictional-day-${day}`, route:'local-rule', simulated:true
+    }))).concat([{ exercise:plan[0].name, done:10, effort:'ok', pain:null,
+      at:at(0), sessionId:'fictional-today', route:'local-rule', simulated:true }]),
+    notes:store.notes || []
+  });
+}
+if (!REVIEW) store.notes = (store.notes || []).filter(n => n.note !== 'The chair exercise felt easier today. Can we review my knee extension at my next visit?' || n.source === 'voice');
+const s = {
+  screen: 'add', routine: false, voiceMode: false, vmOpen: false, voiceOK: store.voiceOK === true, vm: { phase: 'idle', said: '', reply: '', card: null, muted: false, confirm: null, consent: false }, onboarded: store.onboarded === true, micOK: null, cloudOK: store.cloudOK === true, pages: [], libArea: 'All', libItem: null, photos: store.photos || [], notes: store.notes || [], viewing: null, afterConsent: null, inc: { did: true, felt: true, notes: true }, plan: store.plan || null, planRes: store.planRes || null, entries: store.entries || [],
+  card: 0, asking: null, heard: '', found: false, notice: '', noteDraft:'', noteFrom:'log',
+  reviewing:false, reviewBackup:null, reviewRemoved:null, reviewFilter:'all', editDraft:null, editNew:false, editField:null,
+  activeScanId:store.activeScanId || null, source:store.source || null, planCheck:store.planCheck || null, currentFrom:'ready', reviewIsNew:false, savingReview:false, planView:'exercises', scans:[], openedScan:null, scanPage:null, scanError:'',
+  idx: 0, rep: 0, side: 1, holdLeft: 0, paused: false, sheet: false, count: 3,
+  check: null, checkRes: null, summaryRes: null, listening: false, audio: true, speed: 1, forceUnreadable: false
+};
+let timer = null, recog = null, stream = null, wake = null, expect = null, autoNext = null;
+let feedbackTimer = null, feedbackRemaining = 0, feedbackStarted = 0;
+const feedbackPauses = new Set();
+function clearReviewFeedbackTimer() {
+  clearTimeout(feedbackTimer); feedbackTimer = null; feedbackRemaining = 0; feedbackPauses.clear();
+}
+function scheduleReviewFeedback() {
+  if (!s.reviewRemoved || s.screen !== 'readback' || feedbackPauses.size || feedbackTimer !== null) return;
+  feedbackStarted = performance.now();
+  feedbackTimer = setTimeout(() => {
+    feedbackTimer = null; feedbackRemaining = 0; s.reviewRemoved = null; render();
+  }, Math.max(0,feedbackRemaining));
+}
+function pauseReviewFeedback(reason) {
+  if (feedbackTimer !== null) {
+    feedbackRemaining = Math.max(0,feedbackRemaining - (performance.now() - feedbackStarted));
+    clearTimeout(feedbackTimer); feedbackTimer = null;
+  }
+  feedbackPauses.add(reason);
+}
+function resumeReviewFeedback(reason) { const wasPaused = feedbackPauses.delete(reason); if (feedbackRemaining > 0 || wasPaused) scheduleReviewFeedback(); }
+function startReviewFeedbackTimer() {
+  clearReviewFeedbackTimer(); feedbackRemaining = 4000;
+  if (document.hidden) feedbackPauses.add('hidden');
+  const box = document.querySelector('.review-feedback');
+  if (box?.contains(document.activeElement)) feedbackPauses.add('focus');
+  if (matchMedia('(hover: hover)').matches && box?.matches(':hover')) feedbackPauses.add('hover');
+  scheduleReviewFeedback();
+}
+function resultMeta(r) { return r ? { route:r.route, simulated:r.simulated, ok:r.ok } : null; }
+if (store.reviewDraft?.plan) {
+  s.reviewBackup = {plan:s.plan, photos:s.photos, planRes:s.planRes,activeScanId:s.activeScanId};
+  Object.assign(s, store.reviewDraft); s.reviewing = true;
+}
+function persist() {
+  const saved = s.reviewing && s.reviewBackup ? s.reviewBackup : s;
+  try { localStorage.setItem(KEY, JSON.stringify({ demoSeeded: DEMO, voiceOK:s.voiceOK === true, onboarded:s.onboarded === true, cloudOK:s.cloudOK === true, activeScanId:saved.activeScanId, photos:saved.photos, notes:s.notes, plan:saved.plan, planRes:resultMeta(saved.planRes), entries:s.entries, source:s.source || null, planCheck:s.planCheck || null, reviewDraft:s.reviewing ? {plan:s.plan, photos:s.photos, planRes:resultMeta(s.planRes),reviewIsNew:s.reviewIsNew} : null })); return true; } catch { return false; }
+}
+
+// Scan history uses IndexedDB; settings/localStorage retain only the current plan.
+let scanDbPromise;
+function scanDb() {
+  if (!scanDbPromise) scanDbPromise = new Promise((resolve,reject) => {
+    const req = indexedDB.open('planpocket-sheet-history',1);
+    req.onupgradeneeded = () => { req.result.createObjectStore('headers',{keyPath:'id'}); req.result.createObjectStore('contents',{keyPath:'id'}); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error('Sheet storage is busy.'));
+  });
+  return scanDbPromise;
+}
+async function scanRead(storeName,id) {
+  const db = await scanDb();
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction(storeName,'readonly'), req = id ? tx.objectStore(storeName).get(id) : tx.objectStore(storeName).getAll();
+    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+  });
+}
+async function scanPreview(photo) {
+  if (!photo) return null;
+  try {
+    const bmp = await createImageBitmap(await (await fetch(photo)).blob());
+    const scale = Math.min(1,220 / Math.max(bmp.width,bmp.height));
+    const canvas = document.createElement('canvas'); canvas.width = Math.max(1,Math.round(bmp.width*scale)); canvas.height = Math.max(1,Math.round(bmp.height*scale));
+    canvas.getContext('2d').drawImage(bmp,0,0,canvas.width,canvas.height); bmp.close();
+    return canvas.toDataURL('image/jpeg',.7);
+  } catch { return null; }
+}
+async function saveScanRecord(plan,photos,result,id,legacy=false) {
+  const db = await scanDb(), existing = id ? await scanRead('headers',id) : null;
+  const recordId = existing?.id || crypto.randomUUID(), now = new Date().toISOString();
+  const header = {id:recordId,savedAt:existing?.savedAt || now,scannedAt:existing ? existing.scannedAt : legacy ? null : now,updatedAt:now,pages:photos.length,exercises:plan.length,preview:await scanPreview(photos[0])};
+  const content = {id:recordId,plan:structuredClone(plan),photos:[...photos],planRes:resultMeta(result)};
+  await new Promise((resolve,reject) => {
+    const tx = db.transaction(['headers','contents'],'readwrite');
+    tx.objectStore('headers').put(header); tx.objectStore('contents').put(content);
+    tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error || new Error('Sheet was not saved.'));
+  });
+  s.scans = [header,...s.scans.filter(x => x.id !== recordId)].sort((a,b)=>b.savedAt.localeCompare(a.savedAt));
+  return recordId;
+}
+async function loadScanHistory() {
+  try {
+    s.scans = (await scanRead('headers')).sort((a,b)=>b.savedAt.localeCompare(a.savedAt));
+    const saved = s.reviewing ? s.reviewBackup : s;
+    if (saved.plan?.length && saved.photos?.length) {
+      const current = s.scans.find(x=>x.id === saved.activeScanId);
+      const id = await saveScanRecord(saved.plan,saved.photos || [],saved.planRes,current?.id || null,!current);
+      s.activeScanId = id; if (s.reviewBackup) s.reviewBackup.activeScanId = id;
+    }
+  } catch { s.scanError = 'Saved sheets could not be opened. Please try again.'; }
+}
+const scanDate = record => record.scannedAt ? new Date(record.scannedAt).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'}) : 'My first sheet';
+
+// ---------- exercise library ----------
+// Example set from the demo shortlist (heel slide, seated knee extension, sit-to-stand, quad set, supported heel raise).
+// Plain wording written for this prototype, not copied from any leaflet. Not clinician-reviewed. NEVER carries a dose:
+// how many / how long / which side always comes from the person's own sheet.
+const LIB = [
+  { id:'heel-slide', name:'Heel slide', area:'Knee', fig:'heel', capabilities:{formCheck:'heel-slide'}, match:/heel\s*slides?\b/i,
+    steps:['Lie on your back with your legs straight.', 'Slowly slide one heel towards you, bending the knee.', 'Slide it back down until the leg is straight.', 'Move gently and stay within comfort.'] },
+  { id:'knee-extension', name:'Seated knee extension', area:'Knee', fig:'seated', capabilities:{formCheck:'seated-knee-extension'}, match:/(seated|sitting|chair)\s*knee\s*extension|long\s*arc\s*quad/i,
+    steps:['Sit tall on a firm chair, feet on the floor.', 'Slowly straighten one knee.', 'Hold briefly at the top.', 'Lower the foot slowly back down.'] },
+  { id:'sit-to-stand', name:'Sit to stand', area:'Hip', fig:'sts', capabilities:{formCheck:'sit-to-stand'}, match:/sit\s*(to|-)\s*stand|chair\s*stand/i,
+    steps:['Sit near the front of a firm chair, feet flat.', 'Lean forward a little.', 'Stand up, using your arms if you need to.', 'Sit back down slowly.'] },
+  { id:'quad-set', name:'Thigh tighten (quad set)', area:'Knee', fig:'quad', capabilities:{formCheck:'quad-set'}, match:/quad(riceps)?\s*set|static\s*quad|thigh\s*tighten/i,
+    steps:['Sit or lie with your legs straight.', 'Tighten the muscle on the front of your thigh.', 'Press the back of your knee down gently.', 'Hold, then relax.'] },
+  { id:'heel-raise', name:'Heel raise, holding on', area:'Ankle', fig:'raise', capabilities:{formCheck:'heel-raise'}, match:/heel\s*raise|calf\s*raise|rise.*toes/i,
+    steps:['Stand holding a chair or worktop.', 'Rise up onto your toes.', 'Lower your heels slowly.', 'Keep holding on the whole time.'] }
+];
+const AREAS = ['All', 'Knee', 'Hip', 'Ankle'];
+const libFor = name => LIB.find(l => l.match.test(name || ''));
+const planFor = l => (s.plan || []).find(e => l.match.test(e.name));
+const FORM_CHECK_MODES = new Set(['seated-knee-extension','heel-slide','sit-to-stand','quad-set','heel-raise']);
+function formCheckCapability(exercise) {
+  const l = typeof exercise === 'string' ? (LIB.find(x => x.id === exercise) || libFor(exercise)) : libFor(exercise?.name);
+  const mode = l?.capabilities?.formCheck;
+  return FORM_CHECK_MODES.has(mode) ? {exercise:l,mode} : null;
+}
+function formCheckControl(exercise, compact = false) {
+  const capability = formCheckCapability(exercise);
+  if (!capability) return '';
+  const name = typeof exercise === 'string' ? capability.exercise.name : exercise.name;
+  if (compact === 'icon') return `<button class="ibtn" data-form-check="${capability.mode}" onclick="App.pose(${esc(JSON.stringify(name))})" aria-label="Check my form"><span>${ico('cam', 28)}</span>Form</button>`;
+  return `<button class="${compact ? 'link' : 'library-camera'}" data-form-check="${capability.mode}" onclick="App.pose(${esc(JSON.stringify(name))})">${ico('cam',compact ? 20 : 24)}<span>Check my form</span>${compact ? '' : `<span class="arrow" aria-hidden="true">${ico('back',18).replace('<svg ', '<svg style="transform:rotate(180deg)" ')}</span>`}</button>`;
+}
+
+// ---------- helpers ----------
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const ico = (n, z = 26) => {
+  const p = {
+    cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    x:'<path d="M6 6l12 12M18 6 6 18"/>',
+    edit:'<path d="M4 20h4L19 9l-4-4L4 16z" stroke-width="2.2"/><path d="M13.5 6.5l4 4" stroke-width="2.2"/>',
+    play:'<path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/>',
+    next:'<path d="M6 5l9 7-9 7z" fill="currentColor" stroke="none"/><path d="M18 5v14" stroke-width="2.6"/>',
+    pause:'<path d="M8 5v14M16 5v14" stroke-width="3.2"/>',
+    check:'<path d="M5 12.5l4.5 4.5L19 7" stroke-width="2.8"/>',
+    spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
+    lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    hand:'<path d="M12 3v9M8 6v7M16 6v7M5 10v4a7 7 0 0 0 14 0v-4"/>',
+    send:'<path d="M4 12l16-8-6 16-3-7z"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 15l2 2 4-4"/>',
+    photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+    plus:'<path d="M12 5v14M5 12h14" stroke-width="2.6"/>',
+    note:'<path d="M5 4h14v12l-4 4H5z"/><path d="M9 9h6M9 13h4"/>',
+    book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6"/>',
+    back:'<path d="M15 5l-7 7 7 7" stroke-width="2.6"/>',
+    wave:'<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" stroke-width="2.4"/>',
+    micoff:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 12 4.9M12 18v3M3 3l18 18"/>',
+    sheet:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>'
+  }[n];
+  return `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+};
+function chip(res) {
+  if (!res) return '';
+  if (!res.ok) return '<span class="chip sim" data-route="none">Not completed</span>';
+  if (res.simulated) return REVIEW ? `<span class="chip sim" data-route="${res.route}">Simulated</span>` : '';
+  const label = res.route === 'cloud' ? 'Cloud' : res.route === 'on-device' ? 'On device' : 'On this phone';
+  return `<span class="chip ${res.route === 'cloud' ? 'cloud' : ''}" data-route="${res.route}">${label}</span>`;
+}
+function dose(e) {
+  if (!e) return '';
+  if (e.reps == null && e.holdSeconds == null) return '';
+  const p = [];
+  if (e.sets > 1) p.push(`${e.sets} sets`);
+  if (e.reps) p.push(`${e.reps} times`);
+  if (e.holdSeconds) p.push(`hold ${e.holdSeconds} seconds`);
+  if (e.side === 'both') p.push('each side'); else if (e.side) p.push(`${e.side} side`);
+  return p.join(', ');
+}
+const playable = () => (s.plan || []).filter(e => !e.askTherapist && (e.reps || e.holdSeconds));
+const ex = () => playable()[s.idx];
+const nextPendingIndex = () => playable().findIndex((e, i) => i > s.idx && (s.redo || !doneToday(e)));
+const nextPendingExercise = () => playable()[nextPendingIndex()];
+const today = () => new Date().toDateString();
+const todays = () => s.entries.filter(e => new Date(e.at).toDateString() === today());
+const tick = ms => ms / s.speed;
+function clear() { clearInterval(timer); clearTimeout(timer); timer = null; clearTimeout(autoNext); autoNext = null; }
+
+// Moving demo figures (our own drawings, not clinical illustrations): start -> end -> start, slowly.
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// One animation loop for all demo figures: start -> end -> start with easing (works the same in Safari and Chrome).
+const ease = x => (1 - Math.cos(Math.PI * x)) / 2;
+function figLoop(ts) {
+  for (const el of document.querySelectorAll('#phone svg.figure [data-dur]')) {
+    const dur = +el.dataset.dur * 1000, ph = (ts % dur) / dur, k = ease(ph < .5 ? ph * 2 : (1 - ph) * 2);
+    if (el.dataset.a) { const A = el.dataset.a.match(/-?[\d.]+/g).map(Number), B = el.dataset.b.match(/-?[\d.]+/g).map(Number); let i = 0; el.setAttribute('d', el.dataset.a.replace(/-?[\d.]+/g, () => { const v = A[i] + (B[i] - A[i]) * k; i++; return v.toFixed(1); })); }
+    else if (el.dataset.pos) { const [x1, y1, x2, y2] = el.dataset.pos.split(' ').map(Number); el.setAttribute('cx', (x1 + (x2 - x1) * k).toFixed(1)); el.setAttribute('cy', (y1 + (y2 - y1) * k).toFixed(1)); }
+    else if (el.dataset.lift) el.setAttribute('transform', `translate(0 ${(-el.dataset.lift * k).toFixed(1)})`);
+  }
+  requestAnimationFrame(figLoop);
+}
+if (!REDUCED) requestAnimationFrame(figLoop);
+function figure(e, animate = false) {
+  const L = typeof e === 'string' ? LIB.find(l => l.id === e) : libFor(e?.name);
+  if (!L) return '';  // never draw the wrong exercise
+  const k = L.fig, move = animate && !REDUCED;
+  const D = 'stroke="currentColor" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const H = (x, y) => `<circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="currentColor" stroke-width="4"/>`;
+  const floor = y => `<line x1="20" y1="${y}" x2="340" y2="${y}" stroke="currentColor" stroke-opacity=".22" stroke-width="3"/>`;
+  const path = (a, b, dur = 3.2) => `<path d="${a}" ${D} ${move ? `data-a="${a}" data-b="${b}" data-dur="${dur}"` : ''}/>`;
+  const art = {
+    heel: ['Lying on your back, sliding one heel towards you and back',
+      `${floor(140)}${H(60, 112)}<path d="M78 118 L188 122" ${D}/>${path('M188 122 L243 126 L298 130', 'M188 122 L232 78 L256 132')}`],
+    seated: ['Sitting on a chair, straightening one knee and lowering it',
+      `${floor(150)}<path d="M120 150V96h70" stroke="currentColor" stroke-opacity=".22" stroke-width="6" fill="none"/><path d="M120 96V40" stroke="currentColor" stroke-opacity=".22" stroke-width="6"/>${H(150, 26)}<path d="M150 42 L146 88 L200 90" ${D}/>${path('M200 90 L204 146', 'M200 90 L270 84')}`],
+    sts: ['Sitting, then standing up from a firm chair, then sitting down',
+      `${floor(150)}<path d="M100 150V100h62M100 100V44" stroke="currentColor" stroke-opacity=".22" stroke-width="6" fill="none"/><circle cx="150" cy="36" r="15" fill="#fff" stroke="currentColor" stroke-width="4" ${move ? 'data-pos="150 36 200 8" data-dur="3.6"' : ''}/>${path('M150 52 L148 98 L200 100 L202 148', 'M200 24 L200 88 L201 118 L202 148', 3.6)}`],
+    quad: ['Lying with legs straight, tightening the thigh and pressing the knee down',
+      `${floor(140)}${H(60, 112)}<ellipse cx="246" cy="132" rx="20" ry="7" fill="currentColor" fill-opacity=".25"/>${path('M78 118 L190 116 L300 126', 'M78 118 L190 124 L300 126', 2.4)}`],
+    raise: ['Standing, holding a chair, rising onto the toes and lowering',
+      `${floor(150)}<path d="M80 150V62M56 102h56" stroke="currentColor" stroke-opacity=".22" stroke-width="6" fill="none"/><g ${move ? 'data-lift="14" data-dur="2.8"' : ''}>${H(196, 24)}<path d="M196 40 L196 98 L188 136 M196 98 L206 136" ${D}/><path d="M196 54 L112 70" ${D}/></g>${path('M188 136 L196 146 M206 136 L214 146', 'M188 122 L198 146 M206 122 L216 146', 2.8)}`]
+  }[k];
+  return `<svg class="figure" viewBox="0 0 360 160" role="img" aria-label="${art[0]}">${art[1]}</svg>`;
+}
+function top(label, { close = false, stop = false, back = false, tabbed = false } = {}) {
+  if (tabbed && !back && !label) return '<div class="top bare"></div>';
+  const left = back ? `<button class="round" onclick="App.tab('library')" aria-label="Back to the library">${ico('back',24)}</button>` : stop ? `<button class="round stop" onclick="App.openSheet()" aria-label="Stop or pause">${ico('x', 24)}</button>`
+    : close ? `<button class="round" onclick="App.home()" aria-label="Close">${ico('x', 24)}</button>` : '<span style="width:52px"></span>';
+  return `<div class="top">${left}<div class="t">${label}</div>${tabbed ? '<span style="width:52px"></span>' : `<button class="round voice ${s.voiceMode ? 'live' : ''}" onclick="App.voice()" aria-label="${s.voiceMode ? 'Voice mode is on' : 'Talk to Rebranch'}">${ico('wave', 24)}</button>`}</div>`;
+}
+function ptop() {
+  const n = playable().length, i = Math.min(s.idx + 1, n);
+  return `<div class="ptop"><button class="round" onclick="App.openSheet()" aria-label="Pause, skip or finish">${ico('x', 24)}</button><div class="pprog"><span>${i} of ${n}</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${i}"><i style="width:${n ? i / n * 100 : 0}%"></i></div></div></div>`;
+}
+function sessionActions() {
+  return '<div class="session-actions"><button class="cta second" onclick="App.skipEx()">Skip exercise</button><button class="cta second" onclick="App.finish()">Exit routine</button></div>';
+}
+function planHead() {
+  const has = (s.plan || []).length;
+  return `<div class="titlebar"><h1>My plan</h1><div class="hacts">${has ? `<button class="round" onclick="App.reviewPlan()" aria-label="Edit plan">${ico('edit', 22)}</button>` : ''}<button class="round" onclick="App.capture()" aria-label="Scan a new sheet">${ico('cam', 22)}</button></div></div>`;
+}
+function planTabs() {
+  return `<div class="review-tools" role="group" aria-label="My plan view"><button class="${s.planView === 'exercises' ? 'on' : ''}" aria-pressed="${s.planView === 'exercises'}" onclick="App.planTab('exercises')">Exercises</button><button class="${s.planView === 'sheets' ? 'on' : ''}" aria-pressed="${s.planView === 'sheets'}" onclick="App.planTab('sheets')">Sheets (${s.scans.length})</button></div>`;
+}
+const WIDE = window.matchMedia('(min-width:1100px)');
+WIDE.addEventListener?.('change', () => { if (window.App?._ready) render(); });
+const TABS = [['today', 'Today', 'sun'], ['plan', 'My plan', 'sheet'], ['library', 'Library', 'book'], ['log', 'My log', 'cal']];
+function tabs(active) {
+  const mic = `<button class="tab-mic ${s.voiceMode ? 'live' : ''}" data-orb="mic" onclick="App.voice()" aria-label="${s.voiceMode ? 'Voice is on. Talk to Rebranch' : 'Talk to Rebranch'}"></button>`;
+  return `<nav class="tabs" aria-label="Main"><div class="tabpill">${TABS.map(t => tabBtn(t, active)).join('')}</div>${mic}</nav>`;
+}
+function tabBtn([k, label, i], active) {
+  return [[k, label, i]].map(([k, label, i]) => `<button class="${k === active ? 'on' : ''}" onclick="App.tab('${k}')" data-tip="${label}" ${k === active ? 'aria-current="page"' : ''}>${ico(i, 28)}${label}</button>`).join('');
+}
+const todaysNotes = () => s.notes.filter(n => new Date(n.at).toDateString() === today());
+const shared = () => [
+  ...(s.inc.did || s.inc.felt ? todays().map(x => ({ at: x.at, ...(s.inc.did ? { exercise: x.exercise, done: x.done, estimated:x.countEstimated ?? true, countSource:x.source || null } : {}), ...(s.inc.felt ? { effort: x.effort, pain: x.pain } : {}) })) : []),
+  ...(s.inc.notes ? todaysNotes().map(n => ({ at: n.at, note: n.note, reportedBy: 'patient' })) : [])
+];
+// Assemble only the selected saved fields. No cloud call or generated patient story.
+function visitNote() {
+  const sessions = shared();
+  if (!sessions.length) return { ok:false, error:{ say:'There are no entries to share today.' } };
+  const lines = sessions.map(x => {
+    if (x.note != null) return `My note: ${x.note}`;
+    const parts = [];
+    if (x.exercise) parts.push(`${x.exercise}${x.done != null ? `: ${x.done} ${x.countSource==='camera'?'estimated by camera':x.countSource==='user-confirmed'?'confirmed by me':'recorded'}` : ': count not recorded'}`);
+    if (x.effort) parts.push(({easy:'felt easy',ok:'felt fine',hard:'felt hard'})[x.effort] || '');
+    if (x.pain) parts.push(({none:'reported no pain',some:'reported some pain',stop:'stopped because of pain'})[x.pain] || '');
+    return parts.filter(Boolean).join(' · ');
+  }).filter(Boolean);
+  if (!lines.length) return { ok:false, error:{ say:'There are no selected details to share today.' } };
+  return { ok:true, route:'local-rule', simulated:false, summary:`My exercise log — ${new Date().toLocaleDateString([], {day:'numeric',month:'long',year:'numeric'})}\n\n${lines.join('\n\n')}`, flags:[] };
+}
+const pageImg = p => p ? `<img src="${p.url}" alt="Page">` : `<div class="ph">${ico('sheet', 34)}</div>`;
+const doneToday = e => todays().some(x => x.exercise === e.name);
+const allDoneToday = () => playable().length > 0 && playable().every(doneToday);
+function voice() {
+  if (!s.voiceMode) return '';
+  const hint = MIC_HELP[s.micError] || '';
+  return `<div class="say"><button class="mic ${s.listening ? 'on' : 'tap'}" onclick="App.listen()" aria-label="${s.listening ? 'Listening' : 'Talk'}">${s.listening ? '<span class="bars"><i></i><i></i><i></i></span> Listening' : `${ico('mic', 22)} Tap to talk`}</button>${hint ? `<div class="voicehint">${hint}</div>` : ''}</div>`;
+}
+
+// ---------- posture check: MediaPipe Pose Landmarker, runs on this phone (no video leaves it) ----------
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const POSE_MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+let poseLm = null, handLm = null, faceLm = null, poseRAF = null, poseStream = null, poseLastT = -1, poseFrame = 0, lastHands = [], lastFace = null;
+async function loadPose() {
+  if (poseLm) return poseLm;
+  const V = await import(`${MP}/vision_bundle.mjs`);
+  const fs = await V.FilesetResolver.forVisionTasks(`${MP}/wasm`);
+  const o = d => ({ baseOptions: { modelAssetPath: POSE_MODEL, delegate: d }, runningMode: 'VIDEO', numPoses: 1 });
+  try { poseLm = await V.PoseLandmarker.createFromOptions(fs, o('GPU')); } catch { poseLm = await V.PoseLandmarker.createFromOptions(fs, o('CPU')); }
+  // Hands (21 points each, both hands) and face (478 points) load in the background; failures leave body tracking intact.
+  const make = async (Cls, model, extra) => { for (const d of ['GPU','CPU']) { try { return await Cls.createFromOptions(fs, { baseOptions: { modelAssetPath: model, delegate: d }, runningMode: 'VIDEO', ...extra }); } catch {} } return null; };
+  make(V.HandLandmarker, HAND_MODEL, { numHands: 2 }).then(x => handLm = x);
+  make(V.FaceLandmarker, FACE_MODEL, { numFaces: 1 }).then(x => faceLm = x);
+  return poseLm;
+}
+const angleAt = (a, b, c) => { const v1 = [a.x - b.x, a.y - b.y], v2 = [c.x - b.x, c.y - b.y]; const d = Math.hypot(...v1) * Math.hypot(...v2); return d ? Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / d))) * 180 / Math.PI : null; };
+// Shared camera, confidence/calibration gates and cycle counter. Thresholds detect
+// visible movement relative to the starting position; they are NOT clinical targets.
+const POSE_MODES = {
+  'seated-knee-extension': {setup:'Sit with your foot down. Put the camera on the side of the leg you are using. Show your shoulder, hip, knee and foot.',move:'Straighten your knee, then lower your foot.',back:'Lower your foot back to the starting position.'},
+  'heel-slide': {setup:'Lie with your leg straight. Place the phone to your side, showing your whole leg.',move:'Slide your heel towards you, then back.',back:'Slide your heel back to the starting position.'},
+  'sit-to-stand': {setup:'Sit on your chair. Place the phone to your side, showing your shoulder, hip and feet.',move:'Stand up, then sit back down slowly.',back:'Sit back down slowly.'},
+  'heel-raise': {setup:'Stand holding your support, heels down. Place the phone to your side, showing your shoulder and whole foot.',move:'Raise your heels, then lower them slowly.',back:'Lower your heels back down.'},
+  'quad-set': {setup:'Show your straight leg from the side. The camera cannot detect thigh tension; confirm reps yourself.',move:'Tighten your thigh, then relax. Confirm each rep yourself.'}
+};
+function newPose(name, mode, from) {
+  return {exercise:name,mode,from,reps:0,phase:'setup',angle:null,tracking:false,msg:'Loading the camera…'};
+}
+function resetPoseTracking(P, msg) {
+  Object.assign(P,{phase:'setup',tracking:false,angle:null,base:null,sample:null,pending:null,side:null,lastFrame:null,status:'Position',msg});
+}
+function poseStep(lm, now = performance.now(), aspect = 1) {
+  const P = s.pose; if (!P || !POSE_MODES[P.mode]) return;
+  const cfg = POSE_MODES[P.mode], manual = P.mode === 'quad-set';
+  if (!lm || document.hidden || (P.lastFrame != null && now-P.lastFrame > 600)) {
+    resetPoseTracking(P, 'Tracking paused. '+cfg.setup); if (!lm || document.hidden) return;
+  }
+  // Image coordinates need the camera aspect ratio to preserve angles/distances.
+  const pt = i => lm[i] && {x:lm[i].x*aspect,y:lm[i].y};
+  const visible = i => lm[i] && Number.isFinite(lm[i].x) && Number.isFinite(lm[i].y) && lm[i].x > .01 && lm[i].x < .99 && lm[i].y > .01 && lm[i].y < .99 && (lm[i].visibility ?? 0) >= .65 && (lm[i].presence ?? 1) >= .65;
+  const foot = P.mode === 'heel-raise', torso = ['seated-knee-extension','sit-to-stand','heel-raise'].includes(P.mode);
+  const indices = side => (side === 'left' ? [23,25,27] : [24,26,28]).concat(torso ? [side === 'left' ? 11 : 12] : [],foot ? (side === 'left' ? [29,31] : [30,32]) : []);
+  if (!P.side) {
+    const candidates = ['left','right'].filter(side => indices(side).every(visible));
+    candidates.sort((a,b)=>Math.min(...indices(b).map(i=>lm[i].visibility))-Math.min(...indices(a).map(i=>lm[i].visibility)));
+    P.side = candidates[0] || null;
+  }
+  if (!P.side || !indices(P.side).every(visible)) {
+    const upper = [0,11,12].some(visible) || P.seen?.face || P.seen?.hands;
+    resetPoseTracking(P, upper ? 'I can see your upper body. Step back so your legs and feet are in view.' : 'Move into view. '+cfg.setup); return;
+  }
+  const ids = indices(P.side), [h,k,a] = ids.map(pt), shoulder = torso ? pt(ids[3]) : null;
+  const distance = (u,v) => Math.hypot(u.x-v.x,u.y-v.y), thigh = distance(h,k), shin = distance(k,a), scale = thigh+shin;
+  const angle = angleAt(h,k,a);
+  if (angle == null || thigh < .035 || shin < .035 || !Number.isFinite(scale)) { resetPoseTracking(P,'Move into view. '+cfg.setup); return; }
+  const heel = foot ? pt(P.side === 'left' ? 29 : 30) : null, toe = foot ? pt(P.side === 'left' ? 31 : 32) : null;
+  const footLength = foot ? distance(heel,toe) : 1;
+  if (foot && footLength < .035) { resetPoseTracking(P,'Show your whole foot from the side.'); return; }
+  P.angle=angle; P.tracking=true; P.lastFrame=now;
+  const frame = {angle,hipY:h.y,hipX:h.x,ankleY:a.y,ankleX:a.x,scale,thigh,shin,reach:distance(h,a)/scale,lift:foot ? (toe.y-heel.y)/footLength : 0,footLength};
+  const upright = !torso || (h.y-shoulder.y > .15*scale && Math.abs(h.x-shoulder.x)<scale*.65);
+  const horizontal = Math.abs(h.y-a.y)<scale*.35;
+  const setupOK = P.mode === 'seated-knee-extension' || P.mode === 'sit-to-stand' ? angle<135 && upright : P.mode === 'heel-raise' ? angle>145 && upright && Math.abs(frame.lift)<.25 : angle>145 && horizontal;
+  if (!P.base) {
+    P.status='Position'; P.msg=cfg.setup;
+    if (!setupOK) {P.sample=null;return;}
+    const q=P.sample;
+    if (!q || Math.abs(q.angle-angle)>5 || distance({x:q.hipX,y:q.hipY},h)>scale*.035 || Math.abs(q.lift-frame.lift)>.08) P.sample={...frame,since:now};
+    else if(now-q.since>=800) {P.base={...frame};P.phase='start';P.status=manual?'Visible':'Ready';P.msg=cfg.move;}
+    else P.msg='Hold your starting position for a moment.';
+    return;
+  }
+  const B=P.base;
+  // Reject large view/scale changes and out-of-plane foreshortening; reacquire
+  // a stable start instead of finishing a cycle across a tracking discontinuity.
+  if (Math.abs(scale/B.scale-1)>.22 || Math.abs(thigh/B.thigh-1)>.3 || Math.abs(shin/B.shin-1)>.3 || (foot && Math.abs(footLength/B.footLength-1)>.25)) {resetPoseTracking(P,'Position changed. '+cfg.setup);return;}
+  if (manual) {P.status='Visible';P.msg=cfg.move;return;}
+  const hipShift=distance({x:B.hipX,y:B.hipY},h)/B.scale, hipRise=(B.hipY-h.y)/B.scale;
+  let moved=false,returned=false,valid=true;
+  switch(P.mode) {
+    case 'seated-knee-extension': valid=upright && hipShift<.12; moved=angle-B.angle>=25;returned=Math.abs(angle-B.angle)<10;break;
+    case 'heel-slide': valid=hipShift<.12; moved=B.angle-angle>=25 && B.reach-frame.reach>.08;returned=Math.abs(angle-B.angle)<10 && Math.abs(B.reach-frame.reach)<.04;break;
+    case 'sit-to-stand': valid=upright && Math.abs(h.x-B.hipX)<B.scale*.5 && distance(a,{x:B.ankleX,y:B.ankleY})<B.scale*.12; moved=angle-B.angle>=25 && hipRise>.18;returned=Math.abs(angle-B.angle)<12 && Math.abs(hipRise)<.07;break;
+    case 'heel-raise': valid=upright && Math.abs(angle-B.angle)<18 && Math.abs(h.x-B.hipX)<B.scale*.12; moved=frame.lift-B.lift>.22 && hipRise>.025;returned=Math.abs(frame.lift-B.lift)<.09 && Math.abs(hipRise)<.025;break;
+  }
+  if (!valid) {resetPoseTracking(P,'Tracking paused. '+cfg.setup);return;}
+  const target=P.phase==='start' ? (moved?'away':null) : (returned?'start':null);
+  if (!target) {P.pending=null;P.status=P.phase==='away'?'Return':'Ready';return;}
+  if (P.pending?.target!==target) P.pending={target,since:now};
+  if(now-P.pending.since<200)return;
+  P.pending=null;
+  if(target==='away') {P.phase='away';P.cycleStart=now;P.status='Return';P.msg=cfg.back;}
+  else if(now-P.cycleStart>=600) {P.phase='start';P.reps++;P.status='Ready';P.msg=`${P.reps} counted. ${cfg.move}`;speak(String(P.reps),null,true);}
+}
+function poseHud(P) {
+  const seen = P.seen || {}, parts = [seen.body && 'body', seen.hands && (seen.hands > 1 ? 'hands' : 'hand'), seen.face && 'face'].filter(Boolean);
+  const ok = parts.length > 0;
+  return `<span class="trk ${ok ? 'ok' : ''}"><i></i>${esc(ok ? 'I see your ' + parts.join(', ') : 'Get in view')}</span><div class="pcnt"><b>${P.reps || 0}</b><span>${P.mode === 'quad-set' ? 'reps · by you' : 'reps · estimate'}</span></div>`;
+}
+function refreshPoseUI() {
+  const P=s.pose;if(!P)return;
+  const hud=document.querySelector('.pose-hud');if(hud)hud.innerHTML=poseHud(P);
+  const msg=document.querySelector('.pose-msg');if(msg && msg.textContent!==P.msg)msg.textContent=P.msg;
+  const done=document.querySelector('[data-pose-done]');if(done)done.textContent=P.reps?`Done · save ${P.reps}`:'Done';
+}
+function drawPose(lm, hands = [], face = null) {
+  const c = document.getElementById('posecanvas'), v = document.getElementById('posecam'); if (!c || !v) return;
+  c.width = v.videoWidth || 640; c.height = v.videoHeight || 480; const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  const at = p => [p.x * c.width, p.y * c.height];
+  if (face) { g.fillStyle = 'rgba(255,255,255,.55)'; for (const p of face) { g.beginPath(); g.arc(...at(p), 1.6, 0, Math.PI * 2); g.fill(); } }
+  const HC = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+  for (const h of hands) {
+    g.strokeStyle = '#f2b8c6'; g.lineWidth = 4; g.lineCap = 'round';
+    for (const [a, b] of HC) { g.beginPath(); g.moveTo(...at(h[a])); g.lineTo(...at(h[b])); g.stroke(); }
+    g.fillStyle = '#fff'; for (const p of h) { g.beginPath(); g.arc(...at(p), 4, 0, Math.PI * 2); g.fill(); }
+  }
+  if (!lm) return;
+  const pt = i => at(lm[i]);
+  const visible=i=>lm[i] && (lm[i].visibility ?? 0)>=.65;
+  g.lineWidth = 8; g.lineCap = 'round';
+  for (const [a, b] of [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[28,30],[29,31],[30,32]]) {
+    if(!visible(a)||!visible(b))continue;
+    const leg = (s.pose.side === 'left' && [23, 25, 27].includes(a) && [25, 27].includes(b)) || (s.pose.side === 'right' && [24, 26, 28].includes(a) && [26, 28].includes(b));
+    g.strokeStyle = leg && s.pose.tracking ? '#a8d4eb' : 'rgba(255,255,255,.65)';
+    g.beginPath(); g.moveTo(...pt(a)); g.lineTo(...pt(b)); g.stroke();
+  }
+  for (const i of [0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32]) { if(!visible(i))continue;g.fillStyle = '#fff'; g.beginPath(); g.arc(...pt(i), 7, 0, Math.PI * 2); g.fill(); }
+}
+function poseLoop() {
+  const v = document.getElementById('posecam');
+  if (s.screen !== 'posture') return;
+  if (v && v.readyState >= 2 && poseLm) {
+    const now = performance.now(); if (v.currentTime !== poseLastT && !document.hidden) { poseLastT = v.currentTime;
+      try {
+        poseFrame++;
+        if (handLm && poseFrame % 2 === 0) { try { lastHands = handLm.detectForVideo(v, now).landmarks || []; } catch { lastHands = []; } }
+        if (faceLm && poseFrame % 3 === 0) { try { lastFace = faceLm.detectForVideo(v, now).faceLandmarks?.[0] || null; } catch { lastFace = null; } }
+        const r = poseLm.detectForVideo(v, now); const lm = r.landmarks?.[0] || null;
+        s.pose.seen = { body: !!lm && [11,12,23,24].some(i => (lm[i]?.visibility ?? 0) >= .65), hands: lastHands.length, face: !!lastFace };
+        poseStep(lm,now,v.videoWidth/v.videoHeight); drawPose(lm, lastHands, lastFace);
+      } catch (e) { resetPoseTracking(s.pose,'Form check is not available on this phone.'); } }
+    refreshPoseUI();
+  }
+  poseRAF = requestAnimationFrame(poseLoop);
+}
+
+// ---------- voice mode (one tap in, then just talk) ----------
+function voiceLayer() {
+  if (!s.vmOpen) return '';
+  const v = s.vm;
+  if (v.consent) return `<div class="vm" role="dialog" aria-label="Voice mode"><div class="vtop"><span>Voice</span></div><div class="stage-c"><div class="orb" data-orb="voice"></div><div class="reply">When we talk, I may send your words to Google's AI to understand them. Your voice recording stays on this phone.</div><div class="vchoices"><button class="y" onclick="App.voiceConsent(true)">OK</button><button class="n" onclick="App.voiceConsent(false)">Only simple commands</button></div></div><div class="vbottom"><span></span><button class="vbtn end" onclick="App.endVoice()" aria-label="End voice mode">${ico('x', 28)}</button></div></div>`;
+  const status = { listening: 'Listening…', thinking: 'Thinking…', speaking: '', tap: 'Tap the circle to talk', idle: '' }[v.phase] || '';
+  const card = v.card ? `<div class="vcard"><div><div class="ttl">${esc(v.card.title)}</div><div class="dt">${esc(v.card.detail || '')}</div></div>${v.card.undo ? '<button onclick="App.undo()">Undo</button>' : ''}</div>` : '';
+  const choices = v.confirm ? `<div class="vchoices"><button class="y" onclick="App.vsay('yes')">Yes</button><button class="n" onclick="App.vsay('no')">No</button></div>` : !s.plan ? `<div class="vchoices"><button class="y" onclick="App.vsay('scan my sheet')">${ico('cam')} Scan my sheet</button></div>` : '';
+  return `<div class="vm" role="dialog" aria-label="Voice mode"><div class="vtop"><span>Voice</span><span class="hint">${s.voiceOK ? '' : 'Simple commands'}</span></div><div class="stage-c"><button class="orb ${v.phase}" data-orb="voice" onclick="App.orb()" aria-label="${v.phase === 'listening' ? 'Listening' : 'Talk'}"></button><div class="status" aria-live="polite">${status}${MIC_HELP[s.micError] && v.phase === 'tap' ? `<div class="hint">${MIC_HELP[s.micError]}</div>` : ''}</div>${v.said ? `<div class="you">“${esc(v.said)}”</div>` : ''}<div class="reply" aria-live="polite">${esc(v.reply)}</div>${card}${choices}</div><div class="vbottom"><button class="vbtn ${v.muted ? 'off' : ''}" onclick="App.mute()" aria-label="${v.muted ? 'Microphone off' : 'Turn microphone off'}">${ico(v.muted ? 'micoff' : 'mic', 26)}</button><button class="vbtn end" onclick="App.endVoice()" aria-label="End voice mode">${ico('x', 28)}</button></div></div>`;
+}
+function vReply(text, card, then) {
+  s.vm.reply = text; if (card !== undefined) s.vm.card = card; s.vm.phase = 'speaking'; render();
+  speak(text, () => { if (!s.vmOpen) { then && then(); return; } s.vm.phase = 'listening'; render(); then ? then() : listen(agentTurn); });
+}
+const words = t => t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !['the','and','with','for','did','done','my','this','today','times','time','sets','set','some','bit'].includes(w));
+function findExercise(text) {
+  const w = words(text); let best = null, score = 0;
+  for (const e of (s.plan || [])) { const n = words(e.name); const hit = n.filter(x => w.some(y => y.startsWith(x.slice(0, 5)) || x.startsWith(y.slice(0, 5)))).length; if (hit > score) { score = hit; best = e; } }
+  return score ? best : null;
+}
+// Local rules: always available offline and before the AI job exists. Never invents a dose.
+function localTurn(said) {
+  const w = said.toLowerCase();
+  const done = number(w);
+  const effort = /\beasy\b/.test(w) ? 'easy' : /\b(hard|difficult|tough)\b/.test(w) ? 'hard' : /\b(fine|ok|okay|good|alright|all right)\b/.test(w) ? 'ok' : null;
+  const pain = /\b(no pain|didn't hurt|did not hurt|pain free|painless)\b/.test(w) ? 'none' : /\b(sharp|severe|bad pain|really hurt|hurt a lot|had to stop)\b/.test(w) ? 'stop' : /\b(sore|ache|aching|pain|hurt|twinge)\b/.test(w) ? 'some' : null;
+  if (/^\s*(undo|cancel that|that'?s wrong|no that'?s wrong)\b/.test(w)) return { action: 'undo' };
+  if (/\b(scan|my sheet|the sheet|take a photo|camera|add my plan|new plan)\b/.test(w)) return { action: 'scan' };
+  if (/\b(goodbye|bye|that'?s all|stop talking|end voice|close)\b/.test(w)) return { action: 'end' };
+  if (/\b(note|tell my therapist|tell the therapist|remind|ask my therapist|ask the therapist)\b/.test(w)) return { action: 'note', note: said.replace(/^.*?\b(note( for my therapist)?|tell (my|the) therapist( that)?|remind me( to)?|ask (my|the) therapist)\b[:,]?\s*/i, '').trim() || said };
+  if (/\b(new exercise|add (an )?exercise|(physio|therapist) (gave|showed|told|added)|add .+ to my plan)\b/.test(w)) {
+    const name = (said.match(/(?:gave me|showed me|told me to do|new exercise[:,]?|add(?: an exercise)?[:,]?)\s+([a-z][a-z\s-]+?)(?=[,.]|\s+\d|\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\b|\s+times|\s+to my plan|$)/i) || [])[1];
+    return { action: 'add', add: { name: (name || '').trim(), reps: done, sets: (w.match(/(\d+|two|three|four)\s+sets/) ? number(w.match(/(\d+|two|three|four)\s+sets/)[1]) : null), holdSeconds: null, side: /\bleft\b/.test(w) ? 'left' : /\bright\b/.test(w) ? 'right' : /\bboth\b/.test(w) ? 'both' : null } };
+  }
+  if (/\b(i did|i'?ve done|i have done|did my|done my|finished|completed|managed)\b/.test(w)) return { action: 'log', exercise: /\b(all|everything|all of them|my exercises)\b/.test(w) ? 'all' : (findExercise(said)?.name || null), done, effort, pain };
+  if (/\b(show me|how (do|to)|find|look up|picture of|what is)\b/.test(w)) return { action: 'find', query: said.replace(/^.*?\b(show me( how to do)?|how (do i|to) do|how (do i|to)|find|look up|picture of|what is)\b\s*/i, '').trim() };
+  if (/\b(start|begin|let'?s go|let'?s start|do my exercises|exercise now)\b/.test(w)) return { action: 'start' };
+  if (/\b(what('?s| is| do i have)|which exercises|my plan|today)\b/.test(w)) return { action: 'list' };
+  if (effort || pain) return { action: 'log', exercise: s.vm.lastExercise || null, done, effort, pain };
+  return { action: 'none' };
+}
+async function agentTurn(said) {
+  if (!said || !said.trim()) return listen(agentTurn);
+  s.vm.said = said; s.vm.reply = ''; s.vm.phase = 'thinking'; render();
+  const v = s.vm;
+  if (v.confirm) { const c = v.confirm; v.confirm = null; return /\b(yes|yeah|yep|ok|okay|sure|correct|right)\b/i.test(said) ? c.yes() : vReply('OK, I left it out.', null); }
+  if (s.screen === 'libitem' && /^(?:please )?read(?: it| this| aloud| the steps| the instructions| the exercise)?[.!?]*$/i.test(said.trim())) {
+    const l = LIB.find(x => x.id === s.libItem);
+    v.route = 'local-rule'; return vReply(`${l.name}. ${l.steps.join(' ')}`, null);
+  }
+  let r = null;
+  if (typeof AI?.voiceTurn === 'function') {
+    const res = await call('voiceTurn', { said, context: { screen: s.screen, plan: (s.plan || []).map(e => ({ name: e.name, reps: e.reps, sets: e.sets, holdSeconds: e.holdSeconds, side: e.side })), doneToday: todays().map(x => x.exercise), lastAction: v.card?.title || null } });
+    if (res.ok && res.action && res.action !== 'none' && !res.simulated) { r = res; v.route = res.route; }  // the mock and 'none' fall back to local rules
+  }
+  if (!r) { r = localTurn(said); v.route = 'local-rule'; }
+  act(r, said);
+}
+function act(r, said) {
+  const v = s.vm, plan = playable();
+  switch (r.action) {
+    case 'undo': { const u = v.undo; v.undo = null; if (!u) return vReply('There is nothing to undo.', null); u(); return vReply('Done, I undid that.', null); }
+    case 'end': return vReply('Talk soon.', null, () => App.endVoice());
+    case 'note': {
+      const note = ((r.note || said).replace(/^.*?\b(note( for (my|the) therapist)?|tell (my|the) therapist( that)?|remind me( to)?|ask (my|the) therapist)\b[:,]?\s*/i, '').trim() || (r.note || said).trim()); s.notes.push({ note, at: new Date().toISOString() }); persist();
+      v.undo = () => { s.notes.pop(); persist(); };
+      return vReply(r.reply || "I saved that for your therapist.", { title: 'Note for my therapist', detail: `“${note}”`, undo: true });
+    }
+    case 'log': {
+      let list = r.exercise === 'all' ? plan : plan.filter(e => r.exercise && (e.name.toLowerCase() === String(r.exercise).toLowerCase() || findExercise(r.exercise) === e));
+      if (!list.length && r.exercise !== 'all' && !r.exercise && v.lastExercise) list = plan.filter(e => e.name === v.lastExercise);
+      if (!list.length) return vReply(plan.length ? `Which exercise was that? You have ${plan.map(e => e.name).join(', ')}.` : 'You have no plan yet. Say scan my sheet.', null);
+      const added = list.map(e => ({ exercise: e.name, done: r.done ?? null, effort: r.effort || null, pain: r.pain || null, said, route: v.route, simulated: false, at: new Date().toISOString(), source: 'voice' }));
+      s.entries.push(...added); persist(); v.lastExercise = list[list.length - 1].name;
+      v.undo = () => { s.entries = s.entries.filter(x => !added.includes(x)); persist(); };
+      const felt = ({ easy: 'felt easy', ok: 'felt fine', hard: 'felt hard' })[r.effort] || '';
+      const painTxt = ({ none: 'no pain', some: 'some pain', stop: 'pain, stopped' })[r.pain] || '';
+      const detail = [r.done != null ? `${r.done} done` : 'done', felt, painTxt].filter(Boolean).join(' · ');
+      const reply = r.pain === 'stop' ? 'Saved. Please stop that exercise and tell your therapist.' : r.reply || `Saved. ${list.length > 1 ? 'All your exercises' : list[0].name}${felt ? `, ${felt}` : ''}.`;
+      return vReply(reply, { title: `Logged: ${list.length > 1 ? `${list.length} exercises` : list[0].name}`, detail, undo: true });
+    }
+    case 'add': {
+      const a = r.add || {};
+      if (!a.name) return vReply('What is the exercise called?', null, () => listen(t => act({ action: 'add', add: { ...a, name: t } }, t)));
+      const doseTxt = dose(a) || 'how many still to ask';
+      v.confirm = { yes: () => {
+        const e = { name: a.name, sets: a.sets ?? null, reps: a.reps ?? null, holdSeconds: a.holdSeconds ?? null, side: a.side ?? null, notes: '', unclear: ['sets', 'reps', 'holdSeconds', 'side'].filter(k => a[k] == null), page: null, toldBy: 'voice' };
+        s.plan = [...(s.plan || []), e]; persist(); v.undo = () => { s.plan = s.plan.filter(x => x !== e); persist(); };
+        vReply(`Added ${a.name}.`, { title: `Added to my plan: ${a.name}`, detail: doseTxt, undo: true });
+      } };
+      return vReply(`Add ${a.name}, ${doseTxt}, to your plan?`, { title: `New: ${a.name}`, detail: `${doseTxt} · told by me`, undo: false });
+    }
+    case 'find': {
+      const l = LIB.find(x => x.match.test(r.query || said) || (r.query && x.name.toLowerCase().includes(r.query.toLowerCase())));
+      if (l) { s.libItem = l.id; s.vmOpen = false; go('libitem'); speak(`${l.name}. ${l.steps.join(' ')}`, () => { s.vmOpen = true; s.vm.phase = 'listening'; render(); listen(agentTurn); }); return; }
+      return vReply(`I don't have ${r.query || 'that'} in my library yet. Ask your therapist, or show me the sheet.`, null);
+    }
+    case 'scan': { s.vmOpen = false; render(); return App.capture(); }
+    case 'start': {
+      if (!plan.length) return vReply('You have no exercises yet. Say scan my sheet.', null);
+      s.vmOpen = false; render(); return App.start();
+    }
+    case 'list': {
+      if (!plan.length) return vReply('You have no plan yet. Say scan my sheet.', null);
+      const left = plan.filter(e => !doneToday(e));
+      return vReply(left.length ? `Today: ${left.map(e => `${e.name}${dose(e) ? `, ${dose(e)}` : ''}`).join('. ')}. Say start when you are ready.` : 'You have done everything for today. Well done.', null);
+    }
+    default: return vReply(r.reply || 'Sorry, I missed that. You can tell me what you did, add a note, or say start.', null);
+  }
+}
+
+// Every Library item uses this single detail component; state changes data/actions only.
+function libraryDetailScreen(l) {
+  const mine = planFor(l);
+  const asked = todaysNotes().some(n => n.note === `Can I do ${l.name.toLowerCase()}?`);
+  const inner = `<h1>${esc(l.name)}</h1><div class="library-demo">${figure(l.id,true)}</div>${mine ? `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>` : `<div class="library-dose ask"><small>Not on my plan</small>${asked ? `<button class="cta second" onclick="App.tab('log')">View my log</button>` : `<button class="cta" onclick="App.askAbout()">${ico('note')} Ask my therapist first</button>`}</div>`}<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${formCheckControl(l)}`;
+  if (WIDE.matches) return librarySplit(l.id, `<div class="body library-detail">${inner}</div>`);
+  return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body library-detail">${inner}</div>${tabs('library')}</div>`;
+}
+// Library list markup shared by the phone list and the wide-screen left pane.
+function libList(list, active) {
+  return `<ul class="list lib">${list.map(l => `<li${l.id === active ? ' class="on"' : ''}><button onclick="App.lib('${l.id}')"${l.id === active ? ' aria-current="true"' : ''}><span class="thumb">${figure(l.id)}</span><span><b>${esc(l.name)}</b><small>${planFor(l) ? 'On my plan' : esc(l.area)}</small></span><span class="chev">${ico('back', 22)}</span></button></li>`).join('')}</ul>`;
+}
+// Wide screens (>=1100px): list and detail side by side, no back button needed.
+function librarySplit(active, detail) {
+  return `<div class="stage">${top('',{tabbed:true})}<div class="split-row"><div class="body lib-pane"><h1>Library</h1>${libList(LIB, active)}</div>${detail}</div>${tabs('library')}</div>`;
+}
+
+// ---------- screens ----------
+function view() {
+  const e = ex();
+  switch (s.screen) {
+    case 'note': return `<div class="stage">${top('My note', { close:true }).replace('App.home()', 'App.cancelNote()')}<div class="body center"><div class="hero-icon">${ico('mic', 48)}</div><h1>${s.listening ? 'Listening…' : s.noteDraft ? 'Your words' : 'Tell me your note'}</h1><p class="sub" role="status">${s.listening ? 'What would you like your therapist to know?' : s.micError ? esc(MIC_HELP[s.micError] || 'I could not hear you. Tap Record again to try.') : s.noteDraft ? 'Check this before saving.' : 'Tap Record again, then speak.'}</p>${s.noteDraft ? `<div class="note" style="text-align:left;width:100%;margin-top:24px">${esc(s.noteDraft)}</div>` : ''}</div><div class="bottom">${s.listening ? '<button class="cta second" onclick="App.stopNote()">Stop listening</button>' : `<button class="cta" onclick="App.saveNote()" ${s.noteDraft.trim() ? '' : 'disabled'}>Save note</button><button class="cta second" onclick="App.recordNote()">${ico('mic')} Record again</button>`}<button class="link" onclick="App.cancelNote()">Cancel</button></div></div>`;
+    case 'add': return `<div class="stage">${top('',{tabbed:true})}<div class="body center"><div class="hero-icon">${ico('sheet', 64)}</div><h1>Show me your exercise sheet</h1><p class="sub">I'll read it for you.</p><div class="empty-actions">${voice('<b>“Ready”</b>')}<button class="cta huge" onclick="App.capture()">${ico('cam', 34)} Add my plan</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 22)} Choose a photo instead</button></div></div>${tabs('today')}</div>`;
+    case 'posture': {
+      const P = s.pose || {}, quad = P.mode === 'quad-set';
+      return `<div class="stage dark pose-stage"><div class="pose-wrap"><video id="posecam" autoplay playsinline muted></video><canvas id="posecanvas"></canvas>
+        <div class="pose-top"><button class="round" onclick="App.endPose()" aria-label="Close form check">${ico('x', 24)}</button><div class="pose-title"><b>${esc(P.exercise || '')}</b><small>${ico('lock', 14)} Video stays on this phone</small></div></div>
+        <div class="pose-foot"><div class="pose-msg" aria-live="polite">${esc(P.msg || 'Loading…')}</div>
+        <div class="pose-bottom"><div class="pose-hud">${poseHud(P)}</div><div class="pose-acts">${quad ? `<button class="pose-btn" onclick="App.confirmPoseRep()" aria-label="Confirm a rep">${ico('plus', 26)}</button>` : ''}<button class="pose-done" data-pose-done onclick="App.endPose()">${P.reps ? `Done · save ${P.reps}` : 'Done'}</button></div></div></div>
+      </div></div>`;
+    }
+    case 'welcome': return `<div class="stage">${top('')}<div class="body center"><div class="hero-icon">${ico('sheet', 64)}</div><div class="brand">Rebranch</div><h1 style="font-size:30px;margin-top:10px">Your therapist's exercises, read aloud and counted with you.</h1></div><div class="bottom"><div class="ob-dots"><i class="on"></i><i></i><i></i></div>${voice('<b>“Next”</b>')}<button class="cta huge" onclick="App.ob('how')">Next</button></div></div>`;
+    case 'how': return `<div class="stage">${top('')}<div class="body center"><h1>How it works</h1><ul class="how"><li><span>${ico('cam', 30)}</span>Show me your sheet</li><li><span>${ico('spk', 30)}</span>I read it back to you</li><li><span>${ico('check', 30)}</span>I count with you and save it</li></ul></div><div class="bottom"><div class="ob-dots"><i></i><i class="on"></i><i></i></div>${voice('<b>“Next”</b>')}<button class="cta" onclick="App.ob('mic')">Next</button></div></div>`;
+    case 'mic': return `<div class="stage">${top('')}<div class="body center"><div class="hero-icon">${ico('wave', 56)}</div><h1 style="margin-top:6px">Prefer to talk?</h1><p class="sub">Tap ${'<b>the green button</b>'} at the top any time. Then just talk: tell me what you did, add a note, or start your exercises.</p></div><div class="bottom"><div class="ob-dots"><i></i><i></i><i class="on"></i></div><button class="cta" onclick="App.finishOnboarding()">Got it</button><button class="cta second" onclick="App.finishOnboarding(true)">${ico('wave')} Try talking now</button></div></div>`;
+    case 'consent': return `<div class="stage">${top('', { close: true })}<div class="body center"><div class="hero-icon">${ico('send', 64)}</div><h1>To read your sheet, I send the photo to Google's AI.</h1><p class="sub">Is that OK?</p></div><div class="bottom">${voice('<b>“Yes”</b>')}<button class="cta huge" onclick="App.consent(true)">Yes</button><button class="cta second" onclick="App.consent(false)">${ico('mic')} No, I'll say them</button></div></div>`;
+    case 'camera': return `<div class="stage dark">${top('', { close: true })}<div class="frame ${s.found ? 'found' : ''}"><div class="pill">${s.found ? `Got page ${s.pages.length + 1}` : s.pages.length ? `Page ${s.pages.length + 1}: hold it in the frame` : 'Hold your sheet in the frame, then tap the button'}</div>${stream ? '<video id="cam" autoplay playsinline muted></video>' : `<div class="sheet"><b>Home exercises</b><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i><i></i><i style="width:70%"></i></div>`}</div><div class="bottom" style="padding-top:4px"><button class="shutter" onclick="App.shoot()" aria-label="Take photo"></button><button class="link picker-link" style="color:#b7c6cc" onclick="App.pickPhoto()">${ico('photo', 22)} Choose a photo instead</button></div></div>`;
+    case 'pages': return `<div class="stage dark">${top(`${s.pages.length} of ${s.pages.length}`, { close: true })}<div class="body center"><h1>Got page ${s.pages.length}</h1><p class="sub">Another page? If not, I'll start reading.</p><div class="thumbs">${s.pages.map(pageImg).join('')}</div></div><div class="bottom">${voice('<b>“Done”</b> or <b>“Another page”</b>')}<button class="cta" onclick="App.pagesDone()">That's all</button>${s.pages.length < 4 ? `<button class="cta second" onclick="App.morePage()">${ico('plus')} Add a page</button>` : ''}<button class="link" style="color:#b7c6cc" onclick="App.retake()">Retake page ${s.pages.length}</button></div></div>`;
+    case 'reading': return `<div class="stage dark">${top('')}<div class="body center"><div class="ring" aria-hidden="true"></div><h1 style="margin-top:22px">Reading your sheet…</h1><div class="thumbs">${s.pages.map(pageImg).join('')}</div></div><div class="bottom"></div></div>`;
+    case 'unreadable': return `<div class="stage dark">${top('', { close: true })}<div class="body center"><h1>${s.saying ? 'Tell me the exercise name' : "I couldn't read that page"}</h1><p class="sub">${esc(s.notice || 'Try more light, or tell me the exercise.')}</p></div><div class="bottom">${s.saying ? `${voice('<b>the exercise name</b>')}<button class="cta second" onclick="App.capture()">${ico('cam')} Take a photo instead</button>` : `<button class="cta" onclick="App.capture()">${ico('cam')} Try again</button><button class="cta second" onclick="App.sayName()">${ico('mic')} Say the exercise name</button>${voice('<b>“Try again”</b>')}`}</div></div>`;
+    case 'current': {
+      const src = s.source || {};
+      const rows = [['From', src.clinic], ['Date on the sheet', src.issued], ['Looks like', FAMILY[src.family]]].filter(([, v]) => v);
+      return `<div class="stage">${top('')}<div class="body center"><div class="hero-icon">${ico('sheet', 56)}</div><h1>Is this still your plan?</h1>${rows.length ? `<ul class="list src-rows">${rows.map(([k, v]) => `<li><div><small>${k}</small><b>${esc(v)}</b></div></li>`).join('')}</ul>` : `<p class="sub">I couldn't see a clinic or date on the sheet.</p>`}</div><div class="bottom">${voice('<b>“Yes”</b> or <b>“Not sure”</b>')}<button class="cta huge" onclick="App.planCurrent(true)">Yes, it's my plan now</button><button class="cta second" onclick="App.planCurrent(false)">Not sure, I'll ask</button></div></div>`;
+    }
+    case 'readback': {
+      const items = (s.plan || []).map((e,i)=>({e,i}));
+      const pending = items.filter(({e})=>needsDetails(e)).length;
+      const filter = pending ? s.reviewFilter : 'all';
+      const visible = items.filter(({e})=>filter !== 'needs' || needsDetails(e));
+      return `<div class="stage">${top('Review plan', {close:true}).replace('App.home()', 'App.cancelReview()')}<div class="body" ${s.savingReview ? 'inert' : ''}><h1>${items.length} exercises</h1>${pending ? `<div class="review-tools"><button class="${filter === 'all' ? 'on' : ''}" aria-pressed="${filter === 'all'}" onclick="App.reviewFilter('all')">All (${items.length})</button><button class="${filter === 'needs' ? 'on' : ''}" aria-pressed="${filter === 'needs'}" onclick="App.reviewFilter('needs')">Needs details (${pending})</button></div>` : ''}${s.notice ? `<div class="notice" role="alert">${esc(s.notice)}</div>` : ''}<div class="review-grid">${visible.map(({e,i})=>`<article class="review-tile"><button class="review-open" onclick="App.editExercise(${i})" aria-label="Edit ${esc(e.name)}"><div class="review-art" aria-hidden="true">${figure(e) || (s.photos[(e.page || 1)-1] ? `<img loading="lazy" src="${s.photos[(e.page || 1)-1]}" alt="">` : ico('sheet',40))}</div><b>${esc(e.name)}</b>${e.askTherapist || dose(e) ? `<small>${esc(e.askTherapist ? 'Ask my therapist first' : dose(e))}</small>` : ''}${needsDetails(e) ? `<small class="review-issue">${esc(reviewIssue(e))}</small>` : ''}</button><button class="review-remove" onclick="App.removeExercise(${i})" aria-label="Remove ${esc(e.name)}">Remove</button></article>`).join('')}</div>${!visible.length ? '<p class="sub">No exercises here</p>' : ''}${REVIEW ? `<div class="chips">${chip(s.planRes)}</div>` : ''}</div><div class="bottom">${s.reviewRemoved ? `<div class="review-feedback" role="status" aria-live="polite" onpointerenter="if(event.pointerType === 'mouse')App.pauseReviewFeedback('hover')" onpointerleave="if(event.pointerType === 'mouse')App.resumeReviewFeedback('hover')" onpointerdown="App.pauseReviewFeedback('pointer')" onfocusin="App.pauseReviewFeedback('focus')" onfocusout="if(!this.contains(event.relatedTarget))App.resumeReviewFeedback('focus')"><span class="message">Exercise removed</span><button onclick="App.undoRemove()">Undo</button><button class="dismiss" onclick="App.dismissReviewFeedback()" aria-label="Dismiss removal message">${ico('x',20)}</button></div>` : ''}<button class="cta second" onclick="App.addExercise()" ${s.savingReview ? 'disabled' : ''}>${ico('plus')} Add exercise</button><button class="cta" onclick="App.saveReview()" ${items.length && !s.savingReview ? '' : 'disabled'}>${s.savingReview ? 'Saving...' : 'Save plan'}</button></div></div>`;
+    }
+    case 'editexercise': {
+      const c = s.editDraft;
+      return `<div class="stage">${top(s.editNew ? 'Add exercise' : 'Edit exercise', {close:true}).replace('App.home()', 'App.closeEdit()')}<div class="body">${srcBlock(c)}<button class="link" style="text-align:left" onclick="App.editSpeak('name')">${ico('mic',22)} ${esc(c.name || 'Tell me the exercise name')}</button>${s.editField ? `<p class="sub" role="status">${s.listening ? `Listening for ${esc(({name:'exercise name',sets:'sets',reps:'repetitions',holdSeconds:'hold duration'})[s.editField])}...` : esc(MIC_HELP[s.micError] || 'Tap the field to try again.')}</p>` : ''}${['sets','reps','holdSeconds'].map(k=>`<div class="edit-row"><label>${{sets:'Sets',reps:'Repetitions',holdSeconds:'Hold (seconds)'}[k]}</label><button onclick="App.stepDose('${k}',-1)" aria-label="Decrease ${k}">&minus;</button><button class="edit-value" onclick="App.editSpeak('${k}')" aria-label="Say ${k}">${c[k] ?? '&mdash;'}</button><button onclick="App.stepDose('${k}',1)" aria-label="Increase ${k}">+</button></div>`).join('')}<h2 class="home-heading">Side</h2><div class="edit-side">${[[null,'Not given'],['left','Left'],['right','Right'],['both','Both']].map(([v,label])=>`<button class="${c.side===v ? 'on' : ''}" onclick="App.editSide(${v ? `'${v}'` : 'null'})">${label}</button>`).join('')}</div><button class="link" onclick="App.editDefer()">${c.askTherapist ? 'Use this exercise' : 'Ask my therapist first'}</button>${c.page && s.photos[c.page-1] ? `<h2 class="home-heading">Original sheet</h2><img src="${s.photos[c.page-1]}" alt="Original sheet page ${c.page}" style="width:100%;height:auto;border-radius:14px;margin-bottom:20px">` : ''}</div><div class="bottom"><button class="cta" onclick="App.saveExercise()" ${c.name.trim() ? '' : 'disabled'}>${s.editNew ? 'Add exercise' : 'Done'}</button><button class="link" onclick="App.closeEdit()">Cancel</button></div></div>`;
+    }
+    case 'addexercise': return `<div class="stage">${top('Add exercise', {close:true}).replace('App.home()', 'App.backToReview()')}<div class="body"><button class="cta second" onclick="App.newExercise()">${ico('mic')} Say exercise name</button><h2 class="home-heading">Library</h2><ul class="list lib">${LIB.map(l=>`<li><button onclick="App.newExercise('${l.id}')" aria-label="Add ${esc(l.name)}"><span class="thumb" aria-hidden="true">${figure(l.id)}</span><span><b>${esc(l.name)}</b><small>Add to my plan</small></span></button></li>`).join('')}</ul></div></div>`;
+    case 'ready': {
+      const list = playable(), left = list.filter(e => !doneToday(e)).length, completed = list.length - left;
+      const finished = list.length > 0 && left === 0;
+      const date = new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
+      const action = !list.length ? 'Review my plan' : finished ? 'Start again' : completed ? 'Keep going' : 'Start my routine';
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>My routine</h2><span>${completed} of ${list.length} done</span></div>${!list.length || finished ? `<p class="sub">${finished ? 'All done for today' : 'Plan details needed'}</p>` : ''}<div class="home-progress" role="progressbar" aria-label="Exercises completed today" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${completed}"><i style="width:${list.length ? completed / list.length * 100 : 0}%"></i></div><button class="cta huge" onclick="${!list.length ? "App.tab('plan')" : 'App.routine()'}">${!list.length ? ico('sheet') : ico('play')}${action}</button>${finished ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</section>${list.length ? `<ul class="list home-list" aria-label="Today's exercises">${[...list.filter(x => !doneToday(x)), ...list.filter(doneToday)].map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.routine(${playable().indexOf(x)})"><div class="home-thumb" aria-hidden="true">${figure(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</div>${tabs('today')}</div>`;
+    }
+    case 'library': {
+      const list = LIB;
+      if (WIDE.matches) return librarySplit(null, `<div class="body lib-empty"><div class="hero-icon">${ico('book', 56)}</div><h2>Pick an exercise</h2><p class="sub">See how to do it, step by step.</p></div>`);
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body"><h1>Library</h1>${libList(list)}</div>${tabs('library')}</div>`;
+    }
+    case 'libitem': return libraryDetailScreen(LIB.find(x => x.id === s.libItem));
+    case 'plan': {
+      const list = s.plan || [];
+      if (s.planView === 'sheets') return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${s.scanError ? `<div class="notice">${esc(s.scanError)}<button class="link" onclick="App.reloadScans()">Try again</button></div>` : ''}<div class="scan-gallery">${s.scans.map(r=>`<button class="scan-tile" onclick="App.openScan('${r.id}')" aria-label="Open sheet ${esc(scanDate(r))}"><div class="scan-cover">${r.preview ? `<img loading="lazy" src="${r.preview}" alt="">` : ico('sheet',48)}</div><b>${esc(scanDate(r))}</b><small>${r.pages} ${r.pages === 1 ? 'page' : 'pages'} &middot; ${r.exercises} ${r.exercises === 1 ? 'exercise' : 'exercises'}</small>${r.id === s.activeScanId ? '<span class="scan-current">In use</span>' : ''}</button>`).join('')}</div>${!s.scans.length && !s.scanError ? '<p class="sub">No saved sheets yet</p>' : ''}</div>${tabs('plan')}</div>`;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((p, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${p}" alt=""></button>`).join('')}</div>` : ''}<ul class="list">${list.length ? list.map((x, i) => `<li ${libFor(x.name) ? `class="tap" role="button" tabindex="0" aria-label="How to do ${esc(x.name)}" onclick="App.lib('${libFor(x.name).id}')"` : ''}><div class="n">${i + 1}</div><div><b>${esc(x.name)}</b><small class="${x.askTherapist || !(x.reps || x.holdSeconds) ? 'warn' : ''}">${x.askTherapist || !(x.reps || x.holdSeconds) ? 'Ask my therapist first' : esc(dose(x))}</small>${x.notes ? `<small>“${esc(x.notes)}”</small>` : ''}</div>${libFor(x.name) ? `<span class="chev">${ico('back', 22)}</span>` : ''}</li>`).join('') : '<li><div><b>No plan yet</b></div></li>'}</ul>${list.length ? '' : `<div class="empty-actions"><button class="cta" onclick="App.capture()">${ico('cam')} Add my plan</button></div>`}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
+    }
+    case 'scandetail': {
+      const r = s.openedScan;
+      if (!r) return `<div class="stage">${top('Saved sheet', {close:true}).replace('App.home()', "App.planTab('sheets')")}<div class="body"><p class="sub">Opening sheet...</p></div></div>`;
+      return `<div class="stage">${top('Saved sheet', {close:true}).replace('App.home()', "App.planTab('sheets')")}<div class="body"><h1>${esc(scanDate(r))}</h1><p class="sub">${r.photos.length} ${r.photos.length === 1 ? 'page' : 'pages'} &middot; ${r.plan.length} ${r.plan.length === 1 ? 'exercise' : 'exercises'}</p>${s.scanError ? `<div class="notice">${esc(s.scanError)}</div>` : ''}<div class="scan-pages">${r.photos.map((photo,i)=>`<button onclick="App.viewScanPage(${i})" aria-label="Open original page ${i+1}"><img src="${photo}" alt="Page ${i+1}"></button>`).join('')}</div><ul class="list">${r.plan.map(e=>`<li><div><b>${esc(e.name)}</b><small>${esc(e.askTherapist ? 'Ask my therapist first' : dose(e) || 'Dose not recorded')}</small></div></li>`).join('')}</ul></div><div class="bottom"><button class="cta" onclick="${r.id === s.activeScanId ? 'App.reviewPlan()' : 'App.useScan()'}">${r.id === s.activeScanId ? 'Edit plan' : 'Use this plan'}</button></div>${s.scanPage != null ? `<div class="viewer"><div class="top"><button class="round" onclick="App.viewScanPage(null)" aria-label="Close original page">${ico('x')}</button></div><img src="${r.photos[s.scanPage]}" alt="Original sheet page ${s.scanPage+1}"></div>` : ''}</div>`;
+    }
+    case 'getready': return `<div class="stage">${ptop()}<div class="body center"><div class="ring pready orbhost" data-orb="count" aria-label="Starting in ${s.count}">${s.count > 0 ? s.count : ''}</div><h2>Get into position</h2><p class="sub">${esc(e.name)}</p></div><div class="bottom">${voice()}</div>${sheet()}</div>`;
+    case 'exercise': {
+      const target = e.reps || e.sets || 1;
+      return `<div class="stage">${ptop()}<div class="body pbody">${figure(e, true)}<div class="pname"><h2>${esc(e.name)}</h2><div class="sub">${esc(e.notes || dose(e))}${e.side === 'both' ? ` &middot; ${s.side === 1 ? 'Left side' : 'Right side'}` : ''}</div></div><div class="pcount" data-orb="count" aria-live="assertive"><b>${s.holdLeft > 0 ? s.holdLeft : s.rep}</b><span>${s.holdLeft > 0 ? 'hold' : `of ${target}`}</span></div></div><div class="bottom">${voice()}<div class="pctl">${formCheckControl(e, 'icon') || '<span class="ibtn"></span>'}<button class="ibtn main" onclick="App.pause()" aria-label="${s.paused ? 'Go on' : 'Pause'}"><span>${ico(s.paused ? 'play' : 'pause', 40)}</span>${s.paused ? 'Go on' : 'Pause'}</button><button class="ibtn" onclick="App.skipEx()" aria-label="Skip this exercise"><span>${ico('next', 28)}</span>Skip</button></div></div>${sheet()}</div>`;
+    }
+    case 'saved': {
+      const c = s.check, x = playable()[s.idx] || e, nx = nextPendingExercise();
+      const felt = ({ easy:'easy', ok:'fine', hard:'hard' })[c?.effort], pain = ({ some:'some pain', stop:'pain: stop' })[c?.pain];
+      const backdrop = `<div class="stage dim" aria-hidden="true">${ptop()}<div class="body pbody">${x ? figure(x, false) : ''}<div class="pname"><h2>${esc(x?.name || '')}</h2></div></div></div>`;
+      const panel = c
+        ? `<div class="mini-check">${ico('check', 34)}</div><h2>Saved</h2><p class="sum"><b>${c.done ?? '—'}</b> done${felt ? ` &middot; felt ${felt}` : ''}${pain ? ` &middot; ${pain}` : ''}</p><p class="est" style="text-align:center;margin-top:0">My estimate. Say “change” to fix it.</p><div class="chips" style="justify-content:center">${chip(s.checkRes)}</div>${c.pain === 'stop' ? '<div class="notice">Stop this exercise and tell your therapist.</div>' : ''}${nx ? `<p class="sum">Up next: <b>${esc(nx.name)}</b></p>` : ''}<button class="cta" onclick="App.next()">${nextPendingIndex() >= 0 ? 'Next exercise' : 'Done'}</button><button class="link" onclick="App.checkIn()">Change</button>`
+        : `<h2>${s.asking ? 'How did that feel?' : 'Well done'}</h2>${s.notice ? `<div class="notice">${esc(s.notice)}</div>` : ''}<button class="cta ${s.listening ? 'listening' : ''}" onclick="${s.listening ? 'App.listen()' : 'App.checkIn()'}">${s.listening ? '<span class="bars"><i></i><i></i><i></i></span> Listening' : `${ico('mic')} Tell me`}</button><button class="link" onclick="App.skipCheckIn()">Skip</button>`;
+      return `<div style="height:100%;position:relative">${backdrop}<div class="sheetbg"><div class="sheetpanel" role="dialog" aria-label="${c ? 'Saved' : 'How did that feel'}"><div class="grab"></div>${panel}</div></div></div>`;
+    }
+    case 'done': return `<div class="stage">${top('')}<div class="body center"><div class="check">${ico('check', 56)}</div><h1>All done for today</h1><p class="sub">Everything is saved.</p>${todaysNotes().length ? `<div class="note" style="text-align:left">${ico('note', 20)} “${esc(todaysNotes().at(-1).note)}”<div class="sub" style="margin-top:6px">Note saved</div></div>` : '<p class="sub" style="margin-top:22px">Anything to tell your therapist?</p>'}</div><div class="bottom">${voice(todaysNotes().length ? '<b>“Done”</b>' : '<b>“Note”</b> or <b>“Done”</b>')}<button class="cta" onclick="App.log()">Done</button><button class="cta second" onclick="App.addNote()">${ico('mic')} ${todaysNotes().length ? 'Add another note' : 'Add a note'}</button></div></div>`;
+    case 'log': {
+      const t = new Date(), mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+      const days = [...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
+      const has = d => s.entries.some(x => new Date(x.at).toDateString() === d.toDateString());
+      const list = todays(), active = days.filter(d => d <= t && has(d)).length;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body"><div class="titlebar"><h1>My log</h1><div class="hacts"><button class="pillbtn" onclick="App.share()" ${list.length || todaysNotes().length ? '' : 'disabled'} aria-label="Send to my therapist">${ico('send', 20)} Send</button></div></div><p class="log-sum">${active} of 7 days this week</p><div class="week">${days.map(d => `<div class="${d.toDateString() === today() ? 'today' : ''} ${has(d) ? 'has' : ''}">${'MTWTFSS'[(d.getDay() + 6) % 7]}<span>${d.getDate()}</span></div>`).join('')}</div><h2 class="home-heading">Today</h2><ul class="list" style="margin-top:0">${list.length ? list.map(x => `<li><div class="n">${ico('check', 20)}</div><div><b>${esc(x.exercise)}</b><small>${x.done ?? '—'} ${x.countEstimated ? 'estimated by camera' : x.source==='user-confirmed' ? 'confirmed by me' : 'done'} · ${({ easy:'easy', ok:'felt fine', hard:'hard' })[x.effort] || 'feeling not given'}${x.pain && x.pain !== 'none' ? ` · pain: ${x.pain}` : ''} · ${new Date(x.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</small></div></li>`).join('') : '<li><div><b>Nothing yet today</b></div></li>'}</ul><div class="sechead"><h2 class="home-heading">Notes</h2><button class="addpill" onclick="App.addNote()" aria-label="Add a note">${ico('plus', 18)} Add</button></div>${todaysNotes().length ? `<ul class="list" style="margin-top:0">${todaysNotes().map(n => `<li><div class="n">${ico('note', 20)}</div><div><small>${new Date(n.at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</small><b class="notetext">“${esc(n.note)}”</b></div></li>`).join('')}</ul>` : '<p class="sub notes-empty">No notes yet</p>'}</div>${tabs('log')}</div>`;
+    }
+    case 'share': {
+      const r = s.summaryRes;
+      return `<div class="stage">${top('', { close: true })}<div class="body"><h1>Send to my therapist</h1><div class="h3">What will you share?</div><div class="opts">${[['did', 'Exercises I did'], ['felt', 'How it felt'], ['notes', 'My notes']].map(([k, l]) => `<button class="opt ${s.inc[k] ? 'on' : ''}" role="switch" aria-checked="${s.inc[k]}" onclick="App.include('${k}')">${l}<span class="sw" aria-hidden="true"></span></button>`).join('')}</div><div class="h3">Preview</div>${s.notice ? `<div class="notice">${esc(s.notice)}</div>` : ''}<div class="note"><div class="to">To: My therapist</div>${r ? (r.ok ? `<div class="summary-text">${esc(r.summary)}</div>${r.flags?.length ? `<ul>${r.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}<div class="chips" style="justify-content:flex-start">${chip(r)}</div>` : `<div>${esc(r.error?.say || 'I could not write the note right now.')}</div>`) : '<div class="sub">Writing your note…</div>'}</div><div class="ctrl"><div>${ico('eye', 22)}<span><b>You see it first</b>Nothing goes until you send it.</span></div><div>${ico('lock', 22)}<span><b>Only today's log</b>Your sheet photo stays on this phone.</span></div><div>${ico('hand', 22)}<span><b>Your choice</b>You can skip this any day.</span></div></div></div><div class="bottom">${voice('<b>“Send”</b>')}<button class="cta" onclick="App.send()" ${r?.ok ? '' : 'disabled'}>${ico('send')} Send</button></div></div>`;
+    }
+    case 'sent': return `<div class="stage">${top('')}<div class="body center"><div class="check">${ico('check', 56)}</div><h1>${s.shareResult === 'copied' ? 'Note copied' : 'Note shared'}</h1><p class="sub">${s.shareResult === 'copied' ? 'Paste it into a message to your therapist.' : 'Your note was passed to the app you chose.'}</p></div><div class="bottom"><button class="cta" onclick="App.log()">Done</button></div></div>`;
+  }
+}
+function sheet() {
+  if (!s.sheet) return '';
+  return `<div class="sheetbg" onclick="if(event.target===this)App.closeSheet()"><div class="sheetpanel" role="dialog" aria-label="Paused"><div class="grab"></div><h2>Paused</h2><button class="cta" onclick="App.closeSheet()">Continue</button><button class="cta second" onclick="App.skipEx()">Skip this one</button>${s.screen === 'exercise' && formCheckCapability(playable()[s.idx]) ? `<button class="cta second" onclick="App.closeSheetQuiet(); App.pose(${esc(JSON.stringify(playable()[s.idx].name))})">${ico('cam')} Check my form</button>` : ''}<button class="cta danger" onclick="App.finish()">Finish for today</button></div></div>`;
+}
+// ---------- voice membrane: persistent WebGL canvases moved into [data-orb] slots after each render ----------
+const ORBS = {};
+let orbRep = 0, orbCount = 0, orbMicStop = null;
+function orbFor(role) {
+  if (!window.VoiceOrb) return null;
+  if (!ORBS[role]) { const c = document.createElement('canvas'); c.className = 'orbgl'; c.setAttribute('aria-hidden', 'true'); ORBS[role] = { c, orb: new VoiceOrb(c) }; }
+  return ORBS[role];
+}
+function syncOrbs() {
+  document.querySelectorAll('#phone [data-orb]').forEach(slot => { const o = orbFor(slot.dataset.orb); if (o && o.c.parentNode !== slot) slot.prepend(o.c); });
+  ORBS.mic?.orb.setState(s.listening && !s.vmOpen ? 'listening' : 'idle');
+  ORBS.voice?.orb.setState(s.vm?.consent ? 'idle' : ({ listening: 'listening', thinking: 'processing', speaking: 'speaking', tap: 'idle', idle: 'paused' })[s.vm?.phase] || 'idle');
+  const cnt = ORBS.count?.orb; if (!cnt) return;
+  if (s.screen === 'getready') {
+    cnt.setState(s.sheet ? 'paused' : 'counting'); cnt.setProgress(0); cnt.setHold(0);
+    if (s.count !== orbCount && s.count > 0 && s.count < 3) cnt.beat(.6); orbCount = s.count;
+  } else if (s.screen === 'exercise') {
+    const e = ex(), target = e.reps || e.sets || 1;
+    if (s.paused || s.sheet) cnt.setState('paused');
+    else if (s.holdLeft > 0) { cnt.setState('holding'); cnt.setHold(1 - s.holdLeft / (e.holdSeconds || 1)); }
+    else { cnt.setState('counting'); cnt.setHold(0); }
+    cnt.setProgress(s.rep / target);
+    if (s.rep !== orbRep && s.rep > 0) cnt.beat(1); orbRep = s.rep;
+  }
+}
+function orbPulse(v) { ORBS.voice?.orb.pulse(v); }
+// Real mic loudness while listening, only where the mic is already granted (never prompts) and not on iPhone,
+// where Safari speech recognition owns the microphone.
+async function orbMicStart() {
+  if (IOS || orbMicStop || !navigator.permissions || !window.VoiceOrb) return;
+  try {
+    const p = await navigator.permissions.query({ name: 'microphone' }); if (p.state !== 'granted' || !s.listening) return;
+    const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (!s.listening || orbMicStop) { st.getTracks().forEach(t => t.stop()); return; }
+    const stops = await Promise.all(['voice', 'mic'].filter(k => ORBS[k]).map(k => ORBS[k].orb.attachMic(st)));
+    orbMicStop = () => { stops.forEach(f => f()); st.getTracks().forEach(t => t.stop()); };
+  } catch {}
+}
+function render() {
+  document.getElementById('phone').innerHTML = `<div style="height:100%">${view()}</div>${voiceLayer()}`;
+  syncOrbs();
+  const feedbackBox = document.querySelector('.review-feedback');
+  if (!feedbackBox?.contains(document.activeElement)) resumeReviewFeedback('focus');
+  if (!feedbackBox?.matches(':hover')) resumeReviewFeedback('hover');
+  const v = document.getElementById('cam'); if (v && stream) v.srcObject = stream;
+  const pv = document.getElementById('posecam'); if (pv && poseStream && pv.srcObject !== poseStream) pv.srcObject = poseStream;
+  document.getElementById('steps').innerHTML = SCREENS.map(k => `<li class="${k === s.screen ? 'on' : ''}">${NAMES[k]}</li>`).join('');
+  document.getElementById('aiSource').textContent = 'AI: ' + aiSource;
+  document.getElementById('state').textContent = JSON.stringify({ screen: s.screen, card: s.card, idx: s.idx, rep: s.rep, side: s.side, paused: s.paused, heard: s.heard, check: s.check, planRoute: s.planRes?.route, simulated: s.planRes?.simulated, entriesToday: todays().length, listening: s.listening, audio: s.audio, speed: s.speed }, null, 1);
+}
+function go(screen) { if(s.screen==='posture' && screen!=='posture'){cancelAnimationFrame(poseRAF);poseStream?.getTracks().forEach(t=>t.stop());poseStream=null;s.pose=null;} if (screen !== 'readback') { clearReviewFeedbackTimer(); s.reviewRemoved = null; } clear(); s.screen = screen; s.notice = ''; s.saying = false; s.lastHeard = ''; s.micError = s.micError === 'none' ? 'none' : null; s.sheet = false; render(); }
+
+// ---------- speech out ----------
+let lastSaid = '';
+function speak(text, then, force) {
+  lastSaid = text;
+  const allowed = force || s.voiceMode || ['getready', 'exercise'].includes(s.screen);
+  if (!allowed) { if (then) setTimeout(then, 30); return; }
+  if (!s.audio || !('speechSynthesis' in window)) { if (then) timer = setTimeout(then, tick(Math.max(700, text.length * 40))); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; u.lang = 'en-GB';
+  let done = false; const fin = () => { if (done) return; done = true; then && then(); };
+  u.onend = u.onerror = fin; setTimeout(fin, tick(Math.max(1600, text.length * 85)));
+  u.onboundary = ev => { if (!ev.name || ev.name === 'word') orbPulse(Math.min(1, .45 + (ev.charLength || 4) * .06)); };
+  speechSynthesis.speak(u);
+}
+
+// ---------- voice in: browser speech recognition, outside the model ----------
+const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+// iPhone/iPad Safari only lets speech recognition start from a tap, so there we wait for the mic tap.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const MIC_HELP = {
+  'not-allowed': 'Tap the microphone, then talk.',
+  'service-not-allowed': 'Turn on Dictation: iPhone Settings › General › Keyboard › Enable Dictation.',
+  'no-speech': "I didn't hear anything. Tap the microphone and try again.",
+  'audio-capture': "I can't use the microphone right now.",
+  'network': 'Talking needs a connection on this phone.'
+};
+function listen(handler, fromTap = false) {
+  expect = handler; const R = SR();
+  if (!R) { s.micError = 'none'; render(); return; }  // no recognition: buttons stay
+  if (!s.voiceMode && !fromTap) { render(); return; } // normal mode: buttons only
+  if (s.vm.muted && !fromTap) { render(); return; }
+  if (IOS && !fromTap && !s.voiceMode) { render(); return; }
+  stopListening(true);
+  try {
+    const r = new R(); r.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+    recog = r; s.listening = true; s.micError = null; s.lastHeard = ''; if (s.vmOpen) s.vm.phase = 'listening';
+    r.onresult = ev => { const t = ev.results[0][0].transcript; s.lastHeard = t; stopListening(); const f = expect; expect = null; f && f(t); if (s.lastHeard) render(); };
+    r.onerror = ev => { s.micError = ev.error || 'unknown'; stopListening(); if (s.vmOpen) { s.vm.phase = 'tap'; } render(); };
+    r.onend = () => { if (recog === r) { stopListening(); if (s.vmOpen && s.vm.phase === 'listening') s.vm.phase = 'tap'; render(); } };
+    r.start(); render(); orbMicStart();
+  } catch (e) { s.micError = 'not-allowed'; stopListening(); render(); }
+}
+function stopListening(keepExpect) { if (orbMicStop) { const f = orbMicStop; orbMicStop = null; f(); } s.listening = false; if (!keepExpect) {} if (recog) { const r = recog; recog = null; try { r.abort(); } catch {} } }
+const NUM = { one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, fifteen:15, twenty:20, thirty:30 };
+function number(t) { const m = t.match(/\d+/); if (m) return +m[0]; const w = t.toLowerCase().split(/\W+/).find(x => NUM[x]); return w ? NUM[w] : null; }
+// Fixed commands stay local (contract: local-rule for next / repeat / pause).
+function command(raw) {
+  const w = raw.toLowerCase();
+  s.heard = raw;
+  if (/repeat|again|what/.test(w) && s.screen !== 'unreadable') return App.repeat();
+  switch (s.screen) {
+    case 'welcome': if (/next|start|yes|ok|okay|go/.test(w)) return App.ob('how'); break;
+    case 'how': if (/next|yes|ok|okay|go/.test(w)) return App.ob('mic'); break;
+    case 'mic': if (s.micOK === null && /yes|ok|okay|sure/.test(w)) return App.allowMic(); if (/^\s*no\b|not now|later/.test(w)) return App.finishOnboarding(); if (s.micOK !== null && /start|next|go/.test(w)) return App.finishOnboarding(); break;
+    case 'add': if (/ready|yes|start|scan|sheet|plan/.test(w)) return App.capture(); break;
+    case 'camera': if (/take|now|snap|ready|go|photo/.test(w)) return App.shoot(); break;
+    case 'pages': if (/another|more|add|next page/.test(w)) return App.morePage(); if (/retake|again/.test(w)) return App.retake(); if (/done|that's all|that is all|\ball\b|^\s*no\b|finish|read/.test(w)) return App.pagesDone(); break;
+    case 'consent': if (/^\s*no\b|say|myself/.test(w)) return App.consent(false); if (/yes|ok|okay|sure|fine/.test(w)) return App.consent(true); break;
+    case 'unreadable': if (/try|again|photo/.test(w)) return App.capture(); if (/name|say/.test(w)) return App.sayName(); break;
+    case 'current': if (/not sure|don't know|do not know|\bno\b|ask/.test(w)) return App.planCurrent(false); if (/\b(yes|yeah|yep|it is|current)\b/.test(w)) return App.planCurrent(true); break;
+    case 'readback': if (/save|done|yes/.test(w)) return App.saveReview(); if (/add/.test(w)) return App.addExercise(); break;
+    case 'ready': if (allDoneToday() && /send|share|therapist/.test(w)) return App.share(); if (/plan/.test(w)) return App.tab('plan'); if (/log|history/.test(w)) return App.tab('log'); if (/start|go|begin|yes|keep/.test(w)) return App.start(); break;
+    case 'getready': if (/wait|stop|pause/.test(w)) return App.openSheet(); break;
+    case 'exercise': if (/pause|wait|stop/.test(w)) return s.paused ? App.openSheet() : App.pause(); if (/go on|continue|ready/.test(w) && s.paused) return App.pause(); if (/next|skip/.test(w)) return App.skipEx(); break;
+    case 'saved': if (!s.check) return answer(raw); if (/change|wrong|^\s*no\b/.test(w)) return App.checkIn(); if (/next|done|yes|right/.test(w)) return App.next(); return answer(raw);
+    case 'done': if (/note|tell|add/.test(w)) return App.addNote(); return App.log();
+    case 'log': if (/send|share|therapist/.test(w)) return App.share(); if (/today/.test(w)) return App.tab('today'); if (/plan/.test(w)) return App.tab('plan'); break;
+    case 'library': { const a = AREAS.find(x => w.includes(x.toLowerCase())); if (a) return App.area(a); const l = LIB.find(x => x.match.test(w) || w.includes(x.name.toLowerCase())); if (l) return App.lib(l.id); if (/today/.test(w)) return App.tab('today'); if (/plan/.test(w)) return App.tab('plan'); break; }
+    case 'libitem': if (/read|hear|how/.test(w)) return App.hear(); if (/ask|therapist/.test(w)) return App.askAbout(); if (/back|library/.test(w)) return App.tab('library'); break;
+    case 'plan': if (/library|how/.test(w)) return App.tab('library'); if (/new|scan|sheet|photo/.test(w)) return App.capture(); if (/today|start/.test(w)) return App.tab('today'); if (/log|history/.test(w)) return App.tab('log'); break;
+    case 'share': if (/send|yes/.test(w)) return App.send(); break;
+  }
+  s.notice = ''; render();
+}
+
+// ---------- capture ----------
+async function capture(fresh = true) {
+  if (fresh) s.pages = [];
+  go('camera'); s.found = false;
+  speak(s.pages.length ? `Page ${s.pages.length + 1}. Hold it in the frame, then say take it.` : 'Hold your sheet in the frame, then say take it.');
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); render(); } catch { stream = null; render(); }
+  if (s.voiceMode) listen(command);
+}
+async function shoot() {
+  if (s.screen !== 'camera' || s.found) return;
+  // Grab the frame BEFORE re-rendering: render() replaces the <video> with a fresh one that has no frame yet.
+  let blob = null;
+  const v = document.getElementById('cam');
+  if (v && v.videoWidth) blob = await toJpeg(v, v.videoWidth, v.videoHeight);
+  s.found = true; render(); stopCamera();
+  await addPage(blob);
+}
+// Re-encode any frame or chosen photo as a JPEG of at most 1600 px (HEIC-safe, well under the 5 MiB contract limit).
+async function toJpeg(src, w, h, max = 1600, q = .85) {
+  const k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', q));
+}
+async function addPage(blob) {
+  s.pages.push(blob ? { blob, url: URL.createObjectURL(blob) } : null);
+  if (s.pages.length >= 4) return readPages();
+  go('pages');
+  speak(`Got page ${s.pages.length}. Another page? Or say done.`, () => listen(command));
+  if (s.voiceMode) timer = setTimeout(() => { if (s.screen === 'pages') readPages(); }, tick(9000)); // voice mode: silence = that's all
+}
+async function readPages() {
+  clear(); stopListening(); go('reading'); speak('Reading your sheet.');
+  const blobs = s.pages.filter(Boolean).map(p => p.blob);
+  const res = s.forceUnreadable
+    ? { ok:false, route:'on-device', ms:0, error:{ code:'unreadable', say:'The page was too dark to read.' } }
+    : await call('extractPlan', { images: blobs, hint: '' });
+  s.forceUnreadable = false;
+  if (!res.ok) { go('unreadable'); s.notice = res.error?.say || ''; render(); speak(`I couldn't read that page. Say try again, or say the exercise name.`, () => listen(command)); return; }
+  // Keep the original sheet with the plan (small copies, on this phone only).
+  const importedPhotos = [];
+  for (const b of blobs) { try { const bmp = await createImageBitmap(b); const j = await toJpeg(bmp, bmp.width, bmp.height, 700, .7); importedPhotos.push(await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(j); })); } catch {} }
+  beginReview(res.exercises, importedPhotos, res, true);
+}
+function stopCamera() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+function reviewIssue(e) {
+  const cf = conflictFields(e)[0];
+  if (cf) return `Sheet shows ${cf[1].join(' or ')}`;
+  if (!e.reps && !e.holdSeconds) return 'Dose missing';
+  if ((e.unclear || []).includes('side')) return 'Check side';
+  if ((e.unclear || []).includes('sets')) return 'Check sets';
+  return 'Check dose';
+}
+function needsDetails(e) { return !e.askTherapist && ((!e.reps && !e.holdSeconds) || (e.unclear || []).length > 0); }
+// Continuity: source crop, conflicts and provenance (extractPlan v0.5; old plans have none of these fields).
+const FAMILY = { hep2go:'HEP2go printout', physitrack:'Physitrack / PhysiApp printout', medbridge:'MedBridge printout', 'clinic-leaflet':'Clinic leaflet', handwritten:'Handwritten sheet' };
+const FIELD_WORDS = { sets:'numbers for sets', reps:'numbers for repetitions', holdSeconds:'hold times', side:'sides' };
+const cropCache = new Map();
+const cropKey = e => e && Array.isArray(e.box) && e.box.length === 4 && e.page ? `${e.page}:${e.box.join(',')}` : null;
+const conflictFields = e => Object.entries(e?.conflicts || {}).filter(([k, v]) => FIELD_WORDS[k] && Array.isArray(v) && v.length > 1);
+async function makeCrop(e) {
+  const k = cropKey(e), src = e && s.photos[(e.page || 1) - 1];
+  if (!k || !src || cropCache.has(k)) return;
+  cropCache.set(k, null);
+  try {
+    const img = new Image(); img.src = src; await img.decode();
+    const [y0, x0, y1, x1] = e.box, W = img.naturalWidth, H = img.naturalHeight, pad = .03;
+    const sx = Math.max(0, (x0 / 1000 - pad) * W), sy = Math.max(0, (y0 / 1000 - pad) * H);
+    const sw = Math.min(W, (x1 / 1000 + pad) * W) - sx, sh = Math.min(H, (y1 / 1000 + pad) * H) - sy;
+    if (sw < 8 || sh < 8) return;
+    const c = document.createElement('canvas'), z = Math.min(1, 900 / sw);
+    c.width = Math.round(sw * z); c.height = Math.round(sh * z);
+    c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    cropCache.set(k, c.toDataURL('image/jpeg', .8));
+    if (s.screen === 'editexercise') render();
+  } catch {}
+}
+function srcBlock(c) {
+  const crop = cropCache.get(cropKey(c));
+  const conf = conflictFields(c).map(([k, vals]) => `<div class="conflict card" role="group" aria-label="Choose ${esc(FIELD_WORDS[k])}"><b>My sheet shows two ${esc(FIELD_WORDS[k])}: ${vals.map(esc).join(' and ')}</b><small class="sub">Which one did my therapist mean?</small><div class="conflict-opts">${vals.map((v, n) => `<button class="${c[k] === v ? 'on' : ''}" aria-pressed="${c[k] === v}" onclick="App.pickConflict('${k}',${n})">${esc(String(v))}</button>`).join('')}</div></div>`).join('');
+  return (crop ? `<p class="src-label">${ico('sheet', 18)} From my sheet, page ${c.page}</p><img class="src-crop" src="${crop}" alt="Part of my sheet for ${esc(c.name)}">` : '') + conf;
+}
+function planSourceLine() {
+  const src = s.source || {}, bits = [src.clinic, src.issued].filter(Boolean), st = s.planCheck?.status;
+  return `<p class="sub" style="margin-top:4px">${bits.length ? esc('From ' + bits.join(' · ')) : "From my therapist's sheet"}</p>${st === 'unsure' ? `<button class="src-chip warn" onclick="App.confirmCurrent('plan')">Not yet confirmed as my current plan</button>` : st === 'yes' ? `<span class="src-chip">${ico('check', 16)} I confirmed this is my plan</span>` : ''}`;
+}
+function cleanSource(x) {
+  if (!x || typeof x !== 'object') return null;
+  const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
+  return { family: FAMILY[x.family] ? x.family : 'unknown', clinic: str(x.clinic, 120), issued: str(x.issued, 40), codePresent: x.codePresent === true };
+}
+function beginReview(plan, photos = s.photos, result = s.planRes, isNew = false) {
+  if (!s.reviewing) s.reviewBackup = structuredClone({plan:s.plan, photos:s.photos, planRes:s.planRes,activeScanId:s.activeScanId});
+  s.reviewing = true; s.reviewIsNew = isNew; s.plan = structuredClone(plan); s.photos = photos; s.planRes = result;
+  s.card = 0; s.reviewRemoved = null; s.reviewFilter = 'all'; persist(); go('readback');
+}
+function readCard() { if (!s.reviewing) beginReview(s.plan || []); else go('readback'); }
+function setDose(n) { if (s.editDraft) { s.editDraft.reps = n; render(); } }
+function nextCard() { App.saveReview(); }
+
+// ---------- session ----------
+async function lockScreen() { try { wake = await navigator.wakeLock?.request('screen'); } catch {} }
+function getReady() {
+  go('getready'); s.count = 3; s.rep = 0; s.side = 1; s.holdLeft = 0; s.paused = false; render();
+  const readyIdx = s.idx, readySession = s.sessionId;
+  const e0 = ex(), L0 = libFor(e0.name);
+  const intro = s.routine ? `${s.idx === 0 ? '' : 'Next. '}${e0.name}. ${L0 ? L0.steps.slice(0, 2).join(' ') + ' ' : ''}${dose(e0) ? dose(e0) + '. ' : ''}Get into position.` : `${e0.name}. Get into position. I will guide you.`;
+  speak(intro, () => {
+    if (s.screen !== 'getready' || s.idx !== readyIdx || s.sessionId !== readySession) return;
+    timer = setInterval(() => { if (s.sheet) return; s.count--; render(); if (s.count <= 0) { clear(); begin(); } else speak(String(s.count)); }, tick(1100));
+  });
+}
+function begin() { go('exercise'); speak('Begin.', () => count()); }
+function count() {
+  if (s.screen !== 'exercise' || s.paused || s.sheet) return;
+  clear();
+  const e = ex(), target = e.reps || e.sets || 1;
+  const step = () => {
+    if (s.paused || s.sheet || s.screen !== 'exercise') return;
+    if (e.holdSeconds) {
+      if (s.holdLeft > 0) { s.holdLeft--; render(); if (s.holdLeft === 0) { s.rep++; render(); speak(`Relax. ${s.rep}.`); after(); } return; }
+      s.holdLeft = e.holdSeconds; render(); speak('Hold.'); return;
+    }
+    s.rep++; render();
+    speak(s.routine && target >= 6 && s.rep === Math.ceil(target / 2) ? `${s.rep}. Halfway.` : s.routine && target >= 3 && s.rep === target - 1 ? `${s.rep}. One more.` : String(s.rep));
+    after();
+  };
+  const after = () => {
+    if (s.rep < target) return;
+    clear();
+    if (e.side === 'both' && s.side === 1) timer = setTimeout(() => { s.side = 2; s.rep = 0; render(); speak('Now the other side.', () => count()); }, tick(1500));
+    else timer = setTimeout(finishExercise, tick(1500));
+  };
+  timer = setInterval(step, tick(e.holdSeconds ? 1000 : 2600));
+}
+function finishExercise() {
+  go('saved'); s.check = null; s.checkRes = null; s.asking = true; expect = answer; render();
+  speak(s.routine ? 'Well done. How did that feel? Or stay quiet and I will go on.' : 'Well done. How did that feel?', () => listen(answer));
+  // Implicit save: if nothing is said, save what the app counted.
+  autoNext = setTimeout(() => { if (s.screen === 'saved' && !s.check) saveEntry(null); }, tick(s.routine ? 9000 : 15000));
+}
+async function answer(text) {
+  clearTimeout(autoNext); s.asking = false; s.heard = text;
+  const res = await call('parseCheckIn', { said: text, context: ex() });
+  s.checkRes = res;
+  if (!res.ok) { const r = localTurn(text); saveEntry((r.effort || r.pain || r.done != null) ? { done: r.done ?? null, effort: r.effort || null, pain: r.pain || null } : null, text); return; }
+  // The mock always returns a fixed done=5; never treat that as real completion. Use what the app counted
+  // (or a number the person said) when the result is simulated.
+  const done = res.simulated ? (number(text) ?? null) : res.done;
+  saveEntry({ done, effort: res.effort, pain: res.pain }, text);
+  speak(`${res.simulated ? 'Saved.' : res.reply} Say next when you're ready.`, () => listen(command));
+}
+function saveEntry(c, said = '') {
+  const e = ex(), counted = (e.reps || e.sets || 1);
+  s.asking = false;
+  s.check = c || { done: counted, effort: null, pain: null };
+  if (s.check.done == null) s.check.done = counted;
+  const entry = { exercise: e.name, done: s.check.done, effort: s.check.effort, pain: s.check.pain, said, route: s.checkRes?.ok ? s.checkRes.route : null, simulated: !!s.checkRes?.simulated, at: new Date().toISOString() };
+  const i = s.entries.findIndex(x => x.exercise === entry.exercise && x.sessionId === s.sessionId);
+  entry.sessionId = s.sessionId;
+  if (i >= 0) s.entries[i] = entry; else s.entries.push(entry);
+  persist(); render();
+  if (s.routine) {
+    const nx = nextPendingExercise();
+    if (s.check.pain === 'stop') { speak('Please stop this exercise and tell your therapist. I saved that.', () => listen(command)); return; }
+    speak(nx ? `Saved. Rest for a moment. Next is ${nx.name}.` : 'Saved.', () => { autoNext = setTimeout(() => { if (s.screen === 'saved') nextExercise(); }, tick(nx ? 5000 : 1200)); listen(command); });
+    return;
+  }
+  if (!c) speak('Saved. Say next when you are ready.', () => listen(command));
+}
+function nextExercise() {
+  const next = nextPendingIndex();
+  if (next >= 0) { s.idx = next; getReady(); }
+  else {
+    try { wake?.release(); } catch {} go('done');
+    const was = s.routine; s.routine = false;
+    speak(was ? "That's your routine for today. Well done. Everything is saved. See you tomorrow." : 'All done for today. Everything is saved.', null, was);
+    if (was && !s.vmOpen) s.voiceMode = false;
+  }
+}
+
+const needsConsent = () => REAL_AI && typeof AI?.configurePlanPocketAI === 'function' && s.cloudOK !== true;
+window.App = {
+  async pose(name) {
+    const capability = formCheckCapability(name);
+    if (!capability) return false;
+    if (POSETEST && !poseTestFile) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'video/*'; i.onchange = () => { if (i.files[0]) { poseTestFile = i.files[0]; App.pose(name); } }; i.click(); return true; }
+    stopListening(); clear(); s.paused = true;
+    const P = s.pose = newPose(name,capability.mode,s.screen);
+    const current = () => s.pose===P && s.screen==='posture';
+    go('posture');
+    try { const stream = await (POSETEST ? poseTestStream() : navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })); if(!current()){stream.getTracks().forEach(x=>x.stop());return;} poseStream=stream;const v = document.getElementById('posecam'); if (v) v.srcObject = poseStream; }
+    catch { if(current()){P.msg = 'Camera access is unavailable. You can still do the exercise without it.';refreshPoseUI();} return; }
+    s.pose.msg = 'Loading the movement checker…'; render(); const v = document.getElementById('posecam'); if (v && poseStream) v.srcObject = poseStream;
+    try { await loadPose(); if(!current())return;P.msg = POSE_MODES[P.mode].setup; speak(P.msg, null, true); }
+    catch { if(current()){P.msg = 'Form check could not load. Check your connection.';refreshPoseUI();}return; }
+    if(!current())return;
+    render(); const v2 = document.getElementById('posecam'); if (v2 && poseStream) v2.srcObject = poseStream;
+    poseLastT=-1;cancelAnimationFrame(poseRAF); poseRAF = requestAnimationFrame(poseLoop);
+  },
+  confirmPoseRep() {
+    if(s.screen!=='posture'||s.pose?.mode!=='quad-set')return;
+    s.pose.reps++;refreshPoseUI();speak(String(s.pose.reps),null,true);
+  },
+  endPose() {
+    lastHands = []; lastFace = null; poseFrame = 0;
+    if (poseTestVid) { poseTestVid.pause(); URL.revokeObjectURL(poseTestVid.src); poseTestVid = null; poseTestFile = null; }
+    if(s.screen!=='posture'||!s.pose)return;
+    cancelAnimationFrame(poseRAF); if (poseStream) { poseStream.getTracks().forEach(x => x.stop()); poseStream = null; }
+    speechSynthesis?.cancel?.();const P = s.pose;s.pose=null;
+    if (P.reps) { s.entries.push({ exercise: P.exercise, done: P.reps, effort: null, pain: null, source:P.mode==='quad-set'?'user-confirmed':'camera',countEstimated:P.mode!=='quad-set', trackingMode:P.mode, route: 'on-device', simulated: false, at: new Date().toISOString() }); persist(); }
+    if (P.from === 'exercise') { go('exercise'); s.paused = true; render(); } else if (P.from === 'libitem') go('libitem'); else go(s.plan ? 'ready' : 'add');
+  },
+  _poseFeed(lm,now,aspect) { poseStep(lm,now,aspect);refreshPoseUI(); },
+  routine(at) {  // one tap: voice-guided session you can follow with eyes closed
+    stopListening(); if (!playable().length) return;
+    s.routine = true; s.voiceMode = true; s.vmOpen = false;
+    const n = playable().filter(e => !doneToday(e)).length || playable().length;
+    speak(at != null ? `${playable()[at].name}.` : `Let's begin. ${n} exercise${n > 1 ? 's' : ''} today. Find a comfortable spot. You can say pause at any time.`, () => App.start(at), true);
+  },
+  shoot,
+  voice() {  // one tap = the browser's required gesture; then hands-free
+    stopListening(); speechSynthesis?.cancel?.();
+    s.voiceMode = true; s.vmOpen = true; s.micError = null;
+    s.vm = { ...s.vm, phase: 'speaking', said: '', reply: '', card: null, confirm: null, muted: false, consent: REAL_AI && typeof AI?.voiceTurn === 'function' && !s.voiceOK };
+    if (s.vm.consent) { render(); return; }
+    const intro = s.plan ? "Hi. Tell me what you did, add a note for your therapist, or say start." : "Hi. Say scan my sheet, or tell me an exercise your therapist gave you.";
+    s.vm.reply = intro; render(); listen(agentTurn, true); stopListening(true);   // unlock the mic inside the tap (iPhone)
+    vReply(intro, null);
+  },
+  voiceConsent(ok) { s.voiceOK = !!ok; persist(); s.vm.consent = false; App.voice(); },
+  orb() { speechSynthesis?.cancel?.(); clear(); s.vm.muted = false; listen(agentTurn, true); },
+  vsay(t) { stopListening(); agentTurn(t); },
+  mute() { s.vm.muted = !s.vm.muted; if (s.vm.muted) { stopListening(); s.vm.phase = 'idle'; } else { listen(agentTurn, true); } render(); },
+  undo() { const u = s.vm.undo; s.vm.undo = null; if (u) { u(); s.vm.card = null; s.vm.reply = 'Undone.'; } render(); },
+  endVoice() { stopListening(); speechSynthesis?.cancel?.(); s.voiceMode = false; s.vmOpen = false; s.vm.confirm = null; render(); },
+  ob(k) { stopListening(); go(k); speak(k === 'how' ? 'Here is how it works. Show me your sheet. I read it back to you. Then I count with you, and save it. Say next.' : 'Can I listen when you talk? Then you can say next, or pause, instead of tapping. Say yes, or not now.', () => listen(command)); },
+  async allowMic() {
+    stopListening();
+    try { const m = await navigator.mediaDevices.getUserMedia({ audio: true }); m.getTracks().forEach(x => x.stop()); s.micOK = true; }
+    catch { s.micOK = false; render(); speak("That's fine. You can use the big buttons."); return; }
+    s.heard = ''; render();
+    speak(IOS ? 'Thank you. Now tap the microphone and say hello.' : 'Thank you. Now say hello.', () => listen(t => { s.heard = t; render(); speak('Great, I can hear you. Say start.', () => listen(command)); }));
+  },
+  finishOnboarding(talk) { stopListening(); s.onboarded = true; persist(); if (talk) { go(s.plan ? 'ready' : 'add'); return App.voice(); } go(s.plan ? 'ready' : 'add'); speak(s.plan ? 'Say start when you are ready.' : 'Show me your exercise sheet. Say ready.', () => listen(command)); },
+  onboard() { stopListening(); s.onboarded = false; s.micOK = null; s.heard = ''; persist(); go('welcome'); speak("Hello. I'm Rebranch. I read your therapist's exercises aloud, and count with you. Say next.", () => listen(command)); },
+  async capture() { stopListening(); await aiReady; if (needsConsent()) { go('consent'); speak("To read your sheet, I send the photo to Google's AI. Is that OK? Say yes, or say no.", () => listen(command)); return; } capture(); },
+  consent(ok) { stopListening(); if (ok) { s.cloudOK = true; persist(); if (s.afterConsent === 'pick') { s.afterConsent = null; go('add'); document.getElementById('pick').click(); return; } capture(); } else { s.afterConsent = null; App.sayName(); } },
+  // Photo library (flow 1: other ways behind a small link). Kept synchronous so the browser treats it as the tap.
+  pickPhoto() { stopListening(); clear(); stopCamera(); if (needsConsent()) { s.afterConsent = 'pick'; go('consent'); speak("To read your sheet, I send the photo to Google's AI. Is that OK? Say yes, or say no.", () => listen(command)); return; } document.getElementById('pick').click(); },
+  async picked(files) {
+    const list = [...(files || [])].slice(0, 4); if (!list.length) return;
+    s.pages = [];
+    for (const f of list) { try { const bmp = await createImageBitmap(f); const b = await toJpeg(bmp, bmp.width, bmp.height); s.pages.push({ blob: b, url: URL.createObjectURL(b) }); } catch {} }
+    if (!s.pages.length) { go('unreadable'); s.notice = 'I could not open that photo.'; render(); return; }
+    readPages();
+  },
+  morePage() { clear(); stopListening(); capture(false); },
+  retake() { clear(); stopListening(); s.pages.pop(); capture(false); },
+  pagesDone() { readPages(); },
+  view(i) { s.viewing = i; render(); },
+  area(a) { s.libArea = a; render(); },
+  lib(id) { stopListening(); s.libItem = id; go('libitem'); const l = LIB.find(x => x.id === id), mine = planFor(l); speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} Say read it, to hear how.`, () => listen(command)); },
+  hear() { stopListening(); const l = LIB.find(x => x.id === s.libItem); if (l) speak(`${l.name}. ${l.steps.join(' ')}`, () => listen(command), true); },
+  askAbout() { stopListening(); const l = LIB.find(x => x.id === s.libItem); if (!l) return; const q = `Can I do ${l.name.toLowerCase()}?`; if (!s.notes.some(n => n.note === q && new Date(n.at).toDateString() === today())) { s.notes.push({ note: q, at: new Date().toISOString() }); persist(); } s.notice = 'Added to My log for your therapist.'; render(); speak('I added that question for your therapist.'); },
+  addNote() { stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.noteFrom = s.screen; s.noteDraft = ''; s.vmOpen = false; go('note'); App.recordNote(); },
+  recordNote() { if (s.screen !== 'note') return; s.noteDraft = ''; s.micError = null; listen(t => { if (s.screen !== 'note') return; s.noteDraft = t.trim(); render(); }, true); },
+  stopNote() { if (recog) { try { recog.stop(); } catch { stopListening(); } } render(); },
+  saveNote() { if (s.screen !== 'note' || !s.noteDraft.trim()) return; stopListening(); s.notes.push({ note:s.noteDraft.trim(), source:'voice', at:new Date().toISOString() }); persist(); s.noteDraft = ''; go(s.noteFrom === 'done' ? 'done' : 'log'); },
+  cancelNote() { stopListening(); s.noteDraft = ''; go(s.noteFrom === 'done' ? 'done' : 'log'); },
+  tab(k) { stopListening(); stopCamera(); go(k === 'today' ? (s.plan ? 'ready' : 'add') : k); speak({ library: 'Here are the exercises. Say knee, hip or ankle.', today: allDoneToday() ? 'All done for today.' : s.plan ? 'Say start when you are ready.' : 'Show me your exercise sheet.', plan: 'Here is your plan.', log: 'Here is your log.' }[k]); },
+  home() { stopCamera(); stopListening(); go(s.plan ? 'ready' : 'add'); speak(s.plan ? 'Say start when you are ready.' : 'Show me your exercise sheet.'); },
+  sayName() { stopListening(); beginReview([], [], {ok:true,route:'local-rule',simulated:false}, true); App.newExercise(); },
+  reviewPlan() { stopListening(); beginReview(s.plan || []); },
+  reviewFilter(value) { s.reviewFilter = value; render(); },
+  editExercise(i) { stopListening(); s.card = i; s.editNew = false; s.editDraft = structuredClone(s.plan[i]); s.editField = null; go('editexercise'); makeCrop(s.editDraft); },
+  removeExercise(i) { stopListening(); const item = s.plan.splice(i,1)[0]; if (!item) return; s.reviewRemoved = {item,index:i}; persist(); render(); startReviewFeedbackTimer(); },
+  pauseReviewFeedback, resumeReviewFeedback,
+  dismissReviewFeedback() { clearReviewFeedbackTimer(); s.reviewRemoved = null; render(); },
+  undoRemove() { const r = s.reviewRemoved; if (!r) return; clearReviewFeedbackTimer(); s.plan.splice(r.index,0,r.item); s.reviewRemoved = null; persist(); render(); },
+  backToReview() { stopListening(); s.editDraft = null; s.editField = null; go('readback'); },
+  closeEdit() { App.backToReview(); },
+  addExercise() { stopListening(); go('addexercise'); },
+  newExercise(id) {
+    if (s.plan.length >= 100) { go('readback'); s.notice = 'Your plan already has 100 exercises.'; render(); return; }
+    const l = LIB.find(x => x.id === id);
+    s.editNew = true; s.editDraft = {name:l?.name || '',sets:null,reps:null,holdSeconds:null,side:null,notes:'',unclear:['reps'],page:null}; s.editField = null;
+    go('editexercise'); if (!l) App.editSpeak('name');
+  },
+  stepDose(key, by) {
+    const limit = {sets:100,reps:1000,holdSeconds:3600}[key]; if (!limit || !s.editDraft) return;
+    const value = (s.editDraft[key] || 0) + by;
+    s.editDraft[key] = value < 1 ? null : Math.min(value,limit); render();
+  },
+  editSide(value) { s.editDraft.side = value; render(); },
+  editDefer() { s.editDraft.askTherapist = !s.editDraft.askTherapist; render(); },
+  editSpeak(key) {
+    stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.editField = key;
+    listen(t => {
+      if (s.screen !== 'editexercise' || !s.editDraft) return;
+      if (key === 'name') s.editDraft.name = t.trim().slice(0,200);
+      else { const n = number(t), limit = {sets:100,reps:1000,holdSeconds:3600}[key]; if (n && n <= limit) s.editDraft[key] = n; }
+      s.editField = null; render();
+    }, true);
+  },
+  saveExercise() {
+    if (!s.editDraft?.name.trim()) return;
+    stopListening(); const c = structuredClone(s.editDraft);
+    c.unclear = (c.unclear || []).filter(k => c[k] == null);
+    if (!c.reps && !c.holdSeconds && !c.unclear.includes('reps')) c.unclear.push('reps');
+    if (c.reps || c.holdSeconds) c.unclear = c.unclear.filter(k => !['reps','holdSeconds'].includes(k) || c[k] == null && !c.reps && !c.holdSeconds);
+    c.toldBy = 'me';
+    if (s.editNew) s.plan.push(c); else s.plan[s.card] = c;
+    s.editDraft = null; s.editField = null; persist(); go('readback');
+  },
+  async saveReview() {
+    if (!s.plan?.length || s.savingReview) return;
+    const commit = structuredClone({plan:s.plan,photos:s.photos,planRes:resultMeta(s.planRes)});
+    const isNew = s.reviewIsNew, source = isNew ? cleanSource(s.planRes?.source) : s.source;
+    stopListening(); s.savingReview = true; render();
+    try {
+      if (s.reviewIsNew && s.reviewBackup?.plan?.length && s.reviewBackup?.photos?.length) {
+        const old = s.reviewBackup;
+        await saveScanRecord(old.plan,old.photos,old.planRes,old.activeScanId,true);
+      }
+      s.activeScanId = commit.photos.length ? await saveScanRecord(commit.plan,commit.photos,commit.planRes,s.reviewIsNew ? null : s.activeScanId) : null;
+      Object.assign(s,commit);
+      s.reviewing = false; s.reviewBackup = null; s.reviewRemoved = null; s.editDraft = null; s.reviewIsNew = false;
+      // Never treat an imported sheet as current on its own: the person confirms it (brief step 6).
+      if (isNew && commit.photos.length) { s.source = source; s.planCheck = null; s.currentFrom = 'ready'; persist(); go('current'); speak('Is this still your plan from your therapist? Say yes, or not sure.', () => listen(command)); }
+      else { persist(); go('ready'); }
+    } catch { s.notice = 'Your sheet could not be saved. Please try again.'; }
+    finally { s.savingReview = false; render(); }
+  },
+  cancelReview() {
+    if (s.savingReview) return;
+    stopListening(); if (s.reviewBackup) Object.assign(s,s.reviewBackup);
+    s.reviewing = false; s.reviewBackup = null; s.reviewRemoved = null; s.editDraft = null;
+    persist(); go(s.plan?.length ? 'plan' : 'add');
+  },
+  yes() { App.saveReview(); },
+  askDose() { App.editExercise(s.card); App.editSpeak('reps'); },
+  askTherapist() { s.plan[s.card].askTherapist = true; persist(); go('readback'); },
+  pickConflict(field, n) { const d = s.editDraft, v = d?.conflicts?.[field]?.[n]; if (v == null) return; d[field] = v; d.confirmed = { ...(d.confirmed || {}), [field]: { by:'me', at:new Date().toISOString() } }; render(); },
+  planCurrent(yes) { stopListening(); s.planCheck = { status: yes ? 'yes' : 'unsure', by:'me', at:new Date().toISOString() }; persist(); const to = s.currentFrom || 'ready'; go(to); speak(yes ? 'Saved. Say start when you are ready.' : 'Saved. I marked it to check with your therapist.'); },
+  confirmCurrent(from = 'plan') { stopListening(); s.currentFrom = from; go('current'); speak('Is this still your plan from your therapist? Say yes, or not sure.', () => listen(command)); },
+  async planTab(view) { stopListening(); s.planView = view; s.scanPage = null; go('plan'); if (view === 'sheets') { await loadScanHistory(); if (s.screen === 'plan') render(); } },
+  async reloadScans() { s.scanError = ''; await loadScanHistory(); render(); },
+  async openScan(id) {
+    stopListening(); s.openedScan = null; s.scanPage = null; s.scanError = ''; go('scandetail');
+    try {
+      const content = await scanRead('contents',id), header = s.scans.find(x=>x.id === id);
+      if (!content || !header) throw new Error('Missing sheet');
+      if (s.screen === 'scandetail') { s.openedScan = {...header,...content}; render(); }
+    } catch { s.scanError = 'This sheet could not be opened. Please try again.'; s.planView = 'sheets'; go('plan'); }
+  },
+  viewScanPage(i) { s.scanPage = i; render(); },
+  useScan() {
+    if (!s.openedScan) return;
+    if (s.reviewing) { go('readback'); s.notice = 'Save or cancel your current changes first.'; render(); return; }
+    const r = s.openedScan;
+    s.plan = structuredClone(r.plan); s.photos = [...r.photos]; s.planRes = r.planRes; s.activeScanId = r.id;
+    persist(); go('ready');
+  },
+  start(at) { stopListening(); const all = playable(), pending = all.findIndex(e => !doneToday(e)); s.redo = pending < 0 || (at != null && doneToday(all[at])); s.idx = at ?? Math.max(0, pending); s.sessionId = Date.now(); lockScreen(); getReady(); },
+  pause() {
+    if (s.screen !== 'exercise') return;
+    s.paused = !s.paused; render();
+    if (s.paused) { clear(); speak('Paused. Say go on when you are ready.'); } else speak('Going on.', () => count());
+  },
+  openSheet() { s.sheet = true; if (s.screen === 'exercise') s.paused = true; clear(); render(); speak('Paused. Continue, skip this one, or finish for today?', () => listen(t => { const w = t.toLowerCase(); if (/skip/.test(w)) App.skipEx(); else if (/finish|stop|end/.test(w)) App.finish(); else App.closeSheet(); })); },
+  closeSheetQuiet() { stopListening(); s.sheet = false; clear(); },
+  closeSheet() { stopListening(); s.sheet = false; if (s.screen === 'getready') { getReady(); return; } s.paused = false; render(); speak('Going on.', () => count()); },
+  skipEx() { stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.sheet = false; s.paused = false; clear(); nextExercise(); },
+  finish() { stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.sheet = false; clear(); if (s.routine) { s.routine = false; if (!s.vmOpen) s.voiceMode = false; } try { wake?.release(); } catch {} go(todays().length ? 'done' : 'ready'); speak(todays().length ? 'Finished for today. Everything is saved.' : 'Stopped. Start again any time.'); },
+  checkIn() { clearTimeout(autoNext); s.check = null; s.asking = true; render(); speak('How did that feel?', () => listen(answer)); },
+  skipCheckIn() { stopListening(); saveEntry(null); },
+  next() { stopListening(); nextExercise(); },
+  log() { if (s.voiceMode) { go('log'); s.vmOpen = true; return vReply('All saved. Anything to tell your therapist?', null); } go('log'); speak("Here is today. Say send to share it with your therapist."); },
+  include(k) { s.inc[k] = !s.inc[k]; App.share(true); },
+  async share(keep) {
+    if (!keep) { go('share'); s.inc = { did: true, felt: true, notes: true }; } s.summaryRes = null; render();
+    if (!(s.inc.did || s.inc.felt || s.inc.notes)) { s.summaryRes = { ok: false, error: { say: 'Choose at least one thing to share.' } }; render(); return; }
+    const res = visitNote();
+    s.summaryRes = res; render();
+    if (keep) return;
+    speak(res.ok ? 'Here is your note. Say send when you are happy.' : (res.error?.say || 'I could not write the note.'), () => listen(command));
+  },
+  async send() {
+    stopListening();
+    if (!s.summaryRes?.ok || s.sharing) return;
+    const text = [s.summaryRes.summary, ...(s.summaryRes.flags || [])].join('\n\n');
+    s.sharing = true;
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title:'My exercise log', text });
+        s.shareResult = 'shared'; go('sent');
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        s.shareResult = 'copied'; go('sent');
+      } else { s.notice = 'Sharing is unavailable in this browser. Please use your phone to share your note.'; render(); }
+    } catch (e) { if (e.name !== 'AbortError') { s.notice = 'I could not share your note. Please try again.'; render(); } }
+    finally { s.sharing = false; }
+  },
+  listen() { if (s.listening) { stopListening(); render(); return; } listen(expect || command, true); },
+  repeat() { if (lastSaid) speak(lastSaid); },
+  // reviewer controls
+  toggleAudio() { s.audio = !s.audio; if (!s.audio && 'speechSynthesis' in window) speechSynthesis.cancel(); render(); },
+  fast() { s.speed = s.speed === 1 ? 6 : 1; document.getElementById('speedLabel').textContent = s.speed === 1 ? 'normal' : '6×'; render(); },
+  forceUnreadable() { s.forceUnreadable = true; },
+  vfeed(text) { stopListening(); agentTurn(text); },
+  say(text) { stopListening(); const f = expect || command; expect = null; f(text); }, // reviewer: feed a spoken phrase
+  example() {
+    const t = { current: 'Yes', readback: 'Ten times', pages: 'Done', consent: 'Yes', saved: 'I did them all, it felt fine, no pain', unreadable: 'Try again', add: 'Ready', ready: 'Start', log: 'Send', share: 'Send', exercise: 'Pause', done: 'Done' }[s.screen] || 'Repeat';
+    stopListening(); const f = expect || command; expect = null; f(t);
+  },
+  async resetAll() {
+    clear(); stopListening(); stopCamera();
+    try {
+      const db = await scanDb();
+      await new Promise((resolve,reject)=>{const tx=db.transaction(['headers','contents'],'readwrite');tx.objectStore('headers').clear();tx.objectStore('contents').clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+    } catch {}
+    localStorage.removeItem(KEY);
+    Object.assign(s,{scans:[],activeScanId:null,openedScan:null,planView:'exercises',reviewIsNew:false,savingReview:false,reviewing:false,reviewBackup:null,editDraft:null,cloudOK:false,pages:[],photos:[],notes:[],viewing:null,plan:null,planRes:null,entries:[],card:0,idx:0,check:null,checkRes:null,summaryRes:null});go('add');
+  },
+  _state: s, _command: command, _go: go, _shared: () => shared()
+};
+window.addEventListener('pointerup', () => resumeReviewFeedback('pointer'));
+window.addEventListener('pointercancel', () => resumeReviewFeedback('pointer'));
+document.addEventListener('visibilitychange', () => { if (document.hidden) pauseReviewFeedback('hidden'); else resumeReviewFeedback('hidden'); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && s.screen === 'exercise' && !s.paused) { App.pause(); } else if (!document.hidden && s.screen === 'exercise') lockScreen(); });
+
+await aiReady;
+await loadScanHistory();
+s.screen = params.get('onboarding') === '1' || !s.onboarded ? 'welcome' : s.reviewing ? 'readback' : s.plan ? 'ready' : 'add';
+if (!REVIEW) persist();
+render(); App._ready = true;
+</script>
+</body>
+</html>

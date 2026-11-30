@@ -1,0 +1,38 @@
+# Whitelist: only the runnable Rebranch app goes to GitHub.
+# Everything else in this folder (research, notes, memory, drafts, reference images) stays local.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/firebase.preview.json
+!/firebase.rebranch.json
+
+!/prototype/
+/prototype/*
+!/prototype/app-v1/
+/prototype/app-v1/shots
+/prototype/app-v1/__pycache__/
+/prototype/app-v1/contact-sheet.png
+/prototype/app-v1/*-result.json
+/prototype/app-v1/REVIEW.md
+!/prototype/voice-orb/
+
+!/build/
+/build/*
+!/build/ai/
+!/build/ai-contract.json
+/build/ai/node_modules/
+
+!/brand/
+/brand/*
+!/brand/rebranch-symbol-v1*.svg
+!/brand/rebranch-symbol-v1*.png
+!/brand/rebranch-lockup-v1.*
+!/brand/rebranch-app-icon-v2.png
+
+# Never commit (kept from the previous ignore list)
+/.firebase/
+/firebase-debug.log
+/ui-debug.log
+/rebranch-site/
+/preview-site/

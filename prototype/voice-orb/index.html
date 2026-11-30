@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebranch voice membrane</title>
+<style>
+:root{--petrol:#07576A;--mint:#80D9CD;--ice:#D5F5FA;--lav:#D8DAFF;--ink:#16191b;--soft:#5d6468;--font:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);color:var(--ink);background:#e9ebee;font-size:17px;line-height:1.4}
+header{padding:20px 24px 4px}
+header h1{font-size:22px}
+header p{color:var(--soft);font-size:15px;margin-top:4px;max-width:900px}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;padding:16px 24px 32px;align-items:flex-start}
+.phone{width:360px;height:640px;border-radius:40px;overflow:hidden;position:relative;flex:none;box-shadow:0 18px 50px rgba(0,0,0,.14)}
+.light{background:
+  radial-gradient(55% 35% at 8% 6%,rgba(47,100,117,.18),transparent 72%),
+  radial-gradient(50% 30% at 96% 30%,rgba(216,218,255,.55),transparent 72%),
+  radial-gradient(60% 35% at 20% 96%,rgba(128,217,205,.25),transparent 72%),
+  linear-gradient(180deg,#f2f3f5,#e9ebee)}
+.dark{background:linear-gradient(180deg,#05333f 0%,#07576A 60%,#2f7f8c 100%);color:#fff}
+.label{position:absolute;top:18px;left:0;right:0;text-align:center;font-size:14px;font-weight:600;color:var(--soft)}
+.dark .label{color:#bfe3e3}
+.fake{position:absolute;left:24px;right:24px;top:64px;display:flex;flex-direction:column;gap:12px}
+.fake i{display:block;height:64px;border-radius:20px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7)}
+
+/* ---- the component: a button whose face is the membrane ---- */
+.vbutton{position:relative;border:0;background:none;padding:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--petrol);-webkit-tap-highlight-color:transparent}
+.vbutton canvas{position:absolute;left:50%;top:50%;width:var(--fx);height:var(--fx);transform:translate(-50%,-50%);pointer-events:none}
+/* session count: the number sits inside the membrane */
+.cstage{position:absolute;inset:56px 0 0;display:flex;flex-direction:column;align-items:center;padding:12px 24px 0;text-align:center}
+.cstage h2{font-size:24px;margin-top:8px}
+.cstage .sub{color:var(--soft);font-size:17px;margin-top:4px}
+.countorb{position:relative;width:200px;height:200px;--fx:460px;margin:72px 0 0;display:grid;place-items:center;color:var(--petrol)}
+.countorb canvas{position:absolute;left:50%;top:50%;width:var(--fx);height:var(--fx);transform:translate(-50%,-50%);pointer-events:none}
+.countnum{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;line-height:1}
+.countnum b{font-size:80px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.countnum span{font-size:17px;font-weight:600;margin-top:6px;opacity:.75}
+.vbutton:focus-visible{outline:3px solid var(--petrol);outline-offset:6px}
+.dark .vbutton:focus-visible{outline-color:var(--ice)}
+.orb-fallback{background:radial-gradient(circle at 50% 50%,var(--ice) 0 34%,rgba(128,217,205,.85) 35%,rgba(128,217,205,0) 62%);border-radius:50%}
+
+.tabs{position:absolute;left:16px;right:16px;bottom:22px;display:flex;align-items:center;gap:12px}
+.pill{flex:1;height:64px;border-radius:32px;display:flex;justify-content:space-around;align-items:center;color:var(--soft);
+  background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,255,255,.30) 45%,rgba(255,255,255,.44));backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7)}
+.pill span{width:26px;height:26px;border-radius:8px;border:2.4px solid currentColor;opacity:.6}
+.tabmic{width:68px;height:68px;--fx:132px;flex:none}
+
+.vstage{position:absolute;inset:64px 0 0;display:flex;flex-direction:column;align-items:center;gap:18px;padding:40px 24px 0;text-align:center}
+.bigmic{width:168px;height:168px;--fx:300px;margin:44px 0 40px}
+.status{font-size:20px;color:#e6f6f6;min-height:28px}
+.reply{font-size:22px;font-weight:600;line-height:1.3;min-height:58px;max-width:300px}
+
+.panel{flex:1;min-width:300px;max-width:520px;background:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.panel h2{font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.panel button{font:600 15px var(--font);border:1px solid #d6dadd;background:#f6f7f8;color:var(--ink);padding:10px 14px;border-radius:12px;cursor:pointer;min-height:44px}
+.panel button[aria-pressed="true"]{background:var(--petrol);border-color:var(--petrol);color:#fff}
+.panel label{display:flex;align-items:center;gap:10px;font-size:15px}
+.panel input[type=range]{flex:1}
+.note{font-size:13px;color:var(--soft)}
+.sim{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:#fff3cd;color:#7a5b00;border-radius:6px;padding:1px 6px;margin-left:6px}
+pre{background:#0b2630;color:#cfe9ea;border-radius:14px;padding:12px;font-size:13px;white-space:pre-wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:420px){.wrap{padding:12px 16px}.phone{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rebranch voice membrane — isolated prototype</h1>
+  <p>Procedural WebGL (SDF morph + domain-warped gradient), driven by real voice events. Not connected to the app. Brand: petrol #07576A, mint #80D9CD, ice #D5F5FA, lavender #D8DAFF.</p>
+</header>
+
+<div class="wrap">
+  <div class="phone light" aria-label="Preview: tab bar microphone">
+    <div class="label">Tab bar mic (light ground)</div>
+    <div class="fake" aria-hidden="true"><i></i><i></i><i></i></div>
+    <nav class="tabs" aria-label="Preview tab bar">
+      <div class="pill" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <button class="vbutton tabmic" id="tabmic"><canvas aria-hidden="true"></canvas></button>
+    </nav>
+  </div>
+
+  <div class="phone dark" aria-label="Preview: voice mode">
+    <div class="label">Voice mode (dark ground)</div>
+    <div class="vstage">
+      <button class="vbutton bigmic" id="bigmic"><canvas aria-hidden="true"></canvas></button>
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="reply" id="reply" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="phone light" aria-label="Preview: session count">
+    <div class="label">Session count</div>
+    <div class="cstage">
+      <h2>Seated knee extension</h2>
+      <div class="sub" id="csub">3 sets of 10 · Left side</div>
+      <div class="countorb" id="countorb"><canvas aria-hidden="true"></canvas>
+        <div class="countnum" aria-live="assertive"><b id="cnum">0</b><span id="cof">of 10</span></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="Prototype controls">
+    <div>
+      <h2>State</h2>
+      <div class="row" id="states"></div>
+    </div>
+    <div>
+      <h2>Real inputs</h2>
+      <div class="row">
+        <button id="micBtn">Use my microphone</button>
+        <button id="speakBtn">Speak a sample</button>
+        <button id="cycleBtn">Run full cycle</button>
+      </div>
+      <p class="note" id="heard"></p>
+    </div>
+    <div>
+      <h2>Session count</h2>
+      <div class="row">
+        <button id="setBtn">Run a set (10 reps)</button>
+        <button id="holdBtn">Hold 5 seconds</button>
+        <button id="cpauseBtn">Pause</button>
+      </div>
+      <p class="note">Same timing as the app: 3-2-1 get ready, one rep every 2.6 s, holds count down each second. Numbers are spoken as in the app.</p>
+    </div>
+    <div>
+      <h2>Manual level <span class="sim">simulated</span></h2>
+      <label>0 <input type="range" id="level" min="0" max="100" value="0" aria-label="Simulated voice level"> 1</label>
+    </div>
+    <div class="row">
+      <button id="rmBtn" aria-pressed="false">Reduced motion</button>
+    </div>
+    <pre id="panel" aria-label="State panel"></pre>
+    <p class="note">Listening uses the real microphone level (Web Audio analyser) while Chrome speech recognition runs at the same time. Speaking uses speechSynthesis word-boundary events as the envelope, because speechSynthesis exposes no audio stream; if a voice fires no boundary events, a simulated syllable rhythm is used and labelled below.</p>
+  </section>
+</div>
+
+<script src="../app-v1/voice-orb.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const tab = new VoiceOrb($('tabmic').querySelector('canvas'), { dark: false });
+const big = new VoiceOrb($('bigmic').querySelector('canvas'), { dark: true });
+const orbs = [tab, big];
+
+// Accessible copy per state: the button label says what tapping does; the live region says what is happening.
+const COPY = {
+  idle:       { label: 'Talk to Rebranch',                    status: 'Tap the circle to talk' },
+  listening:  { label: 'Listening. Tap to stop',              status: 'Listening…' },
+  processing: { label: 'Thinking. Tap to stop',               status: 'Thinking…' },
+  speaking:   { label: 'Rebranch is speaking. Tap to talk',   status: 'Speaking' },
+  paused:     { label: 'Microphone paused. Tap to talk',      status: 'Microphone off' }
+};
+let state = 'idle', source = 'none', level = 0, rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let micStop = null, micStream = null, recog = null, synthTimer = null, fakeTimer = null, cycleTimers = [];
+
+function setState(n) {
+  state = n; orbs.forEach(o => o.setState(n));
+  for (const b of ['tabmic', 'bigmic']) $(b).setAttribute('aria-label', COPY[n].label);
+  $('status').textContent = COPY[n].status;
+  document.querySelectorAll('#states button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === n)));
+}
+function setLevel(v, src) { level = v; source = src; orbs.forEach(o => o.setLevel(v)); }
+
+// ---- Session count: same membrane, light ground, number inside ----
+const cnt = new VoiceOrb($('countorb').querySelector('canvas'), { dark: false });
+cnt.setState('counting');
+let cTimer = null, cPaused = false;
+const say = t => { if ('speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = .9; u.lang = 'en-GB'; speechSynthesis.speak(u); } };
+function stopCount() { clearInterval(cTimer); cTimer = null; cPaused = false; $('cpauseBtn').textContent = 'Pause'; }
+function show(n, of) { $('cnum').textContent = n; $('cof').textContent = of; }
+function runSet() {
+  stopCount(); cnt.setState('counting'); cnt.setProgress(0); let c = 3; show(c, 'get ready'); cnt.beat(.6); say('3');
+  cTimer = setInterval(() => { if (cPaused) return; c--; if (c > 0) { show(c, 'get ready'); cnt.beat(.6); say(String(c)); return; }
+    clearInterval(cTimer); let rep = 0; show(0, 'of 10'); say('Begin.');
+    cTimer = setInterval(() => { if (cPaused) return; rep++; show(rep, 'of 10'); cnt.setProgress(rep / 10); cnt.beat(1);
+      say(rep === 5 ? '5. Halfway.' : rep === 9 ? '9. One more.' : String(rep));
+      if (rep >= 10) { stopCount(); setTimeout(() => { cnt.setProgress(0); show('✓', 'well done'); }, 1500); } }, 2600);
+  }, 1100);
+}
+function runHold() {
+  stopCount(); const H = 5; let left = H; cnt.setState('holding'); cnt.setHold(0); show(left, 'hold'); say('Hold.');
+  cTimer = setInterval(() => { if (cPaused) return; left--; cnt.setHold((H - left) / H);
+    if (left > 0) { show(left, 'hold'); return; }
+    stopCount(); cnt.setHold(0); cnt.setState('counting'); cnt.beat(.7); show(1, 'of 10'); say('Relax. 1.'); }, 1000);
+}
+$('setBtn').onclick = runSet;
+$('holdBtn').onclick = runHold;
+$('cpauseBtn').onclick = () => { if (!cTimer) return; cPaused = !cPaused; $('cpauseBtn').textContent = cPaused ? 'Go on' : 'Pause'; cnt.setState(cPaused ? 'paused' : 'counting'); if (cPaused && 'speechSynthesis' in window) speechSynthesis.cancel(); };
+
+['idle', 'listening', 'processing', 'speaking', 'paused'].forEach(n => {
+  const b = document.createElement('button'); b.textContent = n[0].toUpperCase() + n.slice(1); b.dataset.s = n;
+  b.onclick = () => { stopAll(); setState(n); }; $('states').append(b);
+});
+
+$('level').oninput = e => { setLevel(e.target.value / 100, 'manual (simulated)'); };
+$('rmBtn').onclick = () => { rm = !rm; [...orbs, cnt].forEach(o => o.setReducedMotion(rm)); $('rmBtn').setAttribute('aria-pressed', String(rm)); };
+$('rmBtn').setAttribute('aria-pressed', String(rm));
+
+// ---- Listening: real mic amplitude + real speech recognition, side by side ----
+async function startMic() {
+  stopAll();
+  try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { $('heard').textContent = 'Microphone blocked: ' + e.name; return; }
+  const stops = await Promise.all(orbs.map(o => o.attachMic(micStream)));
+  micStop = () => { stops.forEach(f => f()); micStream.getTracks().forEach(t => t.stop()); micStream = null; };
+  source = 'microphone (real)'; setState('listening'); $('micBtn').setAttribute('aria-pressed', 'true');
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (R) {
+    recog = new R(); recog.lang = 'en-US'; recog.interimResults = false;
+    recog.onresult = ev => { const t = ev.results[0][0].transcript; $('heard').textContent = 'Heard: “' + t + '”'; stopMic(); think(t); };
+    recog.onerror = ev => { $('heard').textContent = 'Recognition: ' + ev.error; };
+    recog.onend = () => { if (state === 'listening' && micStop) { stopMic(); setState('idle'); } };
+    try { recog.start(); } catch {}
+  } else $('heard').textContent = 'No speech recognition in this browser; level only.';
+}
+function stopMic() { if (recog) { const r = recog; recog = null; try { r.abort(); } catch {} } if (micStop) { micStop(); micStop = null; } $('micBtn').setAttribute('aria-pressed', 'false'); setLevel(0, 'none'); }
+$('micBtn').onclick = () => micStop ? (stopMic(), setState('idle')) : startMic();
+
+function think(said) {
+  setState('processing'); $('reply').textContent = '';
+  const t = setTimeout(() => speakText(said ? 'You said: ' + said + '. Saved to your log.' : 'Three sets of ten. Saved to your log.'), 1800);
+  cycleTimers.push(t);
+}
+
+// ---- Speaking: speechSynthesis boundary events as the envelope ----
+function speakText(text, then) {
+  setState('speaking'); $('reply').textContent = text;
+  if (!('speechSynthesis' in window)) { fakeSyllables(); cycleTimers.push(setTimeout(() => endSpeak(then), text.length * 70)); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; u.lang = 'en-GB';
+  let gotBoundary = false; source = 'speech boundaries (real events)';
+  u.onboundary = e => { if (e.name && e.name !== 'word') return; gotBoundary = true; stopFake(); const w = (e.charLength || 4); orbs.forEach(o => o.pulse(Math.min(1, .45 + w * .06))); };
+  u.onstart = () => { synthTimer = setTimeout(() => { if (!gotBoundary) fakeSyllables(); }, 450); };
+  u.onend = u.onerror = () => endSpeak(then);
+  speechSynthesis.speak(u);
+}
+function fakeSyllables() { // only when the voice gives no boundary events
+  stopFake(); source = 'syllable rhythm (simulated)'; let ph = 0;
+  fakeTimer = setInterval(() => { ph += .11; const v = Math.max(0, Math.sin(ph * 4.2) * .5 + Math.sin(ph * 1.7) * .3 + .25); orbs.forEach(o => o.setLevel(v)); level = v; }, 33);
+}
+function stopFake() { clearInterval(fakeTimer); fakeTimer = null; }
+function endSpeak(then) { clearTimeout(synthTimer); stopFake(); setLevel(0, 'none'); if (state === 'speaking') setState('idle'); then && then(); }
+$('speakBtn').onclick = () => { stopAll(); speakText('Well done. Seated knee extension, three sets of ten. Say next when you are ready.'); };
+
+// ---- Full cycle: idle → listening → processing → speaking → paused → idle ----
+$('cycleBtn').onclick = () => {
+  stopAll(); setState('idle'); $('reply').textContent = '';
+  const at = (ms, f) => cycleTimers.push(setTimeout(f, ms));
+  at(2200, () => { setState('listening'); source = 'speech-like envelope (simulated)'; let ph = 0; fakeTimer = setInterval(() => { ph += .033; const env = Math.max(0, Math.sin(ph * 2.1)); const v = env * (.35 + .45 * Math.abs(Math.sin(ph * 13) * Math.sin(ph * 5.3))); orbs.forEach(o => o.setLevel(v)); level = v; }, 33); });
+  at(6200, () => { stopFake(); setLevel(0, 'none'); $('reply').textContent = ''; setState('processing'); });
+  at(8800, () => speakText('I stopped at five. Saved: five of ten, felt hard.', () => {
+    cycleTimers.push(setTimeout(() => { setState('paused'); $('reply').textContent = ''; }, 900));
+    cycleTimers.push(setTimeout(() => setState('idle'), 4200));
+  }));
+};
+
+function stopAll() { cycleTimers.forEach(clearTimeout); cycleTimers = []; stopFake(); stopMic(); clearTimeout(synthTimer); if ('speechSynthesis' in window) speechSynthesis.cancel(); setLevel(0, 'none'); $('level').value = 0; }
+
+// Tapping the orb itself behaves like the app: talk / stop.
+for (const b of ['tabmic', 'bigmic']) $(b).onclick = () => (state === 'listening' ? (stopMic(), setState('idle')) : startMic());
+
+// state panel
+let frames = 0, fps = 0, t0 = performance.now();
+(function loop(now) { frames++; if (now - t0 > 1000) { fps = frames; frames = 0; t0 = now; }
+  $('panel').textContent = JSON.stringify({ state, levelSource: source, level: +tab.level.toFixed(2), reducedMotion: rm, webgl: !!tab.gl, pageFps: fps }, null, 1);
+  requestAnimationFrame(loop); })(performance.now());
+
+setState('idle');
+</script>
+</body>
+</html>
