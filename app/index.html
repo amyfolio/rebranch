@@ -371,7 +371,7 @@ h1{letter-spacing:-.02em}
 /* Soft ambient colour behind everything so the glass has something to refract */
 .stage:not(.dark){background:
   radial-gradient(55% 35% at 8% 6%,rgba(47,100,117,.22),transparent 72%),
-  radial-gradient(50% 30% at 96% 30%,rgba(232,137,154,.24),transparent 72%),
+  radial-gradient(50% 30% at 96% 30%,rgba(190,194,255,.4),transparent 72%),
   radial-gradient(60% 35% at 20% 96%,rgba(143,180,193,.30),transparent 72%),
   linear-gradient(180deg,#f2f3f5,#e9ebee)}
 .card,.list li,.facts div,.sheetpanel,.scan-tile,.library-dose,.library-demo,.home-thumb,.lib li .thumb,
@@ -527,17 +527,18 @@ h1{letter-spacing:-.02em}
 .orbgl{position:absolute;left:50%;top:50%;width:230%;height:230%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1}
 .orb-fallback{background:radial-gradient(circle,#EBFDFE 0 30%,#B9F5F5 40%,rgba(185,245,245,0) 62%)}
 .tabs .tab-mic[data-orb],.tabs .tab-mic[data-orb].live,.tabs .tab-mic[data-orb]:hover{background:none;border:0;box-shadow:none;isolation:isolate;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none}
-.tabs .tab-mic .orbgl{width:196%;height:196%}
+.tabs .tab-mic .orbgl{width:150%;height:150%}
 .tabs .tab-mic:focus-visible{outline:3px solid #07576A;outline-offset:4px}
 .orb[data-orb]{background:none!important;animation:none!important;box-shadow:none!important;position:relative;isolation:isolate}
-.orb[data-orb] .orbgl{width:180%;height:180%}
+.orb[data-orb]{width:136px;height:136px}
+.orb[data-orb] .orbgl{width:165%;height:165%}
 .pcount[data-orb]{background:none!important;box-shadow:none!important;border:0;isolation:isolate}
 .pcount[data-orb] b{color:#07576A}
 .ring.orbhost{border:0;animation:none;background:none;position:relative;isolation:isolate;color:#07576A}
 .pcount[data-orb] .orbgl,.ring.orbhost .orbgl{width:200%;height:200%}
 .ring.orbhost~*,.pname,.pbody .figure{position:relative;z-index:1}  /* text stays above the halo */
 /* voice mode on the light ground, so the aqua gradient reads the same everywhere */
-.vm{background:radial-gradient(55% 35% at 8% 6%,rgba(47,100,117,.16),transparent 72%),radial-gradient(50% 30% at 96% 30%,rgba(216,218,255,.55),transparent 72%),radial-gradient(60% 35% at 20% 96%,rgba(128,217,205,.22),transparent 72%),linear-gradient(180deg,#f2f3f5,#e9ebee);color:var(--ink)}
+.vm{background:radial-gradient(55% 35% at 8% 6%,rgba(47,100,117,.16),transparent 72%),radial-gradient(50% 30% at 96% 30%,rgba(190,194,255,.4),transparent 72%),radial-gradient(60% 35% at 20% 96%,rgba(128,217,205,.22),transparent 72%),linear-gradient(180deg,#f2f3f5,#e9ebee);color:var(--ink)}
 .vm .vtop,.vm .hint,.vm .you{color:var(--soft)}
 .vm .status{color:#07576A}
 .vm .reply{color:var(--ink)}
