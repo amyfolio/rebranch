@@ -68,6 +68,25 @@ Rebranch turns the sheet the patient already has into a guided, voice-led sessio
 |---|---|---|---|---|
 | <img src="docs/screens/1-today.png" width="160"> | <img src="docs/screens/2-my-plan.png" width="160"> | <img src="docs/screens/4-exercise.png" width="160"> | <img src="docs/screens/6-all-done.png" width="160"> | <img src="docs/screens/7-my-log.png" width="160"> |
 
+## Flows
+
+Step-by-step desktop captures of the main flows. Click an image to see it full size. These were captured with the app's test AI, a fictional sheet and example data, so step 4 of the first flow shows a "Simulated" label.
+
+### 1. Bring in a therapist's sheet
+<img src="docs/flows/1-bring-in-a-sheet.png" alt="My plan, tap +, choose photo, upload, manual or voice, Gemini drafts the plan with unclear doses left open, confirm it is the current plan, saved beside your own plans" width="100%">
+
+### 2. Library to my plan
+<img src="docs/flows/2-library-to-plan.png" alt="Tap a body area, see its exercises, open steps and Check my form, add with a starting dose, added to Morning" width="100%">
+
+### 3. Hands-free routine
+<img src="docs/flows/3-hands-free-routine.png" alt="Start a plan's routine, get into position, reps counted aloud, how did that feel, All done shows what Gemini Nano heard on device" width="100%">
+
+### 4. Talk to me
+<img src="docs/flows/4-talk-to-me.png" alt="Ask what can you do, show me heel raise, add that to my routine asks first, added with undo" width="100%">
+
+### 5. My log for the therapist
+<img src="docs/flows/5-my-log.png" alt="Today's log and notes, then choose what to send to the therapist" width="66%">
+
 ## How it works
 
 ```mermaid
