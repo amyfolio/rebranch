@@ -528,6 +528,7 @@ h1{letter-spacing:-.02em}
 .orb-fallback{background:radial-gradient(circle,#EBFDFE 0 30%,#B9F5F5 40%,rgba(185,245,245,0) 62%)}
 .tabs .tab-mic[data-orb],.tabs .tab-mic[data-orb].live,.tabs .tab-mic[data-orb]:hover{background:none;border:0;box-shadow:none;isolation:isolate;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tabs .tab-mic .orbgl{width:150%;height:150%}
+@media (max-width:760px){.tabs .tab-mic[data-orb]{position:relative}}  /* the orb canvas must centre on the mic, not on the nav (Safari) */
 .tabs .tab-mic:focus-visible{outline:3px solid #07576A;outline-offset:4px}
 .orb[data-orb]{background:none!important;animation:none!important;box-shadow:none!important;position:relative;isolation:isolate}
 .orb[data-orb]{width:136px;height:136px}
@@ -1674,7 +1675,7 @@ window.App = {
     if (poseTestVid) { poseTestVid.pause(); URL.revokeObjectURL(poseTestVid.src); poseTestVid = null; poseTestFile = null; }
     if(s.screen!=='posture'||!s.pose)return;
     cancelAnimationFrame(poseRAF); if (poseStream) { poseStream.getTracks().forEach(x => x.stop()); poseStream = null; }
-    speechSynthesis?.cancel?.();const P = s.pose;s.pose=null;
+    window.speechSynthesis?.cancel?.();const P = s.pose;s.pose=null;
     if (P.reps) { s.entries.push({ exercise: P.exercise, done: P.reps, effort: null, pain: null, source:P.mode==='quad-set'?'user-confirmed':'camera',countEstimated:P.mode!=='quad-set', trackingMode:P.mode, route: 'on-device', simulated: false, at: new Date().toISOString() }); persist(); }
     if (P.from === 'exercise') { go('exercise'); s.paused = true; render(); } else if (P.from === 'libitem') go('libitem'); else go(s.plan ? 'ready' : 'add');
   },
@@ -1687,7 +1688,7 @@ window.App = {
   },
   shoot,
   voice() {  // one tap = the browser's required gesture; then hands-free
-    stopListening(); speechSynthesis?.cancel?.();
+    stopListening(); window.speechSynthesis?.cancel?.();
     s.voiceMode = true; s.vmOpen = true; s.micError = null;
     s.vm = { ...s.vm, phase: 'speaking', said: '', reply: '', card: null, confirm: null, muted: false, consent: REAL_AI && typeof AI?.voiceTurn === 'function' && !s.voiceOK };
     if (s.vm.consent) { render(); return; }
@@ -1696,11 +1697,11 @@ window.App = {
     vReply(intro, null);
   },
   voiceConsent(ok) { s.voiceOK = !!ok; persist(); s.vm.consent = false; App.voice(); },
-  orb() { speechSynthesis?.cancel?.(); clear(); s.vm.muted = false; listen(agentTurn, true); },
+  orb() { window.speechSynthesis?.cancel?.(); clear(); s.vm.muted = false; listen(agentTurn, true); },
   vsay(t) { stopListening(); agentTurn(t); },
   mute() { s.vm.muted = !s.vm.muted; if (s.vm.muted) { stopListening(); s.vm.phase = 'idle'; } else { listen(agentTurn, true); } render(); },
   undo() { const u = s.vm.undo; s.vm.undo = null; if (u) { u(); s.vm.card = null; s.vm.reply = 'Undone.'; } render(); },
-  endVoice() { stopListening(); speechSynthesis?.cancel?.(); s.voiceMode = false; s.vmOpen = false; s.vm.confirm = null; render(); },
+  endVoice() { stopListening(); window.speechSynthesis?.cancel?.(); s.voiceMode = false; s.vmOpen = false; s.vm.confirm = null; render(); },
   ob(k) { stopListening(); go(k); speak(k === 'how' ? 'Here is how it works. Show me your sheet. I read it back to you. Then I count with you, and save it. Say next.' : 'Can I listen when you talk? Then you can say next, or pause, instead of tapping. Say yes, or not now.', () => listen(command)); },
   async allowMic() {
     stopListening();
