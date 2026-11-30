@@ -5,7 +5,7 @@
 # Rebranch
 
 **Your physio's home exercises, read aloud, counted with you, and kept in your hands.**
-Voice-first home rehab for people over 50, built on hybrid on-device + cloud AI with Firebase AI Logic.
+Voice-first home exercise for people doing physiotherapy, built on hybrid on-device + cloud AI with Firebase AI Logic.
 
 [![Live app](https://img.shields.io/badge/Live_app-rebranch.web.app-07576A)](https://rebranch.web.app)
 [![Firebase AI Logic](https://img.shields.io/badge/Firebase_AI_Logic-hybrid_inference-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/docs/ai-logic/hybrid-on-device-inference)
@@ -37,7 +37,7 @@ Rebranch uses **Firebase AI Logic hybrid inference** as its core, not as an add-
 
 ## The problem
 
-After physiotherapy, people go home with a paper sheet or a PDF from HEP2go, PhysiApp or MedBridge. Older patients lose the sheet, can't read the small print mid-exercise, lose count, and forget what to tell their therapist next visit. Clinic apps lock the plan inside one provider's system and assume screen confidence.
+After physiotherapy, people go home with a paper sheet or a PDF from HEP2go, PhysiApp or MedBridge. Patients lose the sheet, can't read the small print mid-exercise, lose count, and forget what to tell their therapist next visit. Clinic apps lock the plan inside one provider's system and assume screen confidence.
 
 ## The solution
 
@@ -51,7 +51,7 @@ Rebranch turns the sheet the patient already has into a guided, voice-led sessio
 
 ## Key features
 
-- **Voice first, buttons as fallback.** Large type, no settings, typing only as a fallback. Designed for users over 50.
+- **Voice first, buttons as fallback.** Large type, no settings, typing only as a fallback, so the screen stays out of the way mid-exercise.
 - **Library with a body map.** 28 exercises browsed by tapping a body area (shoulder to ankle), each with an illustration, steps and the dose from the National Stroke Association's own videos.
 - **Talk to me.** "What can you do?", "Show me heel slide", "Add that to my routine". Rebranch asks before it changes the plan, and every change can be undone.
 - **Plans of your own.** The therapist's sheet, Morning, Evening and named plans stay separate; each has its own routine on Today.
