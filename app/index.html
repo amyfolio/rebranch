@@ -643,6 +643,28 @@ h1{letter-spacing:-.02em}
 .plan-empty{display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .plan-empty h2{font-size:22px;margin-bottom:4px}
 .edit-name{font-size:26px;margin:4px 0 8px}
+.pick-search{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 18px;border-radius:28px;background:rgba(255,255,255,.75);border:1px solid var(--line);color:var(--soft)}
+.pick-search input{flex:1;min-width:0;border:0;background:none;font:500 19px var(--font);color:var(--ink);outline:none}
+.pick-areas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin:12px -24px 4px;padding-left:24px;padding-right:24px;scrollbar-width:none}
+.pick-areas button{flex:none;min-height:44px;font-size:16px}
+.pick-list li.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.pick-list li.inplan{opacity:.55}
+.pick-list li button{position:relative}
+.pick-check{margin-left:auto;flex:none;width:32px;height:32px;border-radius:16px;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+.pick-list li.sel .pick-check{background:var(--accent);border-color:var(--accent)}
+.pick-empty{color:var(--soft);text-align:center;margin:24px 0}
+.pick-tray{gap:10px}
+.pick-slot,.slot-switch{display:flex;gap:8px}
+.pick-slot button,.slot-switch button{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--line);background:rgba(255,255,255,.7);font:600 17px var(--font);color:var(--ink);cursor:pointer}
+.pick-slot button.on,.slot-switch button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.slot-switch{margin:4px 0 10px}
+.slot-switch button{min-height:40px;font-size:15px}
+.plan-slot{font-size:20px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.slot-card{margin-bottom:14px}
+.slot-card h2{display:flex;align-items:center;gap:8px}
+.slot-card .cta{min-height:56px;font-size:19px;margin-top:12px}
+.slot-card .home-list{margin-top:12px}
+.own-dose{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .added-note{display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;margin:0 0 4px}
 .plan-empty .cta,.home-routine .plan-setup{min-height:56px;font-size:19px}
 </style>
@@ -1009,11 +1031,13 @@ const ico = (n, z = 26) => {
     next:'<path d="M6 5l9 7-9 7z" fill="currentColor" stroke="none"/><path d="M18 5v14" stroke-width="2.6"/>',
     pause:'<path d="M8 5v14M16 5v14" stroke-width="3.2"/>',
     check:'<path d="M5 12.5l4.5 4.5L19 7" stroke-width="2.8"/>',
+    search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
     lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     hand:'<path d="M12 3v9M8 6v7M16 6v7M5 10v4a7 7 0 0 0 14 0v-4"/>',
     send:'<path d="M4 12l16-8-6 16-3-7z"/>',
+    moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>',
     sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 15l2 2 4-4"/>',
     photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
@@ -1045,7 +1069,20 @@ function dose(e) {
   if (e.side === 'both') p.push('each side'); else if (e.side) p.push(`${e.side} side`);
   return p.join(', ');
 }
-const playable = () => (s.plan || []).filter(e => !e.askTherapist && (e.reps || e.holdSeconds));
+// Morning and evening routines: library-built rows carry slot; sheet rows without one count for both.
+const SLOTS = { morning:'Morning', evening:'Evening' };
+const slotNow = () => new Date().getHours() < 14 ? 'morning' : 'evening';
+const hasSlots = () => (s.plan || []).some(e => SLOTS[e.slot]);
+const ready = e => !e.askTherapist && (e.reps || e.holdSeconds);
+function activeSlot() {
+  if (!hasSlots()) return null;
+  if (SLOTS[s.slotView]) return s.slotView;
+  const now = slotNow(), other = now === 'morning' ? 'evening' : 'morning';
+  const has = k => (s.plan || []).some(e => e.slot === k && ready(e));
+  return has(now) || !has(other) ? now : other;
+}
+const playable = () => { const sl = activeSlot(); return (s.plan || []).filter(e => ready(e) && (!sl || !SLOTS[e.slot] || e.slot === sl)); };
+const isOwn = e => !!(e?.libId || e?.toldBy);
 const ex = () => playable()[s.idx];
 const nextPendingIndex = () => playable().findIndex((e, i) => i > s.idx && (s.redo || !doneToday(e)));
 const nextPendingExercise = () => playable()[nextPendingIndex()];
@@ -1066,6 +1103,22 @@ function ptop() {
 }
 function sessionActions() {
   return '<div class="session-actions"><button class="cta second" onclick="App.skipEx()">Skip exercise</button><button class="cta second" onclick="App.finish()">Exit routine</button></div>';
+}
+const slotList = k => (s.plan || []).filter(e => ready(e) && (!SLOTS[e.slot] || e.slot === k));
+const slotDone = k => !(s.plan || []).some(e => e.slot === k) || (slotList(k).length > 0 && slotList(k).every(doneToday));
+function slotCard(k) {
+  const list = slotList(k), done = list.filter(doneToday).length, finished = list.length > 0 && done === list.length;
+  const rows = [...list.filter(x => !doneToday(x)), ...list.filter(doneToday)];
+  return `<section class="card home-routine slot-card" aria-label="${SLOTS[k]} routine"><div class="home-count"><h2>${ico(k === 'morning' ? 'sun' : 'moon', 22)} ${SLOTS[k]}</h2><span>${done} of ${list.length} done</span></div><div class="home-progress" role="progressbar" aria-label="${SLOTS[k]} exercises completed" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${done}"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div>${!list.length ? `<p class="sub">Reps not set yet</p><button class="cta second" onclick="App.tab('plan')">${ico('sheet', 22)} Set reps in My plan</button>` : finished ? `<p class="sub">${SLOTS[k]} routine done</p>` : `<button class="cta ${k === slotNow() ? '' : 'second'}" onclick="App.startSlot('${k}')">${ico('play', 22)} ${done ? 'Keep going' : `Start ${SLOTS[k].toLowerCase()} routine`}</button>`}${rows.length ? `<ul class="list home-list" aria-label="${SLOTS[k]} exercises">${rows.map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.startSlot('${k}', ${list.indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</section>`;
+}
+function planGroups(list) {
+  if (!hasSlots()) return [[null, list.map((x, n) => ({ x, n }))]];
+  return [...Object.entries(SLOTS), [null, 'Anytime']].map(([k, label]) => [label, list.filter(x => k ? x.slot === k : !SLOTS[x.slot]).map((x, n) => ({ x, n }))]).filter(([, rows]) => rows.length);
+}
+function planRow(x, n) {
+  const L = libOf(x), noDose = x.askTherapist || !(x.reps || x.holdSeconds), own = isOwn(x) && !x.askTherapist;
+  const note = noDose ? (own ? 'Reps not set' : 'Ask my therapist first') : dose(x);
+  return `<li ${L ? `class="tap" role="button" tabindex="0" aria-label="${esc(x.name)}" onclick="App.lib('${L.id}')"` : ''}><div class="n">${n + 1}</div><div><b>${esc(x.name)}</b><small class="${noDose && !own ? 'warn' : ''}">${esc(note)}</small>${x.notes ? `<small>“${esc(x.notes)}”</small>` : ''}</div>${L ? `<span class="chev">${ico('back', 22)}</span>` : ''}</li>`;
 }
 function planHead() {
   const has = (s.plan || []).length;
@@ -1382,7 +1435,7 @@ function libraryDetailScreen(l) {
   if (!l) return libraryMapScreen();
   const mine = onPlan(l);
   const asked = todaysNotes().some(n => n.note === `Can I do ${l.name.toLowerCase()}?`);
-  const inner = `<h1>${esc(l.name)}</h1>${l.video ? videoBlock(l) : ''}${mine ? `<div class="library-dose"><small>${mine.page || !(mine.libId || mine.toldBy) ? "From my therapist's sheet" : 'In my plan'}</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>` : `<div class="lib-status"><span>Not on my plan</span><button class="pillbtn" onclick="App.addFromLibrary('${l.id}')">${ico('plus', 20)} Add to my plan</button>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="link" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
+  const inner = `<h1>${esc(l.name)}</h1>${l.video ? videoBlock(l) : ''}${mine ? (isOwn(mine) && !mine.page ? `<div class="library-dose own-dose"><div><small>In my ${SLOTS[mine.slot] ? SLOTS[mine.slot].toLowerCase() + ' ' : ''}plan</small><b>${esc(dose(mine) || 'Reps not set')}</b></div><button class="pillbtn" onclick="App.editOwn()">${dose(mine) ? 'Change' : 'Set reps'}</button></div>` : `<div class="library-dose"><small>From my therapist's sheet</small><b>${esc(dose(mine) || 'Ask my therapist how many')}</b></div>`) : `<div class="lib-status"><span>Not on my plan</span><button class="pillbtn" onclick="App.addFromLibrary('${l.id}')">${ico('plus', 20)} Add to my plan</button>${asked ? `<button class="link" onclick="App.tab('log')">View my log</button>` : `<button class="link" onclick="App.askAbout()">${ico('note', 20)} Ask my therapist first</button>`}</div>`}${l.steps?.length ? `<div class="library-section"><h2>How to do it</h2></div><ol class="steps">${l.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>` : ''}${l.nsaOnly ? '' : formCheckControl(l)}`;
   if (WIDE.matches) return librarySplit(l.id, `<div class="body library-detail">${inner}</div>`);
   return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body library-detail">${inner}</div>${tabs('library')}</div>`;
 }
@@ -1521,15 +1574,16 @@ function view() {
     }
     case 'editexercise': {
       const c = s.editDraft;
-      return `<div class="stage">${top(s.editNew ? 'Add exercise' : 'Edit exercise', {close:true}).replace('App.home()', 'App.closeEdit()')}<div class="body">${srcBlock(c)}${c.libId ? `<h1 class="edit-name">${esc(c.name)}</h1>` : `<button class="link" style="text-align:left" onclick="App.editSpeak('name')">${ico('mic',22)} ${esc(c.name || 'Tell me the exercise name')}</button>`}${s.editField ? `<p class="sub" role="status">${s.listening ? `Listening for ${esc(({name:'exercise name',sets:'sets',reps:'repetitions',holdSeconds:'hold duration'})[s.editField])}...` : esc(MIC_HELP[s.micError] || 'Tap the field to try again.')}</p>` : ''}${['sets','reps','holdSeconds'].map(k=>`<div class="edit-row"><label>${{sets:'Sets',reps:'Repetitions',holdSeconds:'Hold (seconds)'}[k]}</label><button onclick="App.stepDose('${k}',-1)" aria-label="Decrease ${k}">&minus;</button><button class="edit-value" onclick="App.editSpeak('${k}')" aria-label="Say ${k}">${c[k] ?? '&mdash;'}</button><button onclick="App.stepDose('${k}',1)" aria-label="Increase ${k}">+</button></div>`).join('')}<h2 class="home-heading">Side</h2><div class="edit-side">${[[null,'Not given'],['left','Left'],['right','Right'],['both','Both']].map(([v,label])=>`<button class="${c.side===v ? 'on' : ''}" onclick="App.editSide(${v ? `'${v}'` : 'null'})">${label}</button>`).join('')}</div><button class="link" onclick="App.editDefer()">${c.askTherapist ? 'Use this exercise' : 'Ask my therapist first'}</button>${c.page && s.photos[c.page-1] ? `<h2 class="home-heading">Original sheet</h2><img src="${s.photos[c.page-1]}" alt="Original sheet page ${c.page}" style="width:100%;height:auto;border-radius:14px;margin-bottom:20px">` : ''}</div><div class="bottom"><button class="cta" onclick="App.saveExercise()" ${c.name.trim() ? '' : 'disabled'}>${s.editNew ? (s.ownAdd ? 'Add to my plan' : 'Add exercise') : 'Done'}</button><button class="link" onclick="App.closeEdit()">Cancel</button></div></div>`;
+      return `<div class="stage">${top(s.editNew ? 'Add exercise' : 'Edit exercise', {close:true}).replace('App.home()', 'App.closeEdit()')}<div class="body">${srcBlock(c)}${c.libId ? `<h1 class="edit-name">${esc(c.name)}</h1>` : `<button class="link" style="text-align:left" onclick="App.editSpeak('name')">${ico('mic',22)} ${esc(c.name || 'Tell me the exercise name')}</button>`}${s.editField ? `<p class="sub" role="status">${s.listening ? `Listening for ${esc(({name:'exercise name',sets:'sets',reps:'repetitions',holdSeconds:'hold duration'})[s.editField])}...` : esc(MIC_HELP[s.micError] || 'Tap the field to try again.')}</p>` : ''}${['sets','reps','holdSeconds'].map(k=>`<div class="edit-row"><label>${{sets:'Sets',reps:'Repetitions',holdSeconds:'Hold (seconds)'}[k]}</label><button onclick="App.stepDose('${k}',-1)" aria-label="Decrease ${k}">&minus;</button><button class="edit-value" onclick="App.editSpeak('${k}')" aria-label="Say ${k}">${c[k] ?? '&mdash;'}</button><button onclick="App.stepDose('${k}',1)" aria-label="Increase ${k}">+</button></div>`).join('')}<h2 class="home-heading">Side</h2><div class="edit-side">${[[null,'Not given'],['left','Left'],['right','Right'],['both','Both']].map(([v,label])=>`<button class="${c.side===v ? 'on' : ''}" onclick="App.editSide(${v ? `'${v}'` : 'null'})">${label}</button>`).join('')}</div>${s.ownAdd ? `<h2 class="home-heading">When</h2><div class="edit-side">${Object.entries(SLOTS).map(([v, label]) => `<button class="${c.slot === v ? 'on' : ''}" onclick="App.editSlot('${v}')">${label}</button>`).join('')}</div>` : `<button class="link" onclick="App.editDefer()">${c.askTherapist ? 'Use this exercise' : 'Ask my therapist first'}</button>`}${c.page && s.photos[c.page-1] ? `<h2 class="home-heading">Original sheet</h2><img src="${s.photos[c.page-1]}" alt="Original sheet page ${c.page}" style="width:100%;height:auto;border-radius:14px;margin-bottom:20px">` : ''}</div><div class="bottom"><button class="cta" onclick="App.saveExercise()" ${c.name.trim() ? '' : 'disabled'}>${s.editNew ? (s.ownAdd ? 'Add to my plan' : 'Add exercise') : s.ownAdd ? 'Save' : 'Done'}</button><button class="link" onclick="App.closeEdit()">Cancel</button></div></div>`;
     }
-    case 'addexercise': return `<div class="stage">${top('Add exercise', {close:true}).replace('App.home()', 'App.closePicker()')}<div class="body">${s.justAdded ? `<p class="added-note" role="status">${ico('check', 20)} Added to my plan: ${esc(s.justAdded)}</p>` : ''}${s.ownAdd ? '' : `<button class="cta second" onclick="App.newExercise()">${ico('mic')} Say exercise name</button>`}<h2 class="home-heading">Library</h2><ul class="list lib">${BROWSE_EXERCISES.map(l => `<li><button onclick="App.newExercise('${l.id}')" aria-label="Add ${esc(l.name)}"><span class="thumb" aria-hidden="true">${libraryAreaIcon(l.areas[0])}</span><span><b>${esc(l.name)}</b><small>${(s.plan || []).some(e => libOf(e)?.id === l.id) ? 'Already in my plan' : 'Add to my plan'}</small></span></button></li>`).join('')}</ul></div></div>`;
+    case 'addexercise': if (s.ownAdd === 'plan') return pickScreen(); return `<div class="stage">${top('Add exercise', {close:true}).replace('App.home()', 'App.closePicker()')}<div class="body">${s.justAdded ? `<p class="added-note" role="status">${ico('check', 20)} Added to my plan: ${esc(s.justAdded)}</p>` : ''}${s.ownAdd ? '' : `<button class="cta second" onclick="App.newExercise()">${ico('mic')} Say exercise name</button>`}<h2 class="home-heading">Library</h2><ul class="list lib">${BROWSE_EXERCISES.map(l => `<li><button onclick="App.newExercise('${l.id}')" aria-label="Add ${esc(l.name)}"><span class="thumb" aria-hidden="true">${libraryAreaIcon(l.areas[0])}</span><span><b>${esc(l.name)}</b><small>${(s.plan || []).some(e => libOf(e)?.id === l.id) ? 'Already in my plan' : 'Add to my plan'}</small></span></button></li>`).join('')}</ul></div></div>`;
     case 'ready': {
       const list = playable(), left = list.filter(e => !doneToday(e)).length, completed = list.length - left;
       const finished = list.length > 0 && left === 0;
       const date = new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
       const action = !list.length ? 'Review my plan' : finished ? 'Start again' : completed ? 'Keep going' : 'Start my routine';
-      return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>My routine</h2><span>${completed} of ${list.length} done</span></div>${!list.length || finished ? `<p class="sub">${finished ? 'All done for today' : 'Plan details needed'}</p>` : ''}<div class="home-progress" role="progressbar" aria-label="Exercises completed today" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${completed}"><i style="width:${list.length ? completed / list.length * 100 : 0}%"></i></div><button class="cta huge" onclick="${!list.length ? "App.tab('plan')" : 'App.routine()'}">${!list.length ? ico('sheet') : ico('play')}${action}</button>${finished ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</section>${list.length ? `<ul class="list home-list" aria-label="Today's exercises">${[...list.filter(x => !doneToday(x)), ...list.filter(doneToday)].map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.routine(${playable().indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</div>${tabs('today')}</div>`;
+      if (hasSlots()) return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p>${Object.keys(SLOTS).filter(k => (s.plan || []).some(e => e.slot === k)).map(slotCard).join('')}${Object.keys(SLOTS).every(k => slotDone(k)) ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</div>${tabs('today')}</div>`;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body home"><h1>Today</h1><p class="home-date">${esc(date)}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>${activeSlot() ? `${SLOTS[activeSlot()]} routine` : 'My routine'}</h2><span>${completed} of ${list.length} done</span></div>${hasSlots() ? `<div class="slot-switch" role="group" aria-label="Routine">${Object.entries(SLOTS).map(([k, label]) => `<button class="${activeSlot() === k ? 'on' : ''}" aria-pressed="${activeSlot() === k}" onclick="App.slot('${k}')">${label}</button>`).join('')}</div>` : ''}${!list.length || finished ? `<p class="sub">${finished ? (activeSlot() ? `${SLOTS[activeSlot()]} routine done` : 'All done for today') : 'Plan details needed'}</p>` : ''}<div class="home-progress" role="progressbar" aria-label="Exercises completed today" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${completed}"><i style="width:${list.length ? completed / list.length * 100 : 0}%"></i></div><button class="cta huge" onclick="${!list.length ? "App.tab('plan')" : 'App.routine()'}">${!list.length ? ico('sheet') : ico('play')}${action}</button>${finished ? `<button class="link" onclick="App.share()">${ico('send', 20)} Send to my therapist</button>` : ''}</section>${list.length ? `<ul class="list home-list" aria-label="Today's exercises">${[...list.filter(x => !doneToday(x)), ...list.filter(doneToday)].map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.routine(${playable().indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</div>${tabs('today')}</div>`;
     }
     case 'library': return libraryMapScreen();
     case 'liblist': {
@@ -1541,7 +1595,7 @@ function view() {
     case 'plan': {
       const list = s.plan || [];
       if (s.planView === 'sheets') return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${s.scanError ? `<div class="notice">${esc(s.scanError)}<button class="link" onclick="App.reloadScans()">Try again</button></div>` : ''}<div class="scan-gallery">${s.scans.map(r=>`<button class="scan-tile" onclick="App.openScan('${r.id}')" aria-label="Open sheet ${esc(scanDate(r))}"><div class="scan-cover">${r.preview ? `<img loading="lazy" src="${r.preview}" alt="">` : ico('sheet',48)}</div><b>${esc(scanDate(r))}</b><small>${r.pages} ${r.pages === 1 ? 'page' : 'pages'} &middot; ${r.exercises} ${r.exercises === 1 ? 'exercise' : 'exercises'}</small>${r.id === s.activeScanId ? '<span class="scan-current">In use</span>' : ''}</button>`).join('')}</div>${!s.scans.length && !s.scanError ? '<p class="sub">No saved sheets yet</p>' : ''}</div>${tabs('plan')}</div>`;
-      return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((p, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${p}" alt=""></button>`).join('')}</div>` : ''}${list.length ? `<ul class="list">${list.map((x, i) => `<li ${libOf(x) ? `class="tap" role="button" tabindex="0" aria-label="How to do ${esc(x.name)}" onclick="App.lib('${libOf(x).id}')"` : ''}><div class="n">${i + 1}</div><div><b>${esc(x.name)}</b><small class="${x.askTherapist || !(x.reps || x.holdSeconds) ? 'warn' : ''}">${x.askTherapist || !(x.reps || x.holdSeconds) ? 'Ask my therapist first' : esc(dose(x))}</small>${x.notes ? `<small>“${esc(x.notes)}”</small>` : ''}</div>${libOf(x) ? `<span class="chev">${ico('back', 22)}</span>` : ''}</li>`).join('')}</ul>` : `<section class="card plan-empty" aria-label="Set up my plan"><h2>No plan yet</h2><button class="cta" onclick="App.capture()">${ico('cam', 22)} Scan my sheet</button><button class="cta second" onclick="App.buildPlan()">${ico('list', 22)} Choose from the library</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 20)} Upload a photo or PDF</button></section>`}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((p, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${p}" alt=""></button>`).join('')}</div>` : ''}${list.length ? `${s.planAdded ? `<p class="added-note" role="status">${ico('check', 20)} Added ${s.planAdded.n} ${s.planAdded.n === 1 ? 'exercise' : 'exercises'} to my ${SLOTS[s.planAdded.slot].toLowerCase()} plan. Tap one to set its reps.</p>` : ''}${planGroups(list).map(([label, rows]) => `${label ? `<h2 class="plan-slot">${label === 'Morning' ? ico('sun', 20) : label === 'Evening' ? ico('moon', 20) : ''} ${label} (${rows.length})</h2>` : ''}<ul class="list">${rows.map(({ x, n }) => planRow(x, n)).join('')}</ul>`).join('')}` : `<section class="card plan-empty" aria-label="Set up my plan"><h2>No plan yet</h2><button class="cta" onclick="App.capture()">${ico('cam', 22)} Scan my sheet</button><button class="cta second" onclick="App.buildPlan()">${ico('list', 22)} Choose from the library</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 20)} Upload a photo or PDF</button></section>`}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
     }
     case 'scandetail': {
       const r = s.openedScan;
@@ -1798,6 +1852,30 @@ async function pdfPages(file, max) {
     }
     return out;
   } finally { doc.destroy(); }
+}
+// Building my own plan (Mobbin: Bevel/Fitbit exercise pickers): search, filter, select several, confirm where they go.
+function pickScreen() {
+  const n = s.pick.length, taken = new Set((s.plan || []).map(e => libOf(e)?.id).filter(Boolean));
+  const rows = BROWSE_EXERCISES.map(l => {
+    const inPlan = taken.has(l.id), sel = s.pick.includes(l.id);
+    return `<li data-id="${l.id}" data-text="${esc((l.name + ' ' + l.areas.map(a => areaById(a)?.label || a).join(' ')).toLowerCase())}" data-areas="${l.areas.join(' ')}" class="${sel ? 'sel' : ''} ${inPlan ? 'inplan' : ''}"><button onclick="App.pickToggle('${l.id}')" ${inPlan ? 'disabled' : ''} aria-pressed="${sel}"><span class="thumb" aria-hidden="true">${libraryAreaIcon(l.areas[0])}</span><span><b>${esc(l.name)}</b><small>${inPlan ? 'In my plan' : sel ? 'Selected' : esc(areaById(l.areas[0])?.label || '')}</small></span><span class="pick-check" aria-hidden="true">${sel ? ico('check', 18) : ''}</span></button></li>`;
+  }).join('');
+  return `<div class="stage">${top('Add exercises', {close:true}).replace('App.home()', 'App.closePicker()')}<div class="body pick-body"><label class="pick-search">${ico('search', 22)}<input type="search" value="${esc(s.pickQuery)}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.pickFilter(this.value)" enterkeyhint="search"></label><div class="areas pick-areas" role="group" aria-label="Body area">${[['all', 'All'], ...BODY_AREAS.map(a => [a.id, a.label])].map(([id, label]) => `<button class="${s.pickArea === id ? 'on' : ''}" data-area="${id}" onclick="App.pickArea('${id}')">${label}</button>`).join('')}</div><ul class="list lib pick-list">${rows}</ul><p class="pick-empty" hidden>No exercises found</p></div><div class="bottom pick-tray"><div class="pick-slot" role="group" aria-label="Add to">${Object.entries(SLOTS).map(([k, label]) => `<button class="${s.pickSlot === k ? 'on' : ''}" data-slot="${k}" aria-pressed="${s.pickSlot === k}" onclick="App.pickSlot('${k}')">${label}</button>`).join('')}</div><button class="cta pick-add" onclick="App.pickConfirm()" ${n ? '' : 'disabled'}>${pickLabel()}</button></div></div>`;
+}
+const pickLabel = () => s.pick.length ? `Add ${s.pick.length} to ${SLOTS[s.pickSlot].toLowerCase()} plan` : 'Select exercises to add';
+function applyPickFilter() {
+  const words = (s.pickQuery || '').toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  document.querySelectorAll('#phone .pick-list li').forEach(li => {
+    const ok = words.every(w => li.dataset.text.includes(w)) && (s.pickArea === 'all' || li.dataset.areas.split(' ').includes(s.pickArea));
+    li.hidden = !ok; if (ok) shown++;
+  });
+  const empty = document.querySelector('#phone .pick-empty'); if (empty) empty.hidden = shown > 0;
+}
+function refreshPickTray() {
+  const b = document.querySelector('#phone .pick-add'); if (!b) return;
+  b.textContent = pickLabel(); b.disabled = !s.pick.length;
+  document.querySelectorAll('#phone .pick-slot button').forEach(x => { const on = x.dataset.slot === s.pickSlot; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
 }
 async function addPage(blob) {
   s.pages.push(blob ? { blob, url: URL.createObjectURL(blob) } : null);
@@ -2098,7 +2176,7 @@ window.App = {
     App.cancelNote();
   },
   cancelNote() { stopListening(); expect = null; s.noteDraft = ''; s.noteIndex = null; go(s.noteFrom === 'done' ? 'done' : 'log'); },
-  tab(k) { stopListening(); stopCamera(); s.ownAdd = null; s.justAdded = null; if (k === 'library') { s.libSel = null; s.videoOn = null; } go(k === 'today' ? (s.plan ? 'ready' : 'add') : k); speak({ library: 'Tap a body area, or say knee, hip or shoulder.', today: allDoneToday() ? 'All done for today.' : s.plan ? 'Say start when you are ready.' : 'No plan yet. Say scan my sheet, or say library.', plan: 'Here is your plan.', log: 'Here is your log.' }[k]); },
+  tab(k) { stopListening(); stopCamera(); s.ownAdd = null; s.justAdded = null; s.planAdded = null; s.slotView = null; if (k === 'library') { s.libSel = null; s.videoOn = null; } go(k === 'today' ? (s.plan ? 'ready' : 'add') : k); speak({ library: 'Tap a body area, or say knee, hip or shoulder.', today: allDoneToday() ? 'All done for today.' : s.plan ? 'Say start when you are ready.' : 'No plan yet. Say scan my sheet, or say library.', plan: 'Here is your plan.', log: 'Here is your log.' }[k]); },
   home() { stopCamera(); stopListening(); go(s.plan ? 'ready' : 'add'); speak(s.plan ? 'Say start when you are ready.' : 'No plan yet. Say scan my sheet, or say library.'); },
   sayName() { stopListening(); beginReview([], [], {ok:true,route:'local-rule',simulated:false}, true); App.newExercise(); },
   reviewPlan() { stopListening(); beginReview(s.plan || []); },
@@ -2110,14 +2188,41 @@ window.App = {
   undoRemove() { const r = s.reviewRemoved; if (!r) return; clearReviewFeedbackTimer(); s.plan.splice(r.index,0,r.item); s.reviewRemoved = null; persist(); render(); },
   backToReview() { stopListening(); s.editDraft = null; s.editField = null; go('readback'); },
   closeEdit() {
-    if (s.ownAdd) { stopListening(); s.editDraft = null; s.editField = null; if (s.ownAdd === 'lib') { s.ownAdd = null; go('libitem'); } else go('addexercise'); return; }
+    if (s.ownAdd) { stopListening(); s.editDraft = null; s.editField = null; if (s.ownAdd === 'lib' || s.ownAdd === 'edit') { s.ownAdd = null; go('libitem'); } else go('addexercise'); return; }
     App.backToReview();
   },
   addExercise() { stopListening(); s.ownAdd = null; s.justAdded = null; go('addexercise'); },
   // Experienced users build their plan straight from the library; nothing is prescribed for them.
-  buildPlan() { stopListening(); stopCamera(); s.ownAdd = 'plan'; s.justAdded = null; go('addexercise'); },
-  addFromLibrary(id) { stopListening(); s.videoOn = null; s.ownAdd = 'lib'; App.newExercise(id); },
-  closePicker() { stopListening(); s.justAdded = null; if (s.ownAdd) { s.ownAdd = null; go('plan'); } else App.backToReview(); },
+  buildPlan() { stopListening(); stopCamera(); Object.assign(s, { ownAdd:'plan', justAdded:null, pick:[], pickQuery:'', pickArea:'all', pickSlot:slotNow() }); go('addexercise'); },
+  pickToggle(id) {
+    s.pick = s.pick.includes(id) ? s.pick.filter(x => x !== id) : [...s.pick, id];
+    const li = document.querySelector(`#phone .pick-list li[data-id="${id}"]`), sel = s.pick.includes(id);
+    if (li) {
+      li.classList.toggle('sel', sel); li.querySelector('button').setAttribute('aria-pressed', sel);
+      li.querySelector('small').textContent = sel ? 'Selected' : (areaById(libById(id).areas[0])?.label || '');
+      li.querySelector('.pick-check').innerHTML = sel ? ico('check', 18) : '';
+    }
+    refreshPickTray();
+  },
+  pickFilter(q) { s.pickQuery = q; applyPickFilter(); },
+  pickArea(id) { s.pickArea = id; document.querySelectorAll('#phone .pick-areas button').forEach(b => b.classList.toggle('on', b.dataset.area === id)); applyPickFilter(); },
+  pickSlot(k) { if (SLOTS[k]) { s.pickSlot = k; refreshPickTray(); } },
+  pickConfirm() {
+    const room = 100 - (s.plan || []).length, ids = s.pick.slice(0, Math.max(0, room)); if (!ids.length) return;
+    const rows = ids.map(id => ({ name:libById(id).name, sets:null, reps:null, holdSeconds:null, side:null, notes:'', unclear:['reps'], page:null, libId:id, slot:s.pickSlot, toldBy:'me' }));
+    s.plan = [...(s.plan || []), ...rows]; persist();
+    s.planAdded = { n:rows.length, slot:s.pickSlot }; s.pick = []; s.ownAdd = null; s.planView = 'exercises'; go('plan');
+  },
+  slot(k) { s.slotView = SLOTS[k] ? k : null; render(); },
+  startSlot(k, at) { s.slotView = SLOTS[k] ? k : null; App.routine(at); },
+  editOwn() {
+    const L = libById(s.libItem), i = (s.plan || []).findIndex(e => L && (e.libId ? e.libId === L.id : !!L.match?.test(e.name)));
+    if (i < 0) return;
+    stopListening(); s.ownAdd = 'edit'; s.card = i; s.editNew = false; s.editDraft = structuredClone(s.plan[i]); s.editField = null; go('editexercise');
+  },
+  editSlot(v) { if (s.editDraft && SLOTS[v]) { s.editDraft.slot = v; render(); } },
+  addFromLibrary(id) { stopListening(); s.videoOn = null; s.ownAdd = 'lib'; App.newExercise(id); if (s.editDraft) s.editDraft.slot = slotNow(); },
+  closePicker() { stopListening(); s.justAdded = null; s.pick = []; if (s.ownAdd) { s.ownAdd = null; go('plan'); } else App.backToReview(); },
   newExercise(id) {
     if ((s.plan || []).length >= 100) { go(s.ownAdd ? 'plan' : 'readback'); s.notice = 'Your plan already has 100 exercises.'; render(); return; }
     const l = libById(id);
@@ -2147,6 +2252,9 @@ window.App = {
     if (!c.reps && !c.holdSeconds && !c.unclear.includes('reps')) c.unclear.push('reps');
     if (c.reps || c.holdSeconds) c.unclear = c.unclear.filter(k => !['reps','holdSeconds'].includes(k) || c[k] == null && !c.reps && !c.holdSeconds);
     c.toldBy = 'me';
+    if (!s.editNew && s.ownAdd === 'edit') {
+      s.plan[s.card] = c; s.editDraft = null; s.editField = null; s.ownAdd = null; persist(); go('libitem'); return;
+    }
     if (s.editNew && s.ownAdd) {  // added from the library outside a sheet review: save straight to the plan
       s.plan = [...(s.plan || []), c]; s.editDraft = null; s.editField = null; persist();
       if (s.ownAdd === 'lib') { s.ownAdd = null; go('libitem'); } else { s.justAdded = c.name; go('addexercise'); }
