@@ -2,7 +2,7 @@
 // CDN libraries (Firebase SDK, MediaPipe code and models): cache first, kept after first use.
 // Library icons ship with the app. The body illustration is cached first; YouTube playback needs internet.
 // Never caches POST requests (AI calls, App Check), so nothing personal is stored here.
-const VERSION = 'rb-2026-12-01j';
+const VERSION = 'rb-2026-12-01k';
 const BODY_IMAGE = './img/body-front.png';
 const BODY_IMAGE_URL = new URL(BODY_IMAGE, self.registration.scope).href;
 const EX_ART = ['./img/ex/0lA0na1RtlY.webp','./img/ex/0xd5KRCQP-s.webp','./img/ex/5sBymVOVS-A.webp','./img/ex/EP7-5RBSAjk.webp','./img/ex/Fsx21fbpV2o.webp','./img/ex/HTVVv4ESgms.webp','./img/ex/Ku5nQfhHDh8.webp','./img/ex/LjGn0FWI-8k.webp','./img/ex/Ta4Ht6iTEnE.webp','./img/ex/VB8doGLjRD8.webp','./img/ex/WLjOoQUgWs4.webp','./img/ex/WmOeBJ5j_A4.webp','./img/ex/X6Zo1v8YvGc.webp','./img/ex/YGasa-euqaA.webp','./img/ex/_vE4KzbYgBQ.webp','./img/ex/fmIrB-hZLSk.webp','./img/ex/h2-kEXSFPkU.webp','./img/ex/jV9wSXIBSB0.webp','./img/ex/k0CiPLyBHE4.webp','./img/ex/k2kjIE4BgcY.webp','./img/ex/mglfVFrK2ZI.webp','./img/ex/p11kGGFHfVY.webp','./img/ex/rAMPY8lAbfY.webp','./img/ex/snreku7MYSE.webp','./img/ex/tXQUxJH_BGI.webp','./img/ex/xIqtYqa1_Os.webp','./img/ex/xKfT6Tp843Q.webp','./img/ex/y5o3kTxn-aM.webp'];  // Library illustrations, small enough to keep offline

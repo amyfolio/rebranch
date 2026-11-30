@@ -767,6 +767,24 @@ h1{letter-spacing:-.02em}
 .own-dose{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .added-note{display:flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;margin:0 0 4px}
 .plan-empty .cta,.home-routine .plan-setup{min-height:56px;font-size:19px}
+
+/* Design system (Rebranch DS, 2026-12-01): every new Library surface uses the one liquid-glass material
+   (glass-hi -> glass-lo 135deg, glass-edge, glass-blur, shadow-glass) and the type tokens row-title / meta. */
+.lib.gallery li button,.area-grid button,.body-dash .lib-right,.lib-drawer,.mode-toggle,.lib-search,.pick-search,.plan-dest,.name-ideas button,.pick-slot button,.howto-btn,.fc-badge,.plan-cards .plan-card,.pick-areas button:not(.on){background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.30) 45%,rgba(255,255,255,.44) 100%);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 10px 30px rgba(20,40,50,.08)}
+.lib.gallery li button{border-radius:22px;transition:box-shadow .2s ease}
+.lib.gallery li button:hover,.area-grid button:hover,.plan-dest:hover{transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 14px 34px rgba(20,40,50,.11)}
+.area-grid button{border-radius:22px}
+.body-dash .lib-right,.lib-drawer{border-radius:28px}
+.lib-drawer{border-radius:28px 0 0 28px}
+.gart{background:rgba(255,255,255,.55);border-radius:16px}
+.gtext b,.area-grid b,.plan-dest b{font:600 18px/1.3 var(--font);color:var(--ink)}
+.gtext small,.area-grid small,.plan-dest small{font-size:15px;line-height:1.35;color:var(--soft)}
+.fc-badge{border-radius:12px;color:var(--ink);font:600 13px/1.3 var(--font)}
+.mode-toggle{border-radius:999px}
+.mode-toggle button{color:var(--ink)}
+.mode-toggle button.on{background:var(--accent);color:var(--accent-ink)}
+.body-dash .area-head h2{color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.lib.gallery li button{transition:none}}
 </style>
 </head>
 <body>
