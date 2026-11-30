@@ -13,12 +13,14 @@ out = root / ('rebranch-site' if args.rebranch else 'preview-site')
 if out.resolve() != out:
     raise SystemExit(f'Refusing to stage into a redirected directory: {out}')
 if out.exists(): shutil.rmtree(out)
-files = {f'app/{n}': f'app/{n}' for n in ('index.html', 'sw.js', 'voice-orb.js')}
+files = {f'app/{n}': f'app/{n}' for n in ('index.html', 'sw.js', 'voice-orb.js', 'manifest.webmanifest')}
+files.update({f'app/icons/{f.name}': f'app/icons/{f.name}' for f in (root / 'app/icons').glob('*.png')})
 for n in ['rebranch-ai.js', 'rebranch-ai.mock.js', 'client.js', 'schemas.js', 'config.js']:
     files[f'ai/{n}'] = f'ai/{n}'
 for src, dst in files.items():
-    text = (root / src).read_text(encoding='utf-8')
-    assert 'FIREBASE_APPCHECK_DEBUG_TOKEN =' not in text and 'debugToken' not in text, f'debug token reference in {src}'
+    if not src.endswith('.png'):
+        text = (root / src).read_text(encoding='utf-8')
+        assert 'FIREBASE_APPCHECK_DEBUG_TOKEN =' not in text and 'debugToken' not in text, f'debug token reference in {src}'
     (out / dst).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(root / src, out / dst)
 for sheet in (root / 'app/test-sheets').glob('*'):  # fictional sheets only
     for d in (out / 'test-sheets', out / 'app/test-sheets'):
@@ -26,8 +28,9 @@ for sheet in (root / 'app/test-sheets').glob('*'):  # fictional sheets only
 legacy = '<!doctype html><meta charset="utf-8"><title>Rebranch</title><script>location.replace("/app/"+location.search)</script><a href="/app/">Open Rebranch</a>'
 (out / 'prototype/app-v1').mkdir(parents=True, exist_ok=True); (out / 'prototype/app-v1/index.html').write_text(legacy, encoding='utf-8')
 if args.rebranch:
-    for name in ('index.html', 'sw.js', 'voice-orb.js'):
+    for name in ('index.html', 'sw.js', 'voice-orb.js', 'manifest.webmanifest'):
         shutil.copyfile(out / 'app' / name, out / name)
+    shutil.copytree(out / 'app/icons', out / 'icons')
 else:
     (out / 'index.html').write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rebranch</title><meta http-equiv="refresh" content="0;url=/app/?ai=real"><a href="/app/?ai=real">Open Rebranch</a>', encoding='utf-8')
 print(f'Staged app files in {out}. Nothing deployed.')
