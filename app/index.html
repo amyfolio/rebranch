@@ -686,6 +686,23 @@ h1{letter-spacing:-.02em}
 .pick-slot button.on,.slot-switch button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .slot-switch{margin:4px 0 10px}
 .slot-switch button{min-height:40px;font-size:15px}
+.plan-cards .plan-card{gap:14px}
+.plan-card b{display:block;font-size:20px}.plan-card small{color:var(--soft);font-size:16px}
+.plan-more{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.plan-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.plan-top .pillbtn{min-height:48px;padding:0 18px;font-size:17px;display:inline-flex;align-items:center;gap:6px}
+.plan-title{display:flex;align-items:center;gap:12px}
+.plan-title h1{margin:0}
+.plan-rename{flex:1;min-width:0;width:100%;box-sizing:border-box;font-size:22px;font-weight:700}
+.plan-start{margin:12px 0 4px}
+.plan-body > .cta.second{margin-top:14px}
+.edit-row .grow{flex:1;cursor:pointer}
+.edit-row small{display:block;color:var(--soft)}
+.edit-row .rm{min-height:44px;padding:0 14px;flex:none;font-size:16px}
+.confirm-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:14px;border-radius:18px;background:rgba(255,230,226,.7)}
+.confirm-row span{flex:1 1 100%;font-weight:600}
+.danger{color:#a3322a}
+.pillbtn.danger{background:#a3322a;color:#fff}
 .plan-slot{font-size:20px;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
 .slot-card{margin-bottom:14px}
 .slot-card h2{display:flex;align-items:center;gap:8px}
@@ -1151,7 +1168,26 @@ const slotDone = k => !(s.plan || []).some(e => e.slot === k) || (slotList(k).le
 function slotCard(k) {
   const list = slotList(k), done = list.filter(doneToday).length, finished = list.length > 0 && done === list.length;
   const rows = [...list.filter(x => !doneToday(x)), ...list.filter(doneToday)];
-  return `<section class="card home-routine slot-card" aria-label="${planName(k)} routine"><div class="home-count"><h2>${planIcon(k)} ${esc(planName(k))}</h2><span>${done} of ${list.length} done</span></div><div class="home-progress" role="progressbar" aria-label="${planName(k)} exercises completed" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${done}"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div>${!list.length ? `<p class="sub">Reps not set yet</p><button class="cta second" onclick="App.tab('plan')">${ico('sheet', 22)} Set reps in My plan</button>` : finished ? `<p class="sub">${esc(planName(k))} done</p>` : `<button class="cta ${k === slotNow() ? '' : 'second'}" onclick="App.startSlot('${k}')">${ico('play', 22)} ${done ? 'Keep going' : 'Start routine'}</button>`}${rows.length ? `<ul class="list home-list" aria-label="${planName(k)} exercises">${rows.map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.startSlot('${k}', ${list.indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</section>`;
+  return `<section class="card home-routine slot-card" aria-label="${planName(k)} routine"><div class="home-count"><h2>${planIcon(k)} ${esc(planName(k))}</h2><span>${done} of ${list.length} done</span></div><div class="home-progress" role="progressbar" aria-label="${planName(k)} exercises completed" aria-valuemin="0" aria-valuemax="${list.length || 1}" aria-valuenow="${done}"><i style="width:${list.length ? done / list.length * 100 : 0}%"></i></div>${!list.length ? `<p class="sub">Reps not set yet</p><button class="cta second" onclick="App.openPlan('${k}')">${ico('edit', 22)} Set reps</button>` : finished ? `<p class="sub">${esc(planName(k))} done</p>` : `<button class="cta ${k === slotNow() ? '' : 'second'}" onclick="App.startSlot('${k}')">${ico('play', 22)} ${done ? 'Keep going' : 'Start routine'}</button>`}${rows.length ? `<ul class="list home-list" aria-label="${planName(k)} exercises">${rows.map(x => `<li class="tap ${doneToday(x) ? 'done' : ''}" role="button" tabindex="0" aria-label="Start ${esc(x.name)}" onclick="App.startSlot('${k}', ${list.indexOf(x)})"><div class="home-thumb" aria-hidden="true">${exerciseAreaIcon(x)}${doneToday(x) ? `<span class="ok">${ico('check', 16)}</span>` : ''}</div><div><b>${esc(x.name)}</b><small>${doneToday(x) ? 'Done today' : esc(dose(x))}</small></div><span class="rowplay" aria-hidden="true">${ico('play', 22)}</span></li>`).join('')}</ul>` : ''}</section>`;
+}
+// Plans as their own screens: rows without a named plan (sheet or voice) form one more plan.
+const SHEET_PLAN = '__sheet';
+const planRows = id => (s.plan || []).map((x, i) => ({ x, i })).filter(({ x }) => id === SHEET_PLAN ? !planName(x.slot) : x.slot === id);
+const planLabel = id => id === SHEET_PLAN ? (s.photos.length ? "My therapist's sheet" : 'My exercises') : planName(id);
+const planGlyph = (id, size = 22) => id === SHEET_PLAN ? ico('sheet', size) : planIcon(id, size);
+const shownPlans = () => [...(planRows(SHEET_PLAN).length ? [SHEET_PLAN] : []), ...planList().map(([k]) => k).filter(k => planRows(k).length || !DEFAULT_PLANS.some(([d]) => d === k))];
+function planCard(id) {
+  const rows = planRows(id), need = rows.filter(({ x }) => !ready(x)).length;
+  return `<li class="tap plan-card" role="button" tabindex="0" aria-label="Open ${esc(planLabel(id))}" onclick="App.openPlan('${id}')"><span class="pd-ico">${planGlyph(id)}</span><div><b>${esc(planLabel(id))}</b><small>${rows.length ? `${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'}${need ? ` · ${need} need reps` : ''}` : 'No exercises yet'}</small></div><span class="chev">${ico('back', 22)}</span></li>`;
+}
+function planScreen() {
+  const id = s.planId, label = planLabel(id);
+  if (!label) { s.planId = null; return null; }
+  const rows = planRows(id), sheet = id === SHEET_PLAN, edit = s.planEdit && !sheet, canStart = rows.some(({ x }) => ready(x));
+  const editRow = ({ x, i }, n) => `<li class="edit-row"><div class="n">${n + 1}</div><div class="grow" role="button" tabindex="0" onclick="App.editRow(${i})" aria-label="Change ${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(ready(x) ? dose(x) : 'Reps not set')} · Change</small></div><button class="pillbtn rm" onclick="App.removeRow(${i})" aria-label="Remove ${esc(x.name)}">Remove</button></li>`;
+  const action = sheet ? `<button class="pillbtn" onclick="App.reviewPlan()">${ico('edit', 18)} Edit</button>` : edit ? `<button class="pillbtn" onclick="App.planEditDone()">Done</button>` : `<button class="pillbtn" onclick="App.planEdit()">${ico('edit', 18)} Edit</button>`;
+  const body = `<div class="plan-title"><span class="pd-ico">${planGlyph(id)}</span>${edit ? `<input class="plan-name plan-rename" value="${esc(label)}" maxlength="30" aria-label="Plan name">` : `<h1>${esc(label)}</h1>`}</div><p class="sub">${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'}</p>${sheet ? `${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((ph, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${ph}" alt=""></button>`).join('')}</div>` : ''}` : ''}${!edit && canStart ? `<button class="cta plan-start" onclick="${sheet ? 'App.routine()' : `App.startSlot('${id}')`}">${ico('play', 22)} Start routine</button>` : ''}${rows.length ? `<ul class="list">${rows.map((r, n) => edit ? editRow(r, n) : planRow(r.x, n)).join('')}</ul>` : '<p class="sub">No exercises yet</p>'}${sheet ? `<button class="cta second" onclick="App.capture()">${ico('cam', 22)} Scan a new sheet</button>` : `<button class="cta second" onclick="App.buildPlan('${id}')">${ico('plus', 22)} Add exercises</button>`}${edit ? (s.planDelete ? `<div class="confirm-row" role="alert"><span>Delete ${esc(label)}${rows.length ? ` and its ${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'}` : ''}?</span><button class="pillbtn danger" onclick="App.planDelete()">Delete</button><button class="link" onclick="App.planDeleteCancel()">Keep</button></div>` : `<button class="link danger" onclick="App.planDeleteAsk()">Delete this plan</button>`) : ''}`;
+  return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body"><div class="plan-top"><button class="round" onclick="App.planBack()" aria-label="Back to My plan">${ico('back', 24)}</button>${action}</div>${body}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
 }
 function planGroups(list) {
   if (!hasSlots()) return [[null, list.map((x, n) => ({ x, n }))]];
@@ -1164,10 +1200,10 @@ function planRow(x, n) {
 }
 function planHead() {
   const has = (s.plan || []).length;
-  return `<div class="titlebar"><h1>My plan</h1><div class="hacts">${has ? `<button class="round" onclick="App.buildPlan()" aria-label="Add from the library">${ico('plus', 22)}</button><button class="round" onclick="App.reviewPlan()" aria-label="Edit plan">${ico('edit', 22)}</button>` : ''}<button class="round" onclick="App.capture()" aria-label="Scan a new sheet">${ico('cam', 22)}</button></div></div>`;
+  return `<div class="titlebar"><h1>My plan</h1></div>`;
 }
 function planTabs() {
-  return `<div class="review-tools" role="group" aria-label="My plan view"><button class="${s.planView === 'exercises' ? 'on' : ''}" aria-pressed="${s.planView === 'exercises'}" onclick="App.planTab('exercises')">Exercises</button><button class="${s.planView === 'sheets' ? 'on' : ''}" aria-pressed="${s.planView === 'sheets'}" onclick="App.planTab('sheets')">Sheets (${s.scans.length})</button></div>`;
+  return `<div class="review-tools" role="group" aria-label="My plan view"><button class="${s.planView === 'exercises' ? 'on' : ''}" aria-pressed="${s.planView === 'exercises'}" onclick="App.planTab('exercises')">Plans</button><button class="${s.planView === 'sheets' ? 'on' : ''}" aria-pressed="${s.planView === 'sheets'}" onclick="App.planTab('sheets')">Sheets (${s.scans.length})</button></div>`;
 }
 const WIDE = window.matchMedia('(min-width:1100px)');
 WIDE.addEventListener?.('change', () => { if (window.App?._ready) render(); });
@@ -1634,10 +1670,12 @@ function view() {
       return `<div class="stage">${top('Library',{back:true,tabbed:true})}<div class="body"><h1>${esc(scopeLabel())}</h1><p class="liblist-count">${list.length} exercises</p>${libList(list, s.libScope)}</div>${tabs('library')}</div>`;
     }
     case 'libitem': return libraryDetailScreen(libById(s.libItem));
+    case 'planview': { const v = planScreen(); if (v) return v; s.screen = 'plan'; }
+    // falls through
     case 'plan': {
       const list = s.plan || [];
       if (s.planView === 'sheets') return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${s.scanError ? `<div class="notice">${esc(s.scanError)}<button class="link" onclick="App.reloadScans()">Try again</button></div>` : ''}<div class="scan-gallery">${s.scans.map(r=>`<button class="scan-tile" onclick="App.openScan('${r.id}')" aria-label="Open sheet ${esc(scanDate(r))}"><div class="scan-cover">${r.preview ? `<img loading="lazy" src="${r.preview}" alt="">` : ico('sheet',48)}</div><b>${esc(scanDate(r))}</b><small>${r.pages} ${r.pages === 1 ? 'page' : 'pages'} &middot; ${r.exercises} ${r.exercises === 1 ? 'exercise' : 'exercises'}</small>${r.id === s.activeScanId ? '<span class="scan-current">In use</span>' : ''}</button>`).join('')}</div>${!s.scans.length && !s.scanError ? '<p class="sub">No saved sheets yet</p>' : ''}</div>${tabs('plan')}</div>`;
-      return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((p, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${p}" alt=""></button>`).join('')}</div>` : ''}${list.length ? `${planGroups(list).map(([label, rows]) => `${label ? `<h2 class="plan-slot">${label === 'Anytime' ? '' : planIcon(planList().find(([, n]) => n === label)?.[0], 20)} ${esc(label)} (${rows.length})</h2>` : ''}<ul class="list">${rows.map(({ x, n }) => planRow(x, n)).join('')}</ul>`).join('')}` : `<section class="card plan-empty" aria-label="Set up my plan"><h2>No plan yet</h2><button class="cta" onclick="App.capture()">${ico('cam', 22)} Scan my sheet</button><button class="cta second" onclick="App.buildPlan()">${ico('list', 22)} Choose from the library</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 20)} Upload a photo or PDF</button></section>`}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
+      return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body">${planHead()}${planTabs()}${list.length || shownPlans().length ? `<ul class="list plan-cards">${shownPlans().map(planCard).join('')}</ul><div class="plan-more"><button class="cta second" onclick="App.buildPlan()">${ico('plus', 22)} New plan</button><button class="link picker-link" onclick="App.capture()">${ico('cam', 20)} Scan a therapist's sheet</button></div>` : `<section class="card plan-empty" aria-label="Set up my plan"><h2>No plan yet</h2><button class="cta" onclick="App.capture()">${ico('cam', 22)} Scan my sheet</button><button class="cta second" onclick="App.buildPlan()">${ico('list', 22)} Choose from the library</button><button class="link picker-link" onclick="App.pickPhoto()">${ico('photo', 20)} Upload a photo or PDF</button></section>`}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
     }
     case 'scandetail': {
       const r = s.openedScan;
@@ -1908,9 +1946,9 @@ function pickScreen() {
     const inPlan = taken.has(l.id), sel = s.pick.includes(l.id);
     return `<li${pickMatch(l) ? '' : ' hidden'} data-id="${l.id}" data-text="${esc((l.name + ' ' + l.areas.map(a => areaById(a)?.label || a).join(' ')).toLowerCase())}" data-areas="${l.areas.join(' ')}" class="${sel ? 'sel' : ''} ${inPlan ? 'inplan' : ''}"><button onclick="App.pickToggle('${l.id}')" ${inPlan ? 'disabled' : ''} aria-pressed="${sel}"><span class="thumb" aria-hidden="true">${libraryAreaIcon(l.areas[0])}</span><span><b>${esc(l.name)}</b><small>${inPlan ? 'In my plan' : sel ? 'Selected' : esc(areaById(l.areas[0])?.label || '')}</small></span><span class="pick-check" aria-hidden="true">${sel ? ico('check', 18) : ''}</span></button></li>`;
   }).join('');
-  return `<div class="stage">${top('Add exercises', {close:true}).replace('App.home()', 'App.closePicker()')}<div class="body pick-body"><label class="pick-search">${ico('search', 22)}<input type="search" value="${esc(s.pickQuery)}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.pickFilter(this.value)" enterkeyhint="search"></label><div class="areas pick-areas" role="group" aria-label="Body area">${[['all', 'All'], ...BODY_AREAS.map(a => [a.id, a.label])].map(([id, label]) => `<button class="${s.pickArea === id ? 'on' : ''}" data-area="${id}" onclick="App.pickArea('${id}')">${label}</button>`).join('')}</div><ul class="list lib pick-list">${rows}</ul><p class="pick-empty"${BROWSE_EXERCISES.some(pickMatch) ? ' hidden' : ''}>No exercises found</p></div><div class="bottom pick-tray"><button class="cta pick-add" onclick="App.openPickSheet()" ${n ? '' : 'disabled'}>${pickLabel()}</button></div></div>`;
+  return `<div class="stage">${top('Add exercises', {close:true}).replace('App.home()', 'App.closePicker()')}<div class="body pick-body"><label class="pick-search">${ico('search', 22)}<input type="search" value="${esc(s.pickQuery)}" placeholder="Search exercises" aria-label="Search exercises" oninput="App.pickFilter(this.value)" enterkeyhint="search"></label><div class="areas pick-areas" role="group" aria-label="Body area">${[['all', 'All'], ...BODY_AREAS.map(a => [a.id, a.label])].map(([id, label]) => `<button class="${s.pickArea === id ? 'on' : ''}" data-area="${id}" onclick="App.pickArea('${id}')">${label}</button>`).join('')}</div><ul class="list lib pick-list">${rows}</ul><p class="pick-empty"${BROWSE_EXERCISES.some(pickMatch) ? ' hidden' : ''}>No exercises found</p></div><div class="bottom pick-tray"><button class="cta pick-add" onclick="App.pickAdd()" ${n ? '' : 'disabled'}>${pickLabel()}</button></div></div>`;
 }
-const pickLabel = () => s.pick.length ? `Add ${s.pick.length} ${s.pick.length === 1 ? 'exercise' : 'exercises'}` : 'Select exercises to add';
+const pickLabel = () => !s.pick.length ? 'Select exercises to add' : s.pickTarget ? `Add ${s.pick.length} to ${planName(s.pickTarget)}` : `Add ${s.pick.length} ${s.pick.length === 1 ? 'exercise' : 'exercises'}`;
 const pickText = l => (l.name + ' ' + l.areas.map(a => areaById(a)?.label || a).join(' ')).toLowerCase();
 const pickMatch = l => (s.pickQuery || '').toLowerCase().split(/\s+/).filter(Boolean).every(w => pickText(l).includes(w)) && (s.pickArea === 'all' || l.areas.includes(s.pickArea));
 // Destination sheet (Mobbin: Spotify add to playlist, Pinterest save to board): New plan first, then each plan.
@@ -2002,7 +2040,7 @@ function planSourceLine() {
   if (!(s.plan || []).length) return '';
   if (!s.photos.length) return '';
   const src = s.source || {}, bits = [src.clinic, src.issued].filter(Boolean), st = s.planCheck?.status;
-  return `<p class="sub" style="margin-top:4px">${bits.length ? esc('From ' + bits.join(' · ')) : "From my therapist's sheet"}</p>${st === 'unsure' ? `<button class="src-chip warn" onclick="App.confirmCurrent('plan')">Not yet confirmed as my current plan</button>` : st === 'yes' ? `<span class="src-chip">${ico('check', 16)} I confirmed this is my plan</span>` : ''}`;
+  return `<p class="sub" style="margin-top:4px">${bits.length ? esc('From ' + bits.join(' · ')) : "From my therapist's sheet"}</p>${st === 'unsure' ? `<button class="src-chip warn" onclick="App.confirmCurrent('${s.screen === 'planview' ? 'planview' : 'plan'}')">Not yet confirmed as my current plan</button>` : st === 'yes' ? `<span class="src-chip">${ico('check', 16)} I confirmed this is my plan</span>` : ''}`;
 }
 function cleanSource(x) {
   if (!x || typeof x !== 'object') return null;
@@ -2199,9 +2237,9 @@ window.App = {
   },
   closeArea() { stopListening(); const id = s.libSel; s.libSel = null; if (!applyAreaSel()) render(); document.querySelector(`#phone .hs[data-area="${id}"][tabindex]`)?.focus({ preventScroll: true }); },
   libList(scope) { stopListening(); s.libScope = scope && scope !== 'all' && areaById(scope) ? scope : 'all'; s.libSel = null; go('liblist'); const n = inArea(s.libScope).length; speak(`${scopeLabel()}. ${n} exercises. Say a name to open one.`, () => s.voiceMode && listen(command)); },
-  libBack() { stopListening(); if (s.screen === 'libitem' && s.libFrom === 'list') { s.videoOn = null; go('liblist'); } else App.tab('library'); },
+  libBack() { stopListening(); if (s.screen === 'libitem' && s.libFrom === 'plan' && planLabel(s.planId)) { s.videoOn = null; go('planview'); } else if (s.screen === 'libitem' && s.libFrom === 'list') { s.videoOn = null; go('liblist'); } else App.tab('library'); },
   playVideo(id) { if (!NSA_BY_ID[id]) return; stopListening(); if ('speechSynthesis' in window) speechSynthesis.cancel(); s.videoOn = navigator.onLine === false ? null : id; render(); document.querySelector('#phone [data-video]')?.focus({ preventScroll: true }); },
-  lib(id) { const l = libById(id); if (!l) return; stopListening(); s.libFrom = s.screen === 'liblist' || (s.screen === 'libitem' && s.libFrom === 'list') ? 'list' : 'map'; if (s.screen === 'library' && s.libSel) s.libScope = s.libSel; s.libItem = id; s.libSel = null; s.videoOn = null; go('libitem'); const mine = onPlan(l); speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} ${l.steps?.length ? 'Say read it, to hear how.' : 'Tap Watch video to see how.'}`, () => s.voiceMode && listen(command)); },
+  lib(id) { const l = libById(id); if (!l) return; stopListening(); s.libFrom = s.screen === 'planview' || (s.screen === 'libitem' && s.libFrom === 'plan') ? 'plan' : s.screen === 'liblist' || (s.screen === 'libitem' && s.libFrom === 'list') ? 'list' : 'map'; if (s.screen === 'library' && s.libSel) s.libScope = s.libSel; s.libItem = id; s.libSel = null; s.videoOn = null; go('libitem'); const mine = onPlan(l); speak(`${l.name}. ${mine ? 'It is on your plan.' : 'It is not on your plan. Ask your therapist first.'} ${l.steps?.length ? 'Say read it, to hear how.' : 'Tap Watch video to see how.'}`, () => s.voiceMode && listen(command)); },
   hear() { stopListening(); const l = libById(s.libItem); if (l?.steps?.length) speak(`${l.name}. ${l.steps.join(' ')}`, () => listen(command), true); else if (l) speak(`${l.name}. Tap Watch video to see how it is done.`, () => listen(command), true); },
   askAbout() { stopListening(); const l = libById(s.libItem); if (!l) return; const q = `Can I do ${l.name.toLowerCase()}?`; if (!s.notes.some(n => n.note === q && new Date(n.at).toDateString() === today())) { s.notes.push({ note: q, at: new Date().toISOString() }); persist(); } s.notice = 'Added to My log for your therapist.'; render(); speak('I added that question for your therapist.'); },
   addNote(index = null) {
@@ -2239,7 +2277,7 @@ window.App = {
     App.cancelNote();
   },
   cancelNote() { stopListening(); expect = null; s.noteDraft = ''; s.noteIndex = null; go(s.noteFrom === 'done' ? 'done' : 'log'); },
-  tab(k) { stopListening(); stopCamera(); s.ownAdd = null; s.justAdded = null; s.planAdded = null; s.slotView = null; if (k === 'library') { s.libSel = null; s.videoOn = null; } go(k === 'today' ? (s.plan ? 'ready' : 'add') : k); speak({ library: 'Tap a body area, or say knee, hip or shoulder.', today: allDoneToday() ? 'All done for today.' : s.plan ? 'Say start when you are ready.' : 'No plan yet. Say scan my sheet, or say library.', plan: 'Here is your plan.', log: 'Here is your log.' }[k]); },
+  tab(k) { stopListening(); stopCamera(); s.ownAdd = null; s.justAdded = null; s.planAdded = null; s.slotView = null; s.planEdit = false; s.planDelete = false; if (k === 'library') { s.libSel = null; s.videoOn = null; } go(k === 'today' ? (s.plan ? 'ready' : 'add') : k); speak({ library: 'Tap a body area, or say knee, hip or shoulder.', today: allDoneToday() ? 'All done for today.' : s.plan ? 'Say start when you are ready.' : 'No plan yet. Say scan my sheet, or say library.', plan: 'Here is your plan.', log: 'Here is your log.' }[k]); },
   home() { stopCamera(); stopListening(); go(s.plan ? 'ready' : 'add'); speak(s.plan ? 'Say start when you are ready.' : 'No plan yet. Say scan my sheet, or say library.'); },
   sayName() { stopListening(); beginReview([], [], {ok:true,route:'local-rule',simulated:false}, true); App.newExercise(); },
   reviewPlan() { stopListening(); beginReview(s.plan || []); },
@@ -2251,12 +2289,37 @@ window.App = {
   undoRemove() { const r = s.reviewRemoved; if (!r) return; clearReviewFeedbackTimer(); s.plan.splice(r.index,0,r.item); s.reviewRemoved = null; persist(); render(); },
   backToReview() { stopListening(); s.editDraft = null; s.editField = null; go('readback'); },
   closeEdit() {
-    if (s.ownAdd) { stopListening(); s.editDraft = null; s.editField = null; if (s.ownAdd === 'lib' || s.ownAdd === 'edit') { s.ownAdd = null; go('libitem'); } else go('addexercise'); return; }
+    if (s.ownAdd) { stopListening(); s.editDraft = null; s.editField = null; if (s.ownAdd === 'lib' || s.ownAdd === 'edit') { const back = s.ownAdd === 'edit' && s.editBack ? s.editBack : 'libitem'; s.ownAdd = null; s.editBack = null; go(back); } else go('addexercise'); return; }
     App.backToReview();
   },
   addExercise() { stopListening(); s.ownAdd = null; s.justAdded = null; go('addexercise'); },
   // Experienced users build their plan straight from the library; nothing is prescribed for them.
-  buildPlan() { stopListening(); stopCamera(); Object.assign(s, { ownAdd:'plan', justAdded:null, pick:[], pickQuery:'', pickArea:'all' }); go('addexercise'); },
+  buildPlan(target) { stopListening(); stopCamera(); Object.assign(s, { ownAdd:'plan', justAdded:null, pick:[], pickQuery:'', pickArea:'all', pickTarget:planName(target) ? target : null }); go('addexercise'); },
+  pickAdd() { if (!s.pick.length) return; if (s.pickTarget) App.pickConfirm(s.pickTarget); else App.openPickSheet(); },
+  openPlan(id) { stopListening(); stopCamera(); Object.assign(s, { planId:id, planEdit:false, planDelete:false, ownAdd:null }); go('planview'); },
+  planBack() { stopListening(); s.planEdit = false; s.planDelete = false; s.planView = 'exercises'; go('plan'); },
+  planEdit() { s.planEdit = true; s.planDelete = false; render(); },
+  planEditDone() {
+    const f = document.querySelector('#phone .plan-rename'), name = (f?.value || '').trim().slice(0, 30), id = s.planId;
+    if (name && name !== planName(id)) { s.routines = planList().map(([k, n]) => k === id ? [k, name] : [k, n]); persist(); }
+    s.planEdit = false; s.planDelete = false; render();
+  },
+  planDeleteAsk() { s.planDelete = true; render(); },
+  planDeleteCancel() { s.planDelete = false; render(); },
+  planDelete() {
+    const id = s.planId, label = planName(id); if (!label) return;
+    s.plan = (s.plan || []).filter(x => x.slot !== id); if (!s.plan.length) s.plan = null;
+    s.routines = planList().filter(([k]) => k !== id); persist();
+    s.planEdit = false; s.planDelete = false; s.planId = null; go(s.plan || shownPlans().length ? 'plan' : 'plan');
+    toast(`Deleted ${label}`);
+  },
+  editRow(i) { if (!s.plan?.[i]) return; stopListening(); Object.assign(s, { ownAdd:'edit', editBack:'planview', card:i, editNew:false, editField:null, editDraft:structuredClone(s.plan[i]) }); go('editexercise'); },
+  removeRow(i) {
+    const item = s.plan?.[i]; if (!item) return;
+    s.plan.splice(i, 1); s.lastRemoved = { item, i }; persist(); render();
+    toast(`Removed ${item.name}`, ['Undo', 'App.undoRemoveRow()']);
+  },
+  undoRemoveRow() { const r = s.lastRemoved; if (!r) return; s.plan = s.plan || []; s.plan.splice(Math.min(r.i, s.plan.length), 0, r.item); s.lastRemoved = null; persist(); render(); },
   pickToggle(id) {
     s.pick = s.pick.includes(id) ? s.pick.filter(x => x !== id) : [...s.pick, id];
     const li = document.querySelector(`#phone .pick-list li[data-id="${id}"]`), sel = s.pick.includes(id);
@@ -2298,7 +2361,7 @@ window.App = {
     const room = 100 - (s.plan || []).length, ids = s.pick.slice(0, Math.max(0, room)); if (!ids.length) return;
     const rows = ids.map(id => ({ name:libById(id).name, sets:null, reps:null, holdSeconds:null, side:null, notes:'', unclear:['reps'], page:null, libId:id, slot:k, toldBy:'me', ...(sourceDose(libById(id)) || {}) }));
     s.plan = [...(s.plan || []), ...rows]; persist();
-    s.pick = []; s.ownAdd = null; s.planView = 'exercises'; go('plan');
+    s.pick = []; s.ownAdd = null; s.pickTarget = null; s.planView = 'exercises'; s.planId = k; s.planEdit = false; go('planview');
     toast(`Added ${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'} to ${planName(k)}`);
   },
   slot(k) { s.slotView = planName(k) ? k : null; render(); },
@@ -2306,11 +2369,11 @@ window.App = {
   editOwn() {
     const L = libById(s.libItem), i = (s.plan || []).findIndex(e => L && (e.libId ? e.libId === L.id : !!L.match?.test(e.name)));
     if (i < 0) return;
-    stopListening(); s.ownAdd = 'edit'; s.card = i; s.editNew = false; s.editDraft = structuredClone(s.plan[i]); s.editField = null; go('editexercise');
+    stopListening(); s.ownAdd = 'edit'; s.editBack = 'libitem'; s.card = i; s.editNew = false; s.editDraft = structuredClone(s.plan[i]); s.editField = null; go('editexercise');
   },
   editSlot(v) { if (s.editDraft && planName(v)) { s.editDraft.slot = v; render(); } },
   addFromLibrary(id) { stopListening(); s.videoOn = null; s.ownAdd = 'lib'; App.newExercise(id); if (s.editDraft) Object.assign(s.editDraft, { slot:slotNow() }, sourceDose(libById(id)) || {}); },
-  closePicker() { stopListening(); s.justAdded = null; s.pick = []; if (s.ownAdd) { s.ownAdd = null; go('plan'); } else App.backToReview(); },
+  closePicker() { stopListening(); s.justAdded = null; s.pick = []; if (s.ownAdd) { s.ownAdd = null; const back = s.pickTarget ? 'planview' : 'plan'; s.pickTarget = null; go(back); } else App.backToReview(); },
   newExercise(id) {
     if ((s.plan || []).length >= 100) { go(s.ownAdd ? 'plan' : 'readback'); s.notice = 'Your plan already has 100 exercises.'; render(); return; }
     const l = libById(id);
@@ -2347,12 +2410,12 @@ window.App = {
     if (!s.editNew && s.ownAdd === 'edit') {
       const was = s.plan[s.card];
       if (['sets', 'reps', 'holdSeconds', 'side'].some(k => (c[k] ?? null) !== (was[k] ?? null))) { delete c.doseSource; delete c.doseQuote; }
-      s.plan[s.card] = c; s.editDraft = null; s.editField = null; s.ownAdd = null; persist(); go('libitem'); toast('Saved'); return;
+      s.plan[s.card] = c; s.editDraft = null; s.editField = null; s.ownAdd = null; persist(); go(s.editBack || 'libitem'); s.editBack = null; toast('Saved'); return;
     }
     if (s.editNew && s.ownAdd) {  // added from the library outside a sheet review: save straight to the plan
       s.plan = [...(s.plan || []), c]; s.editDraft = null; s.editField = null; persist();
       if (s.ownAdd === 'lib') { s.ownAdd = null; go('libitem'); } else go('addexercise');
-      toast(`Added to ${planName(c.slot) || 'my plan'}`, ['View plan', "App.tab('plan')"]);
+      toast(`Added to ${planName(c.slot) || 'my plan'}`, ['View plan', `App.openPlan('${c.slot}')`]);
       return;
     }
     if (s.editNew) s.plan.push(c); else s.plan[s.card] = c;
