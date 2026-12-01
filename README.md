@@ -93,7 +93,7 @@ Rebranch turns the sheet the patient already has into a guided, voice-led sessio
 
 Step-by-step desktop captures of the main flows. Click an image to see it full size. These were captured with the app's test AI, a fictional sheet and example data, so step 4 of the first flow shows a "Simulated" label.
 
-Play the five recordings below or [download the MP4s](https://github.com/amyfolio/rebranch/releases/tag/flow-videos).
+Play the six recordings below or [download the MP4s](https://github.com/amyfolio/rebranch/releases/tag/flow-videos).
 
 ### 1. Bring in a therapist's sheet
 https://github.com/user-attachments/assets/c120dcab-e813-4e6c-ad1e-65ac37118cab
@@ -112,14 +112,16 @@ https://github.com/user-attachments/assets/403aea6b-56c5-4007-aa2a-64db15b9a623
 <img src="docs/flows/2-library-to-plan.png" alt="Tap a body area, see its exercises, open steps and Check my form, add with a starting dose, added to Morning" width="100%">
 
 ### 3. Hands-free routine
+https://github.com/user-attachments/assets/4d7d93f4-d12a-4441-a424-dc1358810f50
+
 <img src="docs/flows/3-hands-free-routine.png" alt="Example Sit to stand routine from Today through the Get into position countdown, spoken rep count, check-in, and All done summary" width="100%">
 
 The screens use an example Sit to stand plan and check-in.
 
 ### 4. Talk to me
-This walkthrough uses simulated speech input and synthesized audio.
+This walkthrough uses voiceover and enters commands as text.
 
-https://github.com/user-attachments/assets/1e65e9dd-dcd4-4792-a776-fa21362a66fb
+https://github.com/user-attachments/assets/6a46b50a-41f9-4989-ac15-6b34619160b6
 
 <img src="docs/flows/4-talk-to-me.png" alt="Ask what can you do, show me heel raise, add that to my routine asks first, added with undo" width="100%">
 
