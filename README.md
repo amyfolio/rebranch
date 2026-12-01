@@ -93,10 +93,16 @@ Rebranch turns the sheet the patient already has into a guided, voice-led sessio
 
 Step-by-step desktop captures of the main flows. Click an image to see it full size. These were captured with the app's test AI, a fictional sheet and example data, so step 4 of the first flow shows a "Simulated" label.
 
+The [flow video collection](https://github.com/amyfolio/rebranch/releases/tag/flow-videos) has five individual MP4s.
+
 ### 1. Bring in a therapist's sheet
+[Download the sheet import recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/03-scan-a-sheet.mp4)
+
 <img src="docs/flows/1-bring-in-a-sheet.png" alt="My plan, tap +, choose photo, upload, manual or voice, Gemini drafts the plan with unclear doses left open, confirm it is the current plan, saved beside your own plans" width="100%">
 
 ### 2. Library to my plan
+[Download the Library recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/01-library.mp4) · [Download the Choose from Library recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/02-choose-from-library.mp4)
+
 <img src="docs/flows/2-library-to-plan.png" alt="Tap a body area, see its exercises, open steps and Check my form, add with a starting dose, added to Morning" width="100%">
 
 ### 3. Hands-free routine
@@ -105,9 +111,13 @@ Step-by-step desktop captures of the main flows. Click an image to see it full s
 The screens use an example Sit to stand plan and check-in.
 
 ### 4. Talk to me
+[Download the Talk to me recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/05-talk-to-me.mp4) (simulated speech input and synthesized audio)
+
 <img src="docs/flows/4-talk-to-me.png" alt="Ask what can you do, show me heel raise, add that to my routine asks first, added with undo" width="100%">
 
 ### 5. Check my form
+[Download the iPhone form-check recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/04-check-my-form.mp4)
+
 <img src="docs/flows/5-check-my-form.png" alt="Open Sit to stand in the Library, then see iPhone camera tracking while sitting at 00:27 and standing at 00:43" width="100%">
 
 Steps 2 and 3 show camera tracking, a movement cue, and estimated rep progress in an iPhone test. For the exercise technique, open the **How to do it** video in the Sit to stand Library entry.
