@@ -43,7 +43,7 @@ def run_pose_checks(pg, check, shot=None):
             continue
         pg.evaluate("mode=>{poseFrames(mode,true,5);poseFrames(mode,false,5)}", mode)
         check(f"{mode}: visible movement and return count one cycle", pg.evaluate("App._state.pose.reps===1"))
-        check(f"{mode}: a clean rep is called good form", pg.evaluate("App._state.pose.form?.ok===true && !!document.querySelector('.pose-hud .form-chip.ok')"))
+        check(f"{mode}: a steady rep gets positive feedback", pg.evaluate("App._state.pose.form?.ok===true && !!document.querySelector('.pose-msg.ok')"))
         # Loss of visibility must invalidate an unfinished cycle, not finish it on reacquisition.
         pg.evaluate("mode=>{poseFrames(mode,true,5);App._poseFeed(null,poseTestTime+=250);poseFrames(mode,false,6)}", mode)
         check(f"{mode}: tracking loss cannot complete a rep", pg.evaluate("App._state.pose.reps===1"))
@@ -63,8 +63,41 @@ def run_pose_checks(pg, check, shot=None):
       poseFrames('seated-knee-extension',true,3,1,lm=>{lm[27]={x:.6,y:.64,visibility:.9,presence:.95}});poseFrames('seated-knee-extension',false,5)}""")
     check("Form: a partial movement asks to move further and does not count", pg.evaluate("App._state.pose.reps===0 && App._state.pose.form?.cue==='Try to move a little further.'"))
     pg.evaluate("()=>{poseFrames('seated-knee-extension',true,4);poseFrames('seated-knee-extension',false,5)}")
-    check("Form: a rushed rep counts but asks to slow down", pg.evaluate("App._state.pose.reps===1 && App._state.pose.form?.cue==='Slow it down a little.' && !!document.querySelector('.pose-hud .form-chip.fix')"))
+    check("Form: a rushed rep counts but asks to slow down", pg.evaluate("App._state.pose.reps===1 && App._state.pose.form?.cue==='Slow it down a little.' && !!document.querySelector('.pose-msg.fix')"))
     pg.evaluate("App.endPose();App.endPose()")
+    # Sit to stand works from a waist-up view: knees and feet out of frame.
+    pg.evaluate("""async()=>{await poseBegin('sit-to-stand');const half=lm=>{[25,27].forEach(i=>lm[i].visibility=0)};
+      poseFrames('sit-to-stand',false,26,1,half);poseFrames('sit-to-stand',true,5,1,half);poseFrames('sit-to-stand',false,5,1,half)}""")
+    check("Sit to stand counts from a waist-up view (no knees or feet)", pg.evaluate("App._state.pose.reps===1 && App._state.pose.form?.ok===true"))
+    check("Library Sit to stand shows the source's 15-rep target", pg.evaluate("App._state.pose.target===15 && document.querySelector('.pcnt span').textContent==='of 15 reps' && !App._state.pose.complete"))
+    pg.evaluate("App.endPose()")
+    result = pg.evaluate("""async()=>{
+      const mode='sit-to-stand';
+      App._state.plan=[{name:'Sit to stand',sets:3,reps:2,holdSeconds:null,side:null,unclear:[]}];
+      App._state.idx=0;App._go('exercise');await App.pose('Sit to stand');poseTestTime=0;
+      const P=App._state.pose, before=App._state.entries.length;
+      poseFrames(mode,false,6);
+      poseFrames(mode,false,3,1,lm=>{lm[11].y-=.08;lm[23].y-=.08;});
+      poseFrames(mode,false,5);
+      const short=P.reps===0 && document.querySelector('.pose-msg.fix')?.textContent.includes('rise looked short');
+      const expected='2 reps. Set complete.';
+      const spoken=[], originalSpeak=speechSynthesis.speak, originalAudio=App._state.audio;
+      App._state.audio=true;
+      speechSynthesis.speak=utterance=>spoken.push(utterance.text);
+      for(let i=0;i<3;i++) {poseFrames(mode,true,5);poseFrames(mode,false,5);}
+      speechSynthesis.speak=originalSpeak;
+      App._state.audio=originalAudio;
+      const completed=P.target===2 && P.complete && P.reps===2 && spoken.at(-1)===expected &&
+        spoken.filter(text=>text===expected).length===1 &&
+        document.querySelector('.pose-msg').textContent==='Set complete' &&
+        document.querySelector('.pose-spoken').textContent===expected &&
+        App._state.entries.length===before;
+      App.endPose();App.endPose();
+      return [short, completed, App._state.entries.length===before+1 && App._state.entries.at(-1).done===2];
+    }""")
+    check("Sit to stand gives a short-rise cue without counting it", result[0])
+    check("Plan reps supply a per-set target, spoken once, that caps the count", result[1])
+    check("Completed camera set saves once when Done is tapped", result[2])
     # Same physical geometry at a different image aspect ratio must produce the same count.
     pg.evaluate("async()=>{await poseBegin('seated-knee-extension');poseFrames('seated-knee-extension',false,6,1.8);poseFrames('seated-knee-extension',true,5,1.8);poseFrames('seated-knee-extension',false,5,1.8)}")
     check('Camera aspect ratio does not distort movement detection', pg.evaluate("App._state.pose.reps===1"))

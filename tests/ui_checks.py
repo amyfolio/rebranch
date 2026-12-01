@@ -52,6 +52,12 @@ with sync_playwright() as p:
     btn("Scan a therapist's sheet").click()
     check("1 Sheet: photo, upload, manual or voice (no auto voice)", btn("Take a photo").count() == 1 and btn("Upload a photo or PDF").count() == 1 and btn("Add manually").count() == 1 and btn("Add by voice").count() == 1 and not st()["listening"] and "application/pdf" in pg.locator("#pick[type=file]").get_attribute("accept"))
     shot("01b-plan-empty")
+    btn("Add manually").click()
+    pg.get_by_role("textbox", name="Exercise name").fill("Heel slide")
+    check("Manual entry accepts a typed name without opening the microphone", btn("Add to my plan").is_enabled() and not st()["listening"] and not st()["vmOpen"])
+    btn("Cancel").click()
+    btn("Add to My plan").click()
+    btn("Scan a therapist's sheet").click()
 
     # Unreadable path first
     pg.evaluate("App.forceUnreadable()"); btn("Take a photo").click()
@@ -96,6 +102,16 @@ with sync_playwright() as p:
     check("Count large (>=72px) and fully visible, compact icon controls", pg.evaluate("(()=>{const b=document.querySelector('#phone .pcount b'),body=document.querySelector('#phone .pbody').getBoundingClientRect(),r=b.getBoundingClientRect();return parseFloat(getComputedStyle(b).fontSize)>=72 && r.bottom<=body.bottom+1 && r.top>=body.top-1})()") and pg.locator("#phone .pctl .ibtn").count() >= 2)
     pg.evaluate("App._command('pause')"); r = st()["rep"]; pg.wait_for_timeout(1200)
     check("Voice 'pause' stops the count", st()["paused"] and st()["rep"] == r)
+    pg.set_viewport_size({"width": 1230, "height": 634})
+    check("Desktop exercise title is centered above the visual and controls", pg.evaluate("""() => {
+        const box = s => document.querySelector(s).getBoundingClientRect();
+        const top = box('.ptop'), name = box('.pname'), count = box('.pcount'), controls = box('.exercise-stage > .bottom');
+        return name.top >= top.bottom + 10 && count.top >= name.bottom + 10
+            && Math.abs((name.left + name.right) / 2 - (top.left + top.right) / 2) <= 1
+            && controls.top >= count.bottom + 10
+            && controls.bottom <= innerHeight + 1;
+    }"""))
+    pg.set_viewport_size({"width": 390, "height": 844})
     pg.locator("#phone .ptop .round").click(); shot("09-pause-sheet")
     check("Pause sheet: Continue / Skip this one / Finish for today", all(btn(n).count() == 1 for n in ["Continue", "Skip this one", "Finish for today"]))
     btn("Continue").click()
@@ -276,6 +292,15 @@ with sync_playwright() as p:
     pg.evaluate("App.say('yes')"); pg.wait_for_function("App._state.screen==='planview'")
     check("Voice 'yes' confirms; chip shows I confirmed it", st()["planCheck"]["status"] == "yes" and pg.locator("#phone .src-chip:not(.warn)").count() == 1)
     check("My plan keeps the original sheet", pg.locator("#phone .mysheet img").count() == 1)
+    pg.set_viewport_size({"width": 1230, "height": 634})
+    check("Desktop source preview sits beside the plan without pushing Start or the first exercise off screen", pg.evaluate("""() => {
+        const box = s => document.querySelector(s).getBoundingClientRect();
+        const main = box('.plan-detail-main'), preview = box('.plan-sheet-preview'), start = box('.plan-start');
+        return preview.left > main.right && Math.abs(preview.top - main.top) < 2
+            && start.bottom <= innerHeight - 40 && box('.plan-detail-main .list li').bottom <= innerHeight
+            && box('.mysheet img').height < 200;
+    }"""))
+    pg.set_viewport_size({"width": 390, "height": 844})
     pg.locator("#phone .mysheet button").first.click(); shot("19-my-sheet")
     check("Tap the sheet to see it full size", pg.locator("#phone .viewer img").count() == 1)
     pg.evaluate("App.view(null)")
@@ -285,7 +310,7 @@ with sync_playwright() as p:
     pg.locator('.scan-tile').click(); pg.wait_for_function("App._state.openedScan")
     check("Saved sheet opens original pages and exercises", len(st()["openedScan"]["photos"]) == 1 and len(st()["openedScan"]["plan"]) == 2)
     pg.evaluate("App.planTab('exercises')")
-    # ---------- voice mode (one tap in, then just talk; local rules in mock mode) ----------
+    # ---------- voice mode (tap to speak; local rules in mock mode) ----------
     pg.set_viewport_size({"width": 390, "height": 844}); pg.evaluate("async()=>{await App.resetAll(); App.toggleAudio && 0}")
     pg.evaluate("App._state.plan=[{name:'Heel slide',sets:1,reps:10,holdSeconds:null,side:'both',notes:'',unclear:[]},{name:'Seated knee extension',sets:1,reps:10,holdSeconds:null,side:null,notes:'',unclear:[]}]; App._go('ready')")
     pg.evaluate("App.openPlan('__sheet')")
@@ -296,6 +321,15 @@ with sync_playwright() as p:
     shot("23-voice-open")
     check("Voice mode: one tap opens full-screen orb with End", pg.locator("#phone .vm .orb").count() == 1 and pg.locator("#phone .vm .vbtn.end").count() == 1)
     vs = lambda said: (pg.evaluate(f"App.vfeed({said!r})"), pg.wait_for_timeout(700))
+    check("Voice opens with examples and waits for a tap before listening", "What can you do?" in phone() and not st()["listening"] and st()["vm"]["phase"] == "tap")
+    vs("What can you do?")
+    check("Voice answers what it can do on the current screen", "read exercise steps" in st()["vm"]["reply"] and st()["screen"] == "ready" and st()["vmOpen"])
+    vs("Show me heel slide")
+    check("Voice explains the requested exercise without leaving the current screen", "Heel slide" in st()["vm"]["reply"] and st()["screen"] == "ready" and st()["vmOpen"])
+    vs("Start my routine")
+    check("Voice asks for confirmation before starting", st()["vm"]["confirm"] is not None and st()["screen"] == "ready")
+    vs("no")
+    check("Declining voice start leaves the routine idle", st()["vm"]["confirm"] is None and st()["screen"] == "ready" and not st()["listening"])
     n0 = len(st()["entries"]); vs("I did my heel slides 10 times, it felt fine, no pain"); shot("24-voice-logged")
     e = st()["entries"][-1] if st()["entries"] else {}
     check("Voice: 'I did my heel slides 10 times, felt fine' logs it", len(st()["entries"]) == n0 + 1 and e.get("exercise") == "Heel slide" and e.get("done") == 10 and e.get("effort") == "ok" and e.get("pain") == "none")

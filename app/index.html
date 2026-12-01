@@ -438,19 +438,19 @@ h1{letter-spacing:-.02em}
 .pose-title b{display:block;font-size:19px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pose-title small{display:flex;align-items:center;gap:5px;font-size:13px;color:#c9d6da;margin-top:2px}
 .pose-foot{position:absolute;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;z-index:2}
-.pose-msg{position:static;transform:none;padding:12px 18px;border-radius:20px;font-size:18px;line-height:1.35;font-weight:600;text-align:center;color:#fff;background:rgba(10,25,30,.48);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.18)}
+.pose-msg{position:static;align-self:flex-start;padding:6px 12px;border-radius:16px;font-size:16px;line-height:1.35;font-weight:600;color:#fff;background:rgba(10,25,30,.8)}
+.pose-spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pose-bottom{position:static;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .pose-hud{position:static;display:block;color:#fff}
-.pose-hud .trk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:5px 10px;border-radius:14px;background:rgba(10,25,30,.42);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.pose-hud .trk i{width:8px;height:8px;border-radius:50%;background:#f0b35a}.pose-hud .trk.ok i{background:#7fd6a0}
-.pose-hud .pcnt b{display:block;font-size:84px;line-height:1;font-weight:700;text-shadow:0 4px 18px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.pose-hud .pcnt b{display:block;font-size:56px;line-height:1;font-weight:700;text-shadow:0 4px 18px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 .pose-hud .pcnt span{white-space:nowrap;font-size:16px;color:#dfe8eb;font-weight:600}
 .pose-acts{display:flex;gap:10px;align-items:center}
 .pose-btn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3)}
 .pose-done{white-space:nowrap;min-height:64px;padding:0 24px;border-radius:32px;font:600 19px var(--font);color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.22);background:linear-gradient(180deg,rgba(38,98,116,.92),rgba(15,61,76,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.3)}
+.pose-top .pose-sound{margin-left:auto}
 .pose-top .round{background:rgba(10,25,30,.48);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.22);color:#fff}
 .pose-hud .pcnt{display:inline-block;margin-top:8px;padding:8px 18px 10px;border-radius:24px;background:rgba(10,25,30,.42);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.16)}
-@media (max-width:360px){.pose-msg{font-size:16px}.pose-hud .pcnt b{font-size:68px}.pose-done{padding:0 18px;font-size:17px}}
+@media (max-width:360px){.pose-hud .pcnt b{font-size:46px}.pose-done{padding:0 18px;font-size:17px}}
 
 /* Desktop / mouse only: hover feedback + tooltips on icon-only controls. Phones (no hover) are unaffected. */
 @media (hover:hover) and (pointer:fine){
@@ -533,11 +533,6 @@ h1{letter-spacing:-.02em}
 .body.home.home-slots>.slot-card{grid-column:auto;align-self:start;margin-top:22px}
 .body.home.home-slots>.link{grid-column:1 / -1;justify-self:start}
 .body.home.home-empty{grid-template-columns:minmax(0,560px)}
-  .body.plan-body:has(>.mysheet){display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:28px;align-content:start}
-  .body.plan-body:has(>.mysheet)>*{grid-column:1}
-  .body.plan-body:has(>.mysheet)>.titlebar{grid-column:1 / -1}
-  .body.plan-body:has(>.mysheet)>.mysheet{grid-column:2;grid-row:2 / span 6;flex-direction:column;overflow:visible;margin-top:18px;align-self:start}
-  .body.plan-body:has(>.mysheet)>.mysheet img{width:100%;height:auto}
   .sheetbg{align-items:center}
   .sheetpanel{border-radius:32px}
   .sheetpanel .grab{display:none}
@@ -744,6 +739,30 @@ h1{letter-spacing:-.02em}
 .plan-top .pillbtn{min-height:48px;padding:0 18px;font-size:17px;display:inline-flex;align-items:center;gap:6px}
 .plan-title{display:flex;align-items:center;gap:12px}
 .plan-title h1{margin:0}
+.plan-detail-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:18px}
+.plan-detail-head .plan-title{min-width:0}
+.plan-detail-head .plan-title h1{overflow-wrap:anywhere}
+.plan-detail-layout{display:grid;gap:24px;align-items:start}
+.plan-detail-main{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.plan-meta{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.plan-meta > *{margin:0}
+.plan-meta span.src-chip{min-height:0;padding:6px 10px}
+.plan-sheet-preview{min-width:0}
+.plan-sheet-preview h2{font-size:20px;margin:0}
+.plan-sheet-preview .mysheet{padding-bottom:4px}
+.plan-sheet-preview .mysheet button{flex:none;min-height:100px;min-width:78px}
+.plan-sheet-preview .mysheet img{display:block;width:78px;height:100px;background:#fff;object-fit:contain}
+.plan-detail-main .list{margin:12px 0 18px}
+@media (max-width:760px){
+  .plan-detail-head .plan-title{grid-column:1 / -1;grid-row:2}
+  .plan-detail-head .pillbtn{grid-column:3;grid-row:1}
+}
+@media (min-width:1100px){
+  .plan-detail-layout.has-sheet-preview{grid-template-columns:minmax(0,1fr) clamp(210px,20vw,300px);gap:clamp(24px,3vw,48px)}
+  .plan-sheet-preview .mysheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+  .plan-sheet-preview .mysheet button{min-width:0}
+  .plan-sheet-preview .mysheet img{width:100%;height:auto;aspect-ratio:3/4}
+}
 .plan-rename{flex:1;min-width:0;width:100%;box-sizing:border-box;font-size:22px;font-weight:700}
 .plan-start{margin:12px 0 4px}
 .plan-body > .cta.second{margin-top:14px}
@@ -809,6 +828,33 @@ h1{letter-spacing:-.02em}
 .body-dash .gtext small{display:none}
 .body-dash .fc-badge{top:16px;left:16px}
 .library-desktop:has(>.tabs)>.library-gallery{padding:20px 0 36px}
+.stage.exercise-stage{overflow:auto}
+.stage.exercise-stage>.ptop{flex:none;padding-bottom:10px}
+.stage.exercise-stage>.pbody{flex:1 0 auto;gap:clamp(14px,3vh,30px);padding-top:18px;padding-bottom:18px}
+.exercise-stage .pbody .pname{margin-bottom:0;min-width:0}
+.exercise-stage .pname h2{overflow-wrap:anywhere}
+.exercise-stage .howto-art{margin:0}
+.exercise-stage .pcount[data-orb] .orbgl{width:175%;height:175%}
+.stage.exercise-stage>.bottom{flex:none}
+@media (min-width:1050px){
+  .stage.exercise-stage>.ptop,.stage.exercise-stage>.pbody,.stage.exercise-stage>.bottom{margin-inline:auto}
+  .stage.exercise-stage>.ptop{width:min(100%,1600px);display:grid;grid-template-columns:1fr minmax(260px,420px) 1fr;padding-inline:clamp(32px,4vw,64px)}
+  .exercise-stage .ptop>.round{justify-self:start}
+  .exercise-stage .pprog{text-align:center}
+  .stage.exercise-stage>.pbody{width:min(100%,1440px);padding-inline:clamp(32px,5vw,80px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vh,64px) 0;align-content:center;justify-items:center}
+  .exercise-stage{--exercise-art-height:clamp(156px,min(38vh,calc(100vh - 445px)),400px)}
+  .exercise-stage .pname{grid-column:1/-1}
+  .exercise-stage .pname h2{font-size:clamp(32px,4.8vh,52px)}
+  .exercise-stage .howto-art{grid-column:1;grid-row:2;position:relative;width:100%;min-height:var(--exercise-art-height);margin:0;padding:0 clamp(48px,7vw,104px);justify-content:center;border-inline-end:1px solid var(--line)}
+  .exercise-stage .howto-art img{width:100%;max-width:100%;height:var(--exercise-art-height)}
+  .exercise-stage .howto-art span{position:absolute;inset-block-start:0;inset-inline-end:20px;min-height:44px}
+  .exercise-stage .howto-btn{grid-column:1/-1;margin-top:0}
+  .exercise-stage .pcount{grid-column:1/-1;width:clamp(156px,29vh,290px);height:clamp(156px,29vh,290px);margin:0}
+  .exercise-stage .howto-art+.pcount{grid-column:2;grid-row:2}
+  .exercise-stage .pcount b{font-size:clamp(76px,12vh,140px)}
+  .stage.exercise-stage>.bottom{width:min(100%,520px);padding-inline:36px}
+  .exercise-stage .pctl{justify-content:center;gap:clamp(20px,3vw,48px)}
+}
 @media (prefers-reduced-motion: reduce){.lib.gallery li button{transition:none}}
 </style>
 </head>
@@ -1193,6 +1239,7 @@ const ico = (n, z = 26) => {
     person:'<circle cx="12" cy="5" r="2.4"/><path d="M12 8.5v6.5M7.5 11h9M12 15l-3 5.5M12 15l3 5.5"/>',
     search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     spk:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
+    spkoff:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l5 6M21 9l-5 6"/>',
     lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     hand:'<path d="M12 3v9M8 6v7M16 6v7M5 10v4a7 7 0 0 0 14 0v-4"/>',
@@ -1293,8 +1340,13 @@ function planScreen() {
   const rows = planRows(id), sheet = id === SHEET_PLAN, edit = s.planEdit && !sheet, canStart = rows.some(({ x }) => ready(x));
   const editRow = ({ x, i }, n) => `<li class="edit-row"><div class="n">${n + 1}</div><div class="grow" role="button" tabindex="0" onclick="App.editRow(${i})" aria-label="Change ${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(ready(x) ? dose(x) : 'Reps not set')} · Change</small></div><button class="pillbtn rm" onclick="App.removeRow(${i})" aria-label="Remove ${esc(x.name)}">Remove</button></li>`;
   const action = sheet ? `<button class="pillbtn" onclick="App.reviewPlan()">${ico('edit', 18)} Edit</button>` : edit ? `<button class="pillbtn" onclick="App.planEditDone()">Done</button>` : `<button class="pillbtn" onclick="App.planEdit()">${ico('edit', 18)} Edit</button>`;
-  const body = `<div class="plan-title"><span class="pd-ico">${planGlyph(id)}</span>${edit ? `<input class="plan-name plan-rename" value="${esc(label)}" maxlength="30" aria-label="Plan name">` : `<h1>${esc(label)}</h1>`}</div><p class="sub">${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'}</p>${sheet ? `${planSourceLine()}${s.photos.length ? `<div class="mysheet">${s.photos.map((ph, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${ph}" alt=""></button>`).join('')}</div>` : ''}` : ''}${!edit && canStart ? `<button class="cta plan-start" onclick="App.startSlot('${id}')">${ico('play', 22)} Start routine</button>` : ''}${rows.length ? `<ul class="list">${rows.map((r, n) => edit ? editRow(r, n) : planRow(r.x, n)).join('')}</ul>` : '<p class="sub">No exercises yet</p>'}${sheet ? `<button class="cta second" onclick="App.planAdd('sheet')">${ico('cam', 22)} Scan a new sheet</button>` : `<button class="cta second" onclick="App.buildPlan('${id}')">${ico('plus', 22)} Add exercises</button>`}${edit ? (s.planDelete ? `<div class="confirm-row" role="alert"><span>Delete ${esc(label)}${rows.length ? ` and its ${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'}` : ''}?</span><button class="pillbtn danger" onclick="App.planDelete()">Delete</button><button class="link" onclick="App.planDeleteCancel()">Keep</button></div>` : `<button class="link danger" onclick="App.planDeleteAsk()">Delete this plan</button>`) : ''}`;
-  return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body"><div class="plan-top"><button class="round" onclick="App.planBack()" aria-label="Back to My plan">${ico('back', 24)}</button>${action}</div>${body}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
+  const title = `<div class="plan-title"><span class="pd-ico">${planGlyph(id)}</span>${edit ? `<input class="plan-name plan-rename" value="${esc(label)}" maxlength="30" aria-label="Plan name">` : `<h1>${esc(label)}</h1>`}</div>`;
+  const preview = sheet && s.photos.length ? `<aside class="plan-sheet-preview" aria-label="Original sheet"><h2>Original sheet</h2><div class="mysheet">${s.photos.map((ph, i) => `<button onclick="App.view(${i})" aria-label="See page ${i + 1} of my sheet"><img src="${ph}" alt="" loading="lazy"></button>`).join('')}</div></aside>` : '';
+  const body = `<div class="plan-detail-layout${preview ? ' has-sheet-preview' : ''}"><div class="plan-detail-main">
+    <div class="plan-meta"><p class="sub">${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'}</p>${sheet ? planSourceLine() : ''}</div>
+    ${!edit && canStart ? `<button class="cta plan-start" onclick="App.startSlot('${id}')">${ico('play', 22)} Start routine</button>` : ''}${rows.length ? `<ul class="list">${rows.map((r, n) => edit ? editRow(r, n) : planRow(r.x, n)).join('')}</ul>` : '<p class="sub">No exercises yet</p>'}${sheet ? `<button class="cta second" onclick="App.planAdd('sheet')">${ico('cam', 22)} Scan a new sheet</button>` : `<button class="cta second" onclick="App.buildPlan('${id}')">${ico('plus', 22)} Add exercises</button>`}${edit ? (s.planDelete ? `<div class="confirm-row" role="alert"><span>Delete ${esc(label)}${rows.length ? ` and its ${rows.length} ${rows.length === 1 ? 'exercise' : 'exercises'}` : ''}?</span><button class="pillbtn danger" onclick="App.planDelete()">Delete</button><button class="link" onclick="App.planDeleteCancel()">Keep</button></div>` : `<button class="link danger" onclick="App.planDeleteAsk()">Delete this plan</button>`) : ''}
+  </div>${preview}</div>`;
+  return `<div class="stage">${top('',{tabbed:true})}<div class="body plan-body"><header class="plan-top plan-detail-head"><button class="round" onclick="App.planBack()" aria-label="Back to My plan">${ico('back', 24)}</button>${title}${action}</header>${body}</div>${tabs('plan')}${s.viewing != null && s.photos[s.viewing] ? `<div class="viewer"><div class="top"><button class="round" onclick="App.view(null)" aria-label="Close" style="background:rgba(255,255,255,.18)">${ico('x', 24)}</button><div class="t" style="color:#ddd">Page ${s.viewing + 1}</div><span style="width:52px"></span></div><img src="${s.photos[s.viewing]}" alt="My sheet, page ${s.viewing + 1}"></div>` : ''}</div>`;
 }
 function planGroups(list) {
   if (!hasSlots()) return [[null, list.map((x, n) => ({ x, n }))]];
@@ -1388,6 +1440,8 @@ const POSE_MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmar
 const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 let poseLm = null, handLm = null, faceLm = null, poseRAF = null, poseStream = null, poseLastT = -1, poseFrame = 0, lastHands = [], lastFace = null;
+const POSE_LITE = () => /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || matchMedia('(pointer: coarse)').matches;
+let poseDetectAt = 0;
 async function loadPose() {
   if (poseLm) return poseLm;
   const V = await import(`${MP}/vision_bundle.mjs`);
@@ -1396,8 +1450,8 @@ async function loadPose() {
   try { poseLm = await V.PoseLandmarker.createFromOptions(fs, o('GPU')); } catch { poseLm = await V.PoseLandmarker.createFromOptions(fs, o('CPU')); }
   // Hands (21 points each, both hands) and face (478 points) load in the background; failures leave body tracking intact.
   const make = async (Cls, model, extra) => { for (const d of ['GPU','CPU']) { try { return await Cls.createFromOptions(fs, { baseOptions: { modelAssetPath: model, delegate: d }, runningMode: 'VIDEO', ...extra }); } catch {} } return null; };
-  make(V.HandLandmarker, HAND_MODEL, { numHands: 2 }).then(x => handLm = x);
-  make(V.FaceLandmarker, FACE_MODEL, { numFaces: 1 }).then(x => faceLm = x);
+  // Phones: body model only. Three models at once ran iPhone Safari out of memory ("webpage was reloaded", 2026-12-01 clip).
+  if (!POSE_LITE()) { make(V.HandLandmarker, HAND_MODEL, { numHands: 2 }).then(x => handLm = x); make(V.FaceLandmarker, FACE_MODEL, { numFaces: 1 }).then(x => faceLm = x); }
   return poseLm;
 }
 const angleAt = (a, b, c) => { const v1 = [a.x - b.x, a.y - b.y], v2 = [c.x - b.x, c.y - b.y]; const d = Math.hypot(...v1) * Math.hypot(...v2); return d ? Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / d))) * 180 / Math.PI : null; };
@@ -1405,26 +1459,117 @@ const angleAt = (a, b, c) => { const v1 = [a.x - b.x, a.y - b.y], v2 = [c.x - b.
 // visible movement relative to the starting position; they are NOT clinical targets.
 const POSE_MODES = {
   'seated-knee-extension': {setup:'Sit with your foot down. Put the camera on the side of the leg you are using. Show your shoulder, hip, knee and foot.',move:'Straighten your knee, then lower your foot.',back:'Lower your foot back to the starting position.'},
-  'heel-slide': {setup:'Lie with your leg straight. Place the phone to your side, showing your whole leg.',move:'Slide your heel towards you, then back.',back:'Slide your heel back to the starting position.'},
-  'sit-to-stand': {setup:'Sit on your chair. Place the phone to your side, showing your shoulder, hip and feet.',move:'Stand up, then sit back down slowly.',back:'Sit back down slowly.'},
+  'heel-slide': {setup:'Lie on your back with your leg straight. Put the phone on the floor beside your knee, about two steps away, so it sees your leg from hip to heel.',move:'Slide your heel towards you, then back.',back:'Slide your heel back to the starting position.'},
+  'sit-to-stand': {setup:'Sit on your chair. Put the phone beside you at chair height, about two steps away, so it sees you from your shoulders to your hips.',move:'Stand up, then sit back down slowly.',back:'Sit back down slowly.'},
   'heel-raise': {setup:'Stand holding your support, heels down. Place the phone to your side, showing your shoulder and whole foot.',move:'Raise your heels, then lower them slowly.',back:'Lower your heels back down.'},
-  'quad-set': {setup:'Show your straight leg from the side. The camera cannot detect thigh tension; confirm reps yourself.',move:'Tighten your thigh, then relax. Confirm each rep yourself.'}
+  'quad-set': {setup:'Put the phone beside your knee so it sees your straight leg from hip to heel. The camera cannot detect thigh tension; confirm reps yourself.',move:'Tighten your thigh, then relax. Confirm each rep yourself.'}
 };
-function newPose(name, mode, from) {
-  return {exercise:name,mode,from,reps:0,phase:'setup',angle:null,tracking:false,msg:'Loading the camera…'};
+// Check my form talks: the phone sits far away to see the whole body, so on-screen text alone can't be read.
+let poseMute = false; try { poseMute = localStorage.getItem('rb-pose-mute') === '1'; } catch {}
+function poseSay(P, text, key = text) {
+  if (!P || !text) return;
+  const now = performance.now(); P.said = key; P.saidAt = now; P.saidLog = P.saidLog || {}; P.saidLog[key] = now;
+  if (!poseMute) speak(text, null, true);
+}
+// Leave a pause between guidance lines, and give repeated cues a longer cooldown.
+function poseAutoSay(P) {
+  if (!P?.msg || P.msg === P.said) return;
+  const key = P.msg.replace(/^(Tracking paused|Move into view|Position changed)\. /, '');
+  const now = performance.now(), last = P.saidLog?.[key] ?? -1e9;
+  if (now - (P.saidAt ?? -1e9) < 3000 || now - last < 20000) return;
+  poseSay(P, key, key);
+}
+// Sit to stand needs only the shoulder and hip on one side, so a waist-up view works: a rep is the hip
+// rising by about half a torso length and coming back down. Knees and feet are not required.
+function sitStandStep(P, cfg, lm, now, pt, visible) {
+  const pair = side => side === 'left' ? [11,23] : [12,24];
+  if (!P.side || !pair(P.side).every(visible)) {
+    const c = ['left','right'].filter(sd => pair(sd).every(visible)).sort((a,b) => Math.min(...pair(b).map(i => lm[i].visibility)) - Math.min(...pair(a).map(i => lm[i].visibility)));
+    P.side = c[0] || null;
+  }
+  if (!P.side) { resetPoseTracking(P, [11,12].some(visible) ? 'I can see your shoulders. Move the phone back a little so your hips are in view too.' : 'Move into view. '+cfg.setup); return; }
+  const [sh, h] = pair(P.side).map(pt), torso = Math.hypot(sh.x-h.x, sh.y-h.y);
+  if (torso < .04) { resetPoseTracking(P, 'Move a little closer to the phone.'); return; }
+  P.tracking = true; P.lastFrame = now; P.angle = null;
+  const frame = {hipX:h.x, hipY:h.y, torso};
+  if (!P.base) {
+    P.status = 'Position'; const q = P.sample;
+    if (!q || Math.abs(q.hipY-h.y) > torso*.08 || Math.abs(q.torso/torso-1) > .15) { P.sample = {...frame, since:now}; P.msg = cfg.setup; }
+    else if (now-q.since >= 800) { P.base = {...frame}; P.phase = 'start'; P.status = 'Ready'; P.msg = `I can see you. ${cfg.move}`; }
+    else P.msg = 'Hold still for a moment.';
+    return;
+  }
+  const B = P.base;
+  if (Math.abs(torso/B.torso-1) > .35) { resetPoseTracking(P, 'The phone moved. Sit still for a moment.'); return; }
+  if (P.phase === 'start' && h.y > B.hipY) B.hipY = h.y;  // settle as they sit back into the chair
+  const rise = (B.hipY - h.y) / B.torso;
+  if (P.phase === 'start') {
+    if ((P.peak || 0) >= .24 && rise <= .12) {
+      P.form = {ok:false, cue:'The rise looked short. If comfortable, stand a little taller.'};
+      P.msg = P.form.cue;
+      P.peak = 0;
+    } else P.peak = Math.max(P.peak || 0, rise);
+  }
+  const target = P.phase === 'start' ? (rise >= .45 ? 'away' : null) : (rise <= .15 ? 'start' : null);
+  if (!target) { P.pending = null; P.status = P.phase === 'away' ? 'Return' : 'Ready'; return; }
+  if (P.pending?.target !== target) P.pending = {target, since:now};
+  if (now-P.pending.since < 200) return;
+  P.pending = null;
+  if (target === 'away') { P.phase = 'away'; P.peak = 0; P.cycleStart = now; P.status = 'Return'; P.msg = cfg.back; return; }
+  P.phase = 'start'; P.status = 'Ready';
+  if (now-P.cycleStart < 600) {
+    P.form = {ok:false, cue:'Sit back down a little more slowly.'};
+    P.msg = P.form.cue;
+    return;
+  }
+  const quick = now-P.cycleStart < 1200;
+  recordPoseRep(P, {ok:!quick, cue:quick ? 'Sit back down a little more slowly.' : 'Steady pace.'});
+}
+function newPose(name, mode, from, target) {
+  return {exercise:name,mode,from,target,reps:0,phase:'setup',angle:null,tracking:false,cameraStatus:'Getting camera ready…',msg:'Getting the camera ready.'};
+}
+function stopPoseCamera() {
+  cancelAnimationFrame(poseRAF);
+  poseStream?.getTracks().forEach(track => track.stop());
+  poseStream = null;
+  const video = document.getElementById('posecam');
+  if (video) video.srcObject = null;
+}
+function recordPoseRep(P, form = null) {
+  if (P.complete) return;
+  P.reps++;
+  P.form = form;
+  if (P.target && P.reps === P.target) {
+    P.complete = true;
+    P.msg = `${P.reps} ${P.reps === 1 ? 'rep' : 'reps'}. Set complete.${form?.ok === false ? ` ${form.cue}` : ''}`;
+    stopPoseCamera();
+    const canvas = document.getElementById('posecanvas');
+    canvas?.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+    poseSay(P, P.msg);
+    return;
+  }
+  P.msg = form ? `${P.reps}. ${form.cue}` : String(P.reps);
+  poseSay(P, P.msg);
 }
 function resetPoseTracking(P, msg) {
-  Object.assign(P,{phase:'setup',tracking:false,angle:null,base:null,sample:null,pending:null,side:null,lastFrame:null,status:'Position',msg,cycleFault:false,faultSince:0,peak:0});
+  Object.assign(P,{phase:'setup',tracking:false,angle:null,base:null,sample:null,pending:null,side:null,lastFrame:null,status:'Position',msg,form:null,cycleFault:false,faultSince:0,peak:0});
 }
-function poseStep(lm, now = performance.now(), aspect = 1) {
-  const P = s.pose; if (!P || !POSE_MODES[P.mode]) return;
+// world = MediaPipe's estimated 3D landmarks (metres, hip-centred). When present, joint angles and bone
+// lengths come from 3D, so a phone that isn't exactly side-on (small rooms) still measures the knee.
+// Image-space checks (hip still, feet in place) keep using 2D. Fixtures without world use the 2D path.
+const angle3 = (a, b, c) => { const v1 = [a.x-b.x, a.y-b.y, a.z-b.z], v2 = [c.x-b.x, c.y-b.y, c.z-b.z]; const d = Math.hypot(...v1) * Math.hypot(...v2); return d ? Math.acos(Math.max(-1, Math.min(1, (v1[0]*v2[0] + v1[1]*v2[1] + v1[2]*v2[2]) / d))) * 180 / Math.PI : null; };
+function poseStep(lm, now = performance.now(), aspect = 1, world = null) {
+  const P = s.pose; if (!P || P.complete || !POSE_MODES[P.mode]) return;
+  P.cameraStatus = null;
   const cfg = POSE_MODES[P.mode], manual = P.mode === 'quad-set';
   if (!lm || document.hidden || (P.lastFrame != null && now-P.lastFrame > 600)) {
     resetPoseTracking(P, 'Tracking paused. '+cfg.setup); if (!lm || document.hidden) return;
   }
   // Image coordinates need the camera aspect ratio to preserve angles/distances.
   const pt = i => lm[i] && {x:lm[i].x*aspect,y:lm[i].y};
-  const visible = i => lm[i] && Number.isFinite(lm[i].x) && Number.isFinite(lm[i].y) && lm[i].x > .01 && lm[i].x < .99 && lm[i].y > .01 && lm[i].y < .99 && (lm[i].visibility ?? 0) >= .65 && (lm[i].presence ?? 1) >= .65;
+  const vmin = i => !world ? .65 : [27,28,29,30,31,32].includes(i) ? .3 : .5;
+  const visible = i => lm[i] && Number.isFinite(lm[i].x) && Number.isFinite(lm[i].y) && lm[i].x > .01 && lm[i].x < .99 && lm[i].y > .01 && lm[i].y < .99 && (lm[i].visibility ?? 0) >= vmin(i) && (lm[i].presence ?? 1) >= .65 && (!world || world[i]);
+  if (P.mode === 'sit-to-stand') return sitStandStep(P, cfg, lm, now, pt, visible);
   const foot = P.mode === 'heel-raise', torso = ['seated-knee-extension','sit-to-stand','heel-raise'].includes(P.mode);
   const indices = side => (side === 'left' ? [23,25,27] : [24,26,28]).concat(torso ? [side === 'left' ? 11 : 12] : [],foot ? (side === 'left' ? [29,31] : [30,32]) : []);
   if (!P.side) {
@@ -1437,30 +1582,35 @@ function poseStep(lm, now = performance.now(), aspect = 1) {
     resetPoseTracking(P, upper ? 'I can see your upper body. Step back so your legs and feet are in view.' : 'Move into view. '+cfg.setup); return;
   }
   const ids = indices(P.side), [h,k,a] = ids.map(pt), shoulder = torso ? pt(ids[3]) : null;
-  const distance = (u,v) => Math.hypot(u.x-v.x,u.y-v.y), thigh = distance(h,k), shin = distance(k,a), scale = thigh+shin;
-  const angle = angleAt(h,k,a);
-  if (angle == null || thigh < .035 || shin < .035 || !Number.isFinite(scale)) { resetPoseTracking(P,'Move into view. '+cfg.setup); return; }
+  const distance = (u,v) => Math.hypot(u.x-v.x,u.y-v.y), thigh2 = distance(h,k), shin2 = distance(k,a), scale2 = thigh2+shin2;
+  const W = world ? ids.slice(0,3).map(i => world[i]) : null, d3 = (u,v) => Math.hypot(u.x-v.x,u.y-v.y,u.z-v.z);
+  const thigh = W ? d3(W[0],W[1]) : thigh2, shin = W ? d3(W[1],W[2]) : shin2, len = thigh+shin;
+  const angle = W ? angle3(W[0],W[1],W[2]) : angleAt(h,k,a);
+  // Image-space yardstick: with 3D, a foreshortened leg is short on screen, so use the torso when it is longer.
+  const sideShoulder = visible(P.side === 'left' ? 11 : 12) ? pt(P.side === 'left' ? 11 : 12) : null;
+  const scale = W && sideShoulder ? Math.max(scale2, distance(sideShoulder,h)) : scale2;
+  if (angle == null || (!W && (thigh2 < .035 || shin2 < .035)) || (W && (thigh < .15 || shin < .15)) || !Number.isFinite(scale)) { resetPoseTracking(P,'Move into view. '+cfg.setup); return; }
   const heel = foot ? pt(P.side === 'left' ? 29 : 30) : null, toe = foot ? pt(P.side === 'left' ? 31 : 32) : null;
   const footLength = foot ? distance(heel,toe) : 1;
   if (foot && footLength < .035) { resetPoseTracking(P,'Show your whole foot from the side.'); return; }
   P.angle=angle; P.tracking=true; P.lastFrame=now;
-  const frame = {angle,hipY:h.y,hipX:h.x,ankleY:a.y,ankleX:a.x,scale,thigh,shin,reach:distance(h,a)/scale,lift:foot ? (toe.y-heel.y)/footLength : 0,footLength};
+  const frame = {angle,hipY:h.y,hipX:h.x,ankleY:a.y,ankleX:a.x,scale,len,thigh,shin,reach:W ? d3(W[0],W[2])/len : distance(h,a)/scale2,lift:foot ? (toe.y-heel.y)/footLength : 0,footLength};
   const upright = !torso || (h.y-shoulder.y > .15*scale && Math.abs(h.x-shoulder.x)<scale*.65);
-  const horizontal = Math.abs(h.y-a.y)<scale*.35;
-  const setupOK = P.mode === 'seated-knee-extension' || P.mode === 'sit-to-stand' ? angle<135 && upright : P.mode === 'heel-raise' ? angle>145 && upright && Math.abs(frame.lift)<.25 : angle>145 && horizontal;
+  const horizontal = W ? true : Math.abs(h.y-a.y)<scale*.35;  // 3D: the camera angle can't tell lying from sitting reliably
+  const setupOK = P.mode === 'seated-knee-extension' || P.mode === 'sit-to-stand' ? angle<135 && upright : P.mode === 'heel-raise' ? angle>145 && upright && Math.abs(frame.lift)<.25 : angle>(W ? 135 : 145) && horizontal;
   if (!P.base) {
     P.status='Position'; P.msg=cfg.setup;
     if (!setupOK) {P.sample=null;return;}
     const q=P.sample;
     if (!q || Math.abs(q.angle-angle)>5 || distance({x:q.hipX,y:q.hipY},h)>scale*.035 || Math.abs(q.lift-frame.lift)>.08) P.sample={...frame,since:now};
-    else if(now-q.since>=800) {P.base={...frame};P.phase='start';P.status=manual?'Visible':'Ready';P.msg=cfg.move;}
+    else if(now-q.since>=800) {P.base={...frame};P.phase='start';P.status=manual?'Visible':'Ready';P.msg=`I can see you. ${cfg.move}`;}
     else P.msg='Hold your starting position for a moment.';
     return;
   }
   const B=P.base;
   // Reject large view/scale changes and out-of-plane foreshortening; reacquire
   // a stable start instead of finishing a cycle across a tracking discontinuity.
-  if (Math.abs(scale/B.scale-1)>.22 || Math.abs(thigh/B.thigh-1)>.3 || Math.abs(shin/B.shin-1)>.3 || (foot && Math.abs(footLength/B.footLength-1)>.25)) {resetPoseTracking(P,'Position changed. '+cfg.setup);return;}
+  if (Math.abs(frame.len/B.len-1)>.22 || Math.abs(thigh/B.thigh-1)>.3 || Math.abs(shin/B.shin-1)>.3 || (foot && Math.abs(footLength/B.footLength-1)>.25)) {resetPoseTracking(P,'Position changed. '+cfg.setup);return;}
   if (manual) {P.status='Visible';P.msg=cfg.move;return;}
   const hipShift=distance({x:B.hipX,y:B.hipY},h)/B.scale, hipRise=(B.hipY-h.y)/B.scale;
   let moved=false,returned=false,fault='',travel=0;
@@ -1473,7 +1623,7 @@ function poseStep(lm, now = performance.now(), aspect = 1) {
   if (fault) {
     if (!P.faultSince) P.faultSince = now;
     P.cycleFault = P.cycleFault || P.phase === 'away' || travel >= 12; P.status='Fix'; P.form={ok:false,cue:fault}; P.msg=fault;
-    if (now-(P.cueAt||0) > 4000 || P.lastCue !== fault) { P.cueAt = now; P.lastCue = fault; speak(fault, null, true); }
+    if (now-(P.cueAt||0) > 4000 || P.lastCue !== fault) { P.cueAt = now; P.lastCue = fault; poseSay(P, fault); }
     if (now-P.faultSince > 3000) resetPoseTracking(P, `${fault} Then get back into your starting position.`);
     return;
   }
@@ -1484,7 +1634,7 @@ function poseStep(lm, now = performance.now(), aspect = 1) {
     P.pending=null;P.status=P.phase==='away'?'Return':'Ready';
     if (P.phase==='start' && P.peak>=12 && Math.abs(travel)<6) {  // came back without the full movement
       P.peak=0; P.form={ok:false,cue:'Try to move a little further.'}; P.msg=P.form.cue;
-      if (now-(P.cueAt||0) > 4000) { P.cueAt = now; P.lastCue = P.form.cue; speak(P.form.cue, null, true); }
+      if (now-(P.cueAt||0) > 4000) { P.cueAt = now; P.lastCue = P.form.cue; poseSay(P, P.form.cue); }
     }
     return;
   }
@@ -1494,22 +1644,41 @@ function poseStep(lm, now = performance.now(), aspect = 1) {
   if(target==='away') {P.phase='away';P.cycleStart=now;P.status='Return';P.msg=cfg.back;P.peak=0;}
   else if(P.cycleFault) {P.phase='start';P.cycleFault=false;P.status='Ready';P.form={ok:false,cue:P.lastCue||cfg.move};P.msg=`That one didn't count. ${P.form.cue}`;}
   else if(now-P.cycleStart>=600) {
-    P.phase='start';P.reps++;P.status='Ready';
+    P.phase='start';P.status='Ready';
     const quick = now-P.cycleStart < 1200;
-    P.form={ok:!quick,cue:quick?'Slow it down a little.':'Good form.'};
-    P.msg=`${P.reps}. ${P.form.cue}`;speak(`${P.reps}. ${quick ? 'Slow it down a little.' : 'Good.'}`,null,true);
+    recordPoseRep(P, {ok:!quick,cue:quick?'Slow it down a little.':'Good form.'});
   }
 }
 function poseHud(P) {
-  const seen = P.seen || {}, parts = [seen.body && 'body', seen.hands && (seen.hands > 1 ? 'hands' : 'hand'), seen.face && 'face'].filter(Boolean);
-  const ok = parts.length > 0;
-  return `<span class="trk ${ok ? 'ok' : ''}"><i></i>${esc(ok ? 'I see your ' + parts.join(', ') : 'Get in view')}</span>${P.form && P.mode !== 'quad-set' ? `<span class="form-chip ${P.form.ok ? 'ok' : 'fix'}">${P.form.ok ? ico('check', 16) : '!'} ${esc(P.form.ok ? 'Good form' : 'Fix form')}</span>` : ''}<div class="pcnt"><b>${P.reps || 0}</b><span>${P.mode === 'quad-set' ? 'reps · by you' : 'good reps'}</span></div>`;
+  return `<div class="pcnt"><b>${P.reps || 0}</b><span>${P.target ? `of ${P.target} ${P.target === 1 ? 'rep' : 'reps'}` : P.mode === 'quad-set' ? 'reps · by you' : 'reps'}</span></div>`;
+}
+const POSE_FRAMING = {
+  'sit-to-stand':'Show your shoulders and hips',
+  'heel-slide':'Show one leg from hip to heel',
+  'quad-set':'Show one leg from hip to heel',
+  'seated-knee-extension':'Show your shoulder, hip, knee and foot',
+  'heel-raise':'Show your shoulder and whole foot'
+};
+function poseCaption(P) {
+  if (P.complete) return ['Set complete', 'ok'];
+  if (P.cameraStatus) return [P.cameraStatus, ''];
+  if (!P.tracking) return [POSE_FRAMING[P.mode], ''];
+  if (P.phase === 'setup') return ['Hold your starting position', ''];
+  if (P.status === 'Return') return [POSE_MODES[P.mode].back, ''];
+  if (P.form) return [P.form.cue, P.form.ok ? 'ok' : 'fix'];
+  return [POSE_MODES[P.mode].move, ''];
 }
 function refreshPoseUI() {
   const P=s.pose;if(!P)return;
-  const hud=document.querySelector('.pose-hud');if(hud)hud.innerHTML=poseHud(P);
-  const msg=document.querySelector('.pose-msg');if(msg && msg.textContent!==P.msg)msg.textContent=P.msg;
+  const hud=document.querySelector('.pose-hud .pcnt b');if(hud && hud.textContent!==String(P.reps))hud.textContent=P.reps;
+  const [caption, tone] = poseCaption(P);
+  const msg=document.querySelector('.pose-msg');
+  if (msg && msg.textContent !== caption) msg.textContent = caption;
+  if (msg) { msg.classList.toggle('ok', tone === 'ok'); msg.classList.toggle('fix', tone === 'fix'); }
+  const spoken = document.querySelector('.pose-spoken');
+  if (spoken && spoken.textContent !== P.msg) spoken.textContent = P.msg;
   const done=document.querySelector('[data-pose-done]');if(done)done.textContent=P.reps?`Done · save ${P.reps}`:'Done';
+  poseAutoSay(P);
 }
 function drawPose(lm, hands = [], face = null) {
   const c = document.getElementById('posecanvas'), v = document.getElementById('posecam'); if (!c || !v) return;
@@ -1536,20 +1705,20 @@ function drawPose(lm, hands = [], face = null) {
 }
 function poseLoop() {
   const v = document.getElementById('posecam');
-  if (s.screen !== 'posture') return;
+  if (s.screen !== 'posture' || s.pose.complete) return;
   if (v && v.readyState >= 2 && poseLm) {
-    const now = performance.now(); if (v.currentTime !== poseLastT && !document.hidden) { poseLastT = v.currentTime;
+    const now = performance.now(); if (v.currentTime !== poseLastT && !document.hidden && !(POSE_LITE() && now - poseDetectAt < 66)) { poseLastT = v.currentTime; poseDetectAt = now;
       try {
         poseFrame++;
         if (handLm && poseFrame % 2 === 0) { try { lastHands = handLm.detectForVideo(v, now).landmarks || []; } catch { lastHands = []; } }
         if (faceLm && poseFrame % 3 === 0) { try { lastFace = faceLm.detectForVideo(v, now).faceLandmarks?.[0] || null; } catch { lastFace = null; } }
         const r = poseLm.detectForVideo(v, now); const lm = r.landmarks?.[0] || null;
-        s.pose.seen = { body: !!lm && [11,12,23,24].some(i => (lm[i]?.visibility ?? 0) >= .65), hands: lastHands.length, face: !!lastFace };
-        poseStep(lm,now,v.videoWidth/v.videoHeight); drawPose(lm, lastHands, lastFace);
-      } catch (e) { resetPoseTracking(s.pose,'Form check is not available on this phone.'); } }
+        poseStep(lm,now,v.videoWidth/v.videoHeight,r.worldLandmarks?.[0] || null);
+        if (!s.pose.complete) drawPose(lm, lastHands, lastFace);
+      } catch (e) { resetPoseTracking(s.pose,'Form check is not available on this device.'); s.pose.cameraStatus = s.pose.msg; } }
     refreshPoseUI();
   }
-  poseRAF = requestAnimationFrame(poseLoop);
+  if (!s.pose.complete) poseRAF = requestAnimationFrame(poseLoop);
 }
 
 // ---------- voice mode (one tap in, then just talk) ----------
@@ -1557,6 +1726,7 @@ const vmHelp = e => e === 'no-speech' ? "I didn't hear you. Tap the circle." : e
 const VOICE_INTRO = 'Tap the circle to talk. Try “What can you do?”, “Show me heel slide”, or “Add an exercise”.';
 const VOICE_HELP = 'I can read exercise steps, tell you what is in your plan, add exercises after you confirm, and save notes for your therapist.';
 let voiceTurnId = 0;
+let voiceConsentDeclined = false;
 function voiceLayer() {
   if (!s.vmOpen) return '';
   const v = s.vm;
@@ -1633,10 +1803,17 @@ async function agentTurn(said) {
   const local = localTurn(said);
   if (local.action !== 'none') { v.route = 'local-rule'; return act(local, said); }
   let r = null;
-  if (typeof AI?.voiceTurn === 'function') {
-    const res = await call('voiceTurn', { said, context: { screen: s.screen, plan: (s.plan || []).map(e => ({ name: e.name, reps: e.reps, sets: e.sets, holdSeconds: e.holdSeconds, side: e.side })), doneToday: todays().map(x => x.exercise), lastAction: v.card?.title || null } });
+  if (!voiceConsentDeclined && typeof AI?.voiceTurn === 'function') {
+    let res, timeout;
+    try {
+      res = await Promise.race([
+        call('voiceTurn', { said, context: { screen: s.screen, plan: (s.plan || []).map(e => ({ name: e.name, reps: e.reps, sets: e.sets, holdSeconds: e.holdSeconds, side: e.side })), doneToday: todays().map(x => x.exercise), lastAction: v.card?.title || null } }),
+        new Promise(resolve => { timeout = setTimeout(resolve, 4000); })
+      ]);
+    } catch { /* The local help remains available when the AI route fails. */ }
+    finally { clearTimeout(timeout); }
     if (!s.vmOpen || s.vm !== v || voiceTurnId !== turn) return;
-    if (res.ok && ['add','find','list'].includes(res.action) && !res.simulated) { r = res; v.route = res.route; }
+    if (res?.ok && ['add','find','list'].includes(res.action) && !res.simulated) { r = res; v.route = res.route; }
   }
   act(r || local, said);
 }
@@ -1912,11 +2089,11 @@ function view() {
     }
     case 'add': return `<div class="stage">${top('',{tabbed:true})}<div class="body home home-empty"><h1>Today</h1><p class="home-date">${esc(new Date().toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' }))}</p><section class="card home-routine" aria-label="Today's routine"><div class="home-count"><h2>My routine</h2></div><p class="sub">No plan yet</p><button class="cta second plan-setup" onclick="App.tab('plan')">${ico('sheet', 22)} Set up my plan</button></section>${voice('<b>“Scan”</b> or <b>“Library”</b>')}</div>${tabs('today')}</div>`;
     case 'posture': {
-      const P = s.pose || {}, quad = P.mode === 'quad-set';
+      const P = s.pose, quad = P.mode === 'quad-set', [caption, tone] = poseCaption(P);
       return `<div class="stage dark pose-stage"><div class="pose-wrap"><video id="posecam" autoplay playsinline muted></video><canvas id="posecanvas"></canvas>
-        <div class="pose-top"><button class="round" onclick="App.endPose()" aria-label="Close form check">${ico('x', 24)}</button><div class="pose-title"><b>${esc(P.exercise || '')}</b><small>${ico('lock', 14)} Video stays on this phone</small></div></div>
-        <div class="pose-foot"><div class="pose-msg" aria-live="polite">${esc(P.msg || 'Loading…')}</div>
-        <div class="pose-bottom"><div class="pose-hud">${poseHud(P)}</div><div class="pose-acts">${quad ? `<button class="pose-btn" onclick="App.confirmPoseRep()" aria-label="Confirm a rep">${ico('plus', 26)}</button>` : ''}<button class="pose-done" data-pose-done onclick="App.endPose()">${P.reps ? `Done · save ${P.reps}` : 'Done'}</button></div></div></div>
+        <div class="pose-top"><button class="round" onclick="App.endPose()" aria-label="Close form check">${ico('x', 24)}</button><div class="pose-title"><b>${esc(P.exercise || '')}</b><small>${ico('lock', 14)} Video stays on this phone</small></div><button class="round pose-sound" onclick="App.poseSound()" aria-pressed="${!poseMute}" aria-label="${poseMute ? 'Turn spoken guidance on' : 'Turn spoken guidance off'}">${ico(poseMute ? 'spkoff' : 'spk', 24)}</button></div>
+        <div class="pose-foot"><div class="pose-msg form-chip ${tone}" aria-hidden="true">${esc(caption)}</div><div class="pose-spoken" role="status">${esc(P.msg)}</div>
+        <div class="pose-bottom"><div class="pose-hud">${poseHud(P)}</div><div class="pose-acts">${quad ? `<button class="pose-btn" onclick="App.confirmPoseRep()" aria-label="Confirm a rep">${ico('plus', 26)}</button>` : ''}<button class="pose-done" data-pose-done onclick="App.endPose()">Done</button></div></div></div>
       </div></div>`;
     }
     case 'welcome': return `<div class="stage">${top('')}<div class="body center"><img class="brand-icon" src="icons/icon-192.png" alt="" width="112" height="112"><div class="brand">Rebranch</div><h1 style="font-size:30px;margin-top:10px">Your therapist's exercises, read aloud and counted with you.</h1></div><div class="bottom"><div class="ob-dots"><i class="on"></i><i></i><i></i></div>${voice('<b>“Next”</b>')}<button class="cta huge" onclick="App.ob('how')">Next</button></div></div>`;
@@ -1972,7 +2149,9 @@ function view() {
     case 'getready': return `<div class="stage">${ptop()}<div class="body center"><div class="ring pready orbhost" data-orb="count" aria-label="Starting in ${s.count}">${s.count > 0 ? s.count : ''}</div><h2>Get into position</h2><p class="sub">${esc(e.name)}</p></div><div class="bottom">${voice()}</div>${sheet()}</div>`;
     case 'exercise': {
       const target = e.reps || e.sets || 1;
-      return `<div class="stage">${ptop()}<div class="body pbody"><div class="pname"><h2>${esc(e.name)}</h2><div class="sub">${esc(e.notes || dose(e))}${e.side === 'both' ? ` &middot; ${s.side === 1 ? 'Left side' : 'Right side'}` : ''}</div>${howToFor(e) ? (illusFor(howToFor(e)) ? `<button class="howto-art" onclick="App.howTo()" aria-label="How to do ${esc(e.name)}"><img src="${illusFor(howToFor(e))}" alt="" decoding="async"><span>${ico('book', 18)} How to</span></button>` : `<button class="howto-btn" onclick="App.howTo()">${ico('book', 20)} How to</button>`) : ''}</div><div class="pcount" data-orb="count" aria-live="assertive"><b>${s.holdLeft > 0 ? s.holdLeft : s.rep}</b><span>${s.holdLeft > 0 ? 'hold' : `of ${target}`}</span></div></div><div class="bottom">${voice()}<div class="pctl">${formCheckControl(e, 'icon') || '<span class="ibtn"></span>'}<button class="ibtn main" onclick="App.pause()" aria-label="${s.paused ? 'Go on' : 'Pause'}"><span>${ico(s.paused ? 'play' : 'pause', 40)}</span>${s.paused ? 'Go on' : 'Pause'}</button><button class="ibtn" onclick="App.skipEx()" aria-label="Skip this exercise"><span>${ico('next', 28)}</span>Skip</button></div></div>${sheet()}${howToSheet(e)}</div>`;
+      const guide = howToFor(e);
+      const illustration = guide && illusFor(guide);
+      return `<div class="stage exercise-stage">${ptop()}<div class="body pbody"><div class="pname"><h2>${esc(e.name)}</h2><div class="sub">${esc(e.notes || dose(e))}${e.side === 'both' ? ` &middot; ${s.side === 1 ? 'Left side' : 'Right side'}` : ''}</div></div>${guide ? (illustration ? `<button class="howto-art" onclick="App.howTo()" aria-label="How to do ${esc(e.name)}"><img src="${illustration}" alt="" decoding="async"><span>${ico('book', 18)} How to</span></button>` : `<button class="howto-btn" onclick="App.howTo()">${ico('book', 20)} How to</button>`) : ''}<div class="pcount" data-orb="count" aria-live="assertive"><b>${s.holdLeft > 0 ? s.holdLeft : s.rep}</b><span>${s.holdLeft > 0 ? 'hold' : `of ${target}`}</span></div></div><div class="bottom">${voice()}<div class="pctl">${formCheckControl(e, 'icon') || '<span class="ibtn"></span>'}<button class="ibtn main" onclick="App.pause()" aria-label="${s.paused ? 'Go on' : 'Pause'}"><span>${ico(s.paused ? 'play' : 'pause', 40)}</span>${s.paused ? 'Go on' : 'Pause'}</button><button class="ibtn" onclick="App.skipEx()" aria-label="Skip this exercise"><span>${ico('next', 28)}</span>Skip</button></div></div>${sheet()}${howToSheet(e)}</div>`;
     }
     case 'saved': {
       const c = s.check, x = playable()[s.idx] || e, nx = nextPendingExercise();
@@ -2448,28 +2627,40 @@ window.App = {
     if (!capability) return false;
     if (POSETEST && !poseTestFile) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'video/*'; i.onchange = () => { if (i.files[0]) { poseTestFile = i.files[0]; App.pose(name); } }; i.click(); return true; }
     stopListening(); clear(); s.paused = true;
-    const P = s.pose = newPose(name,capability.mode,s.screen);
+    const from = s.screen, planned = from === 'exercise' ? playable()[s.idx] : null;
+    const dose = from === 'exercise' ? planned : (planFor(libById(capability.exercise.id) || capability.exercise) || sourceDose(libById(capability.exercise.id)));  // my plan's reps first
+    const target = !dose?.unclear?.includes('reps') && Number.isInteger(dose?.reps) && dose.reps > 0 ? dose.reps : null;
+    const P = s.pose = newPose(name,capability.mode,from,target);
+    lockScreen(); poseSay(P, 'Getting the camera ready.', P.msg);
     const current = () => s.pose===P && s.screen==='posture';
     go('posture');
     try { const stream = await (POSETEST ? poseTestStream() : navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })); if(!current()){stream.getTracks().forEach(x=>x.stop());return;} poseStream=stream;const v = document.getElementById('posecam'); if (v) v.srcObject = poseStream; }
-    catch { if(current()){P.msg = 'Camera access is unavailable. You can still do the exercise without it.';refreshPoseUI();} return; }
-    s.pose.msg = 'Loading the movement checker…'; render(); const v = document.getElementById('posecam'); if (v && poseStream) v.srcObject = poseStream;
-    try { await loadPose(); if(!current())return;P.msg = POSE_MODES[P.mode].setup; speak(P.msg, null, true); }
-    catch { if(current()){P.msg = 'Form check could not load. Check your connection.';refreshPoseUI();}return; }
+    catch { if(current()){P.cameraStatus = 'Camera unavailable'; P.msg = 'Camera access is unavailable. You can still do the exercise without it.'; poseSay(P, P.msg);refreshPoseUI();} return; }
+    P.cameraStatus = poseLm ? 'Starting checker…' : 'Loading movement checker…';
+    P.msg = poseLm ? 'Starting the movement checker.' : 'Loading the movement checker. On mobile data this can take a minute.';
+    poseSay(P, P.msg);
+    refreshPoseUI();
+    const t0 = Date.now(), still = setInterval(() => { if (!current() || poseLm) return clearInterval(still); const sec = Math.round((Date.now() - t0) / 1000); P.cameraStatus = `Still loading · ${sec} s`; P.msg = `Still loading the movement checker (${sec} s). Keep this screen open.`; refreshPoseUI(); }, 10000);
+    try { await loadPose(); clearInterval(still); if(!current())return; P.cameraStatus = null; P.msg = POSE_MODES[P.mode].setup; poseSay(P, target ? `Target: ${target} ${target === 1 ? 'rep' : 'reps'}. ${P.msg}` : P.msg, P.msg); refreshPoseUI(); }
+    catch { clearInterval(still); if(current()){stopPoseCamera(); P.cameraStatus = 'Check your connection'; P.msg = 'Form check could not load. Check your connection.';poseSay(P, P.msg);refreshPoseUI();}return; }
     if(!current())return;
-    render(); const v2 = document.getElementById('posecam'); if (v2 && poseStream) v2.srcObject = poseStream;
     poseLastT=-1;cancelAnimationFrame(poseRAF); poseRAF = requestAnimationFrame(poseLoop);
+  },
+  poseSound() {
+    poseMute = !poseMute; try { localStorage.setItem('rb-pose-mute', poseMute ? '1' : '0'); } catch {}
+    if (poseMute) window.speechSynthesis?.cancel?.(); else if (s.pose) { s.pose.said = null; s.pose.saidAt = 0; poseSay(s.pose, s.pose.msg); }
+    const b = document.querySelector('.pose-sound'); if (b) { b.innerHTML = ico(poseMute ? 'spkoff' : 'spk', 24); b.setAttribute('aria-pressed', String(!poseMute)); b.setAttribute('aria-label', poseMute ? 'Turn spoken guidance on' : 'Turn spoken guidance off'); }
   },
   confirmPoseRep() {
     if(s.screen!=='posture'||s.pose?.mode!=='quad-set')return;
-    s.pose.reps++;refreshPoseUI();speak(String(s.pose.reps),null,true);
+    recordPoseRep(s.pose);refreshPoseUI();
   },
   endPose() {
     lastHands = []; lastFace = null; poseFrame = 0;
     if (poseTestVid) { poseTestVid.pause(); URL.revokeObjectURL(poseTestVid.src); poseTestVid = null; poseTestFile = null; }
     if(s.screen!=='posture'||!s.pose)return;
-    cancelAnimationFrame(poseRAF); if (poseStream) { poseStream.getTracks().forEach(x => x.stop()); poseStream = null; }
-    window.speechSynthesis?.cancel?.();const P = s.pose;s.pose=null;
+    stopPoseCamera();
+    window.speechSynthesis?.cancel?.();try{wake?.release();}catch{}const P = s.pose;s.pose=null;
     if (P.reps) { s.entries.push({ exercise: P.exercise, done: P.reps, effort: null, pain: null, source:P.mode==='quad-set'?'user-confirmed':'camera',countEstimated:P.mode!=='quad-set', trackingMode:P.mode, route: 'on-device', simulated: false, at: new Date().toISOString() }); persist(); }
     if (P.from === 'exercise') { go('exercise'); s.paused = true; render(); } else if (P.from === 'libitem') go('libitem'); else go(s.plan ? 'ready' : 'add');
   },
@@ -2499,21 +2690,23 @@ window.App = {
     s.editDraft.name = value;
     document.getElementById('saveExerciseButton').disabled = !value.trim();
   },
-  voice() {  // one tap = the browser's required gesture; then hands-free
-    stopListening(); window.speechSynthesis?.cancel?.();
+  voice() {
+    ++voiceTurnId; stopListening(); window.speechSynthesis?.cancel?.();
     s.voiceMode = true; s.vmOpen = true; s.micError = null;
-    s.vm = { ...s.vm, phase: 'speaking', said: '', reply: '', card: null, confirm: null, muted: false, consent: REAL_AI && typeof AI?.voiceTurn === 'function' && !s.voiceOK };
-    if (s.vm.consent) { render(); return; }
-    const intro = s.plan ? "Hi. Tell me what you did, add a note for your therapist, or say start." : "Hi. Say scan my sheet, or tell me an exercise your therapist gave you.";
-    s.vm.reply = intro; render(); listen(agentTurn, true); stopListening(true);   // unlock the mic inside the tap (iPhone)
-    vReply(intro, null);
+    s.vm = { ...s.vm, phase: 'tap', said: '', reply: VOICE_INTRO, card: null, confirm: null, pendingAdd: null,
+      lastLib: null, muted: false, consent: REAL_AI && typeof AI?.voiceTurn === 'function' && !s.voiceOK && !voiceConsentDeclined };
+    render();
   },
-  voiceConsent(ok) { s.voiceOK = !!ok; persist(); s.vm.consent = false; App.voice(); },
-  orb() { window.speechSynthesis?.cancel?.(); clear(); s.vm.muted = false; listen(agentTurn, true); },
+  voiceConsent(ok) { s.voiceOK = !!ok; voiceConsentDeclined = !ok; persist(); App.voice(); },
+  orb() {
+    ++voiceTurnId; window.speechSynthesis?.cancel?.(); clear();
+    if (s.listening) { stopListening(); s.vm.phase = 'tap'; render(); return; }
+    s.vm.muted = false; s.vm.phase = 'tap'; listen(agentTurn, true);
+  },
   vsay(t) { stopListening(); agentTurn(t); },
-  mute() { s.vm.muted = !s.vm.muted; if (s.vm.muted) { stopListening(); s.vm.phase = 'idle'; } else { listen(agentTurn, true); } render(); },
+  mute() { ++voiceTurnId; s.vm.muted = !s.vm.muted; stopListening(); s.vm.phase = s.vm.muted ? 'idle' : 'tap'; render(); },
   undo() { const u = s.vm.undo; s.vm.undo = null; if (u) { u(); s.vm.card = null; s.vm.reply = 'Undone.'; } render(); },
-  endVoice() { stopListening(); window.speechSynthesis?.cancel?.(); s.voiceMode = false; s.vmOpen = false; s.vm.confirm = null; render(); },
+  endVoice() { ++voiceTurnId; stopListening(); window.speechSynthesis?.cancel?.(); s.voiceMode = false; s.vmOpen = false; s.vm.confirm = null; s.vm.pendingAdd = null; render(); },
   ob(k) { stopListening(); go(k); speak(k === 'how' ? 'Here is how it works. Show me your sheet. I read it back to you. Then I count with you, and save it. Say next.' : 'Can I listen when you talk? Then you can say next, or pause, instead of tapping. Say yes, or not now.', () => listen(command)); },
   async allowMic() {
     stopListening();
