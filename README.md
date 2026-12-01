@@ -24,11 +24,11 @@ Voice-first home exercise for people doing physiotherapy, built on hybrid on-dev
 
 1. Download the [MercyOne post-op home exercise program PDF](https://github.com/amyfolio/rebranch/raw/refs/heads/main/docs/mercyone-post-op-home-exercise-program.pdf).
 2. Open [Rebranch](https://rebranch.web.app/) while online. On your first visit, tap **Next ? Next ? Got it**.
-3. Open **My plan ? + ? Scan a therapist's sheet ? Upload a photo or PDF**. If the app asks to use Google's AI, tap **Yes**, then select the downloaded PDF.
+3. Open **My plan → Scan a therapist's sheet → Upload a photo or PDF**. If the app asks to use Google's AI, tap **Yes**, then select the downloaded PDF.
 4. In **Review plan**, compare the extracted exercises and doses with PDF pages **6?7**. Open an exercise to review its source page and check any entries marked **Needs details**. Rebranch automatically prioritizes up to four pages from the packet for extraction.
 5. Tap **Save plan** and, if asked, **Yes, it's my plan now**. Open **My therapist's sheet** in **My plan** to see the saved exercises and original page previews.
 
-The MercyOne handout is a third-party sample for evaluating the import flow. If online import is unavailable, use **My plan > + > Choose from the library** to add **Heel slide**, then open that plan and select **Start routine**.
+The MercyOne handout is a third-party sample for evaluating the import flow. If online import is unavailable, use **My plan → Choose from the library** to add **Sit to stand**, then open that plan and select **Start routine**.
 
 ## Built for #BuildHybridAI 2026
 
