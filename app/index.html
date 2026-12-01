@@ -553,20 +553,27 @@ h1{letter-spacing:-.02em}
 .src-rows b{font-size:18px}
 
 /* ===== Voice membrane (2026-11-30): procedural WebGL orb (voice-orb.js) on mic, voice mode and session count ===== */
+:root{--orb-text-gap:16px}
 .orbgl{position:absolute;left:50%;top:50%;width:230%;height:230%;transform:translate(-50%,-50%);pointer-events:none;z-index:-1}
 .orb-fallback{background:radial-gradient(circle,#EBFDFE 0 30%,#B9F5F5 40%,rgba(185,245,245,0) 62%)}
 .tabs .tab-mic[data-orb],.tabs .tab-mic[data-orb].live,.tabs .tab-mic[data-orb]:hover{background:none;border:0;box-shadow:none;isolation:isolate;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none}
 .tabs .tab-mic .orbgl{width:150%;height:150%}
+@media (min-width:761px){
+  .tabs .tab-mic[data-orb]{bottom:80px}
+  .tabs .tab-mic[data-orb]::before{top:calc(125% + var(--orb-text-gap))}
+}
+@media (min-width:761px) and (max-height:620px){.tabs .tab-mic[data-orb]{bottom:64px}}
 @media (max-width:760px){.tabs .tab-mic[data-orb]{position:relative}}  /* the orb canvas must centre on the mic, not on the nav (Safari) */
 .tabs .tab-mic:focus-visible{outline:3px solid #07576A;outline-offset:4px}
 .orb[data-orb]{background:none!important;animation:none!important;box-shadow:none!important;position:relative;isolation:isolate}
-.orb[data-orb]{width:136px;height:136px}
+.orb[data-orb]{--voice-orb-overhang:45px;width:136px;height:136px;flex:none;margin-block:var(--voice-orb-overhang) calc(var(--voice-orb-overhang) + var(--orb-text-gap) - 28px)}
 .orb[data-orb] .orbgl{width:165%;height:165%}
 .pcount[data-orb]{background:none!important;box-shadow:none!important;border:0;isolation:isolate}
 .pcount[data-orb] b{color:#07576A}
 .ring.orbhost{border:0;animation:none;background:none;position:relative;isolation:isolate;color:#07576A}
-.pcount[data-orb] .orbgl,.ring.orbhost .orbgl{width:200%;height:200%}
-.ring.orbhost~*,.pname{position:relative;z-index:1}  /* text stays above the halo */
+.ring.pready.orbhost{--ready-orb-size:min(30svh,200px);width:var(--ready-orb-size);height:var(--ready-orb-size);margin:calc(var(--ready-orb-size) * .28) auto calc(var(--ready-orb-size) * .28 + var(--orb-text-gap))}
+.ring.pready.orbhost .orbgl{width:156%;height:156%}
+.ready-position{justify-content:safe center}
 /* voice mode on the light ground, so the aqua gradient reads the same everywhere */
 .vm{background:radial-gradient(55% 35% at 8% 6%,rgba(47,100,117,.16),transparent 72%),radial-gradient(50% 30% at 96% 30%,rgba(190,194,255,.4),transparent 72%),radial-gradient(60% 35% at 20% 96%,rgba(128,217,205,.22),transparent 72%),linear-gradient(180deg,#f2f3f5,#e9ebee);color:var(--ink)}
 .vm .vtop,.vm .hint,.vm .you{color:var(--soft)}
@@ -581,7 +588,7 @@ h1{letter-spacing:-.02em}
 
 /* voice mode, decluttered (2026-11-30): orb + reply in the centre, one status line above two quiet controls */
 .vm .vtop{min-height:44px}
-.vm .stage-c{gap:28px;justify-content:center;padding:0 32px 24px}
+.vm .stage-c{gap:28px;min-height:0;overflow:auto;justify-content:safe center;padding:0 32px 24px}
 .vm .you{font-size:17px;line-height:1.35;max-width:300px;min-height:0}
 .vm .reply{font-size:20px;font-weight:500;line-height:1.4;max-width:300px;min-height:0;color:var(--ink)}
 .vm .vstatus{text-align:center;font-size:17px;font-weight:600;color:#07576A;min-height:24px;padding:0 32px 14px}
@@ -834,7 +841,8 @@ h1{letter-spacing:-.02em}
 .exercise-stage .pbody .pname{margin-bottom:0;min-width:0}
 .exercise-stage .pname h2{overflow-wrap:anywhere}
 .exercise-stage .howto-art{margin:0}
-.exercise-stage .pcount[data-orb] .orbgl{width:175%;height:175%}
+.exercise-stage .pcount[data-orb]{--count-size:min(26svh,180px);width:var(--count-size);height:var(--count-size);margin:calc(var(--count-size) * .24) 0}
+.exercise-stage .pcount[data-orb] .orbgl{width:148%;height:148%}
 .stage.exercise-stage>.bottom{flex:none}
 @media (min-width:1050px){
   .stage.exercise-stage>.ptop,.stage.exercise-stage>.pbody,.stage.exercise-stage>.bottom{margin-inline:auto}
@@ -849,7 +857,7 @@ h1{letter-spacing:-.02em}
   .exercise-stage .howto-art img{width:100%;max-width:100%;height:var(--exercise-art-height)}
   .exercise-stage .howto-art span{position:absolute;inset-block-start:0;inset-inline-end:20px;min-height:44px}
   .exercise-stage .howto-btn{grid-column:1/-1;margin-top:0}
-  .exercise-stage .pcount{grid-column:1/-1;width:clamp(156px,29vh,290px);height:clamp(156px,29vh,290px);margin:0}
+  .exercise-stage .pcount[data-orb]{--count-size:clamp(156px,25svh,260px);grid-column:1/-1}
   .exercise-stage .howto-art+.pcount{grid-column:2;grid-row:2}
   .exercise-stage .pcount b{font-size:clamp(76px,12vh,140px)}
   .stage.exercise-stage>.bottom{width:min(100%,520px);padding-inline:36px}
@@ -2146,7 +2154,7 @@ function view() {
       if (!r) return `<div class="stage">${top('Saved sheet', {close:true}).replace('App.home()', "App.planTab('sheets')")}<div class="body"><p class="sub">Opening sheet...</p></div></div>`;
       return `<div class="stage">${top('Saved sheet', {close:true}).replace('App.home()', "App.planTab('sheets')")}<div class="body"><h1>${esc(scanDate(r))}</h1><p class="sub">${r.photos.length} ${r.photos.length === 1 ? 'page' : 'pages'} &middot; ${r.plan.length} ${r.plan.length === 1 ? 'exercise' : 'exercises'}</p>${s.scanError ? `<div class="notice">${esc(s.scanError)}</div>` : ''}<div class="scan-pages">${r.photos.map((photo,i)=>`<button onclick="App.viewScanPage(${i})" aria-label="Open original page ${i+1}"><img src="${photo}" alt="Page ${i+1}"></button>`).join('')}</div><ul class="list">${r.plan.map(e=>`<li><div><b>${esc(e.name)}</b><small>${esc(e.askTherapist ? 'Ask my therapist first' : dose(e) || 'Dose not recorded')}</small></div></li>`).join('')}</ul></div><div class="bottom"><button class="cta" onclick="${r.id === s.activeScanId ? 'App.reviewPlan()' : 'App.useScan()'}">${r.id === s.activeScanId ? 'Edit plan' : 'Use this plan'}</button></div>${s.scanPage != null ? `<div class="viewer"><div class="top"><button class="round" onclick="App.viewScanPage(null)" aria-label="Close original page">${ico('x')}</button></div><img src="${r.photos[s.scanPage]}" alt="Original sheet page ${s.scanPage+1}"></div>` : ''}</div>`;
     }
-    case 'getready': return `<div class="stage">${ptop()}<div class="body center"><div class="ring pready orbhost" data-orb="count" aria-label="Starting in ${s.count}">${s.count > 0 ? s.count : ''}</div><h2>Get into position</h2><p class="sub">${esc(e.name)}</p></div><div class="bottom">${voice()}</div>${sheet()}</div>`;
+    case 'getready': return `<div class="stage">${ptop()}<div class="body center ready-position"><div class="ring pready orbhost" data-orb="count" aria-label="Starting in ${s.count}">${s.count > 0 ? s.count : ''}</div><h2>Get into position</h2><p class="sub">${esc(e.name)}</p></div><div class="bottom">${voice()}</div>${sheet()}</div>`;
     case 'exercise': {
       const target = e.reps || e.sets || 1;
       const guide = howToFor(e);

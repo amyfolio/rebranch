@@ -100,7 +100,9 @@ Step-by-step desktop captures of the main flows. Click an image to see it full s
 <img src="docs/flows/2-library-to-plan.png" alt="Tap a body area, see its exercises, open steps and Check my form, add with a starting dose, added to Morning" width="100%">
 
 ### 3. Hands-free routine
-<img src="docs/flows/3-hands-free-routine.png" alt="Start a plan's routine, get into position, reps counted aloud, how did that feel, All done shows what Gemini Nano heard on device" width="100%">
+<img src="docs/flows/3-hands-free-routine.png" alt="Example Sit to stand routine from Today through the Get into position countdown, spoken rep count, check-in, and All done summary" width="100%">
+
+The screens use an example Sit to stand plan and check-in.
 
 ### 4. Talk to me
 <img src="docs/flows/4-talk-to-me.png" alt="Ask what can you do, show me heel raise, add that to my routine asks first, added with undo" width="100%">
