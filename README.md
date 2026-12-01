@@ -106,9 +106,9 @@ Step-by-step desktop captures of the main flows. Click an image to see it full s
 <img src="docs/flows/4-talk-to-me.png" alt="Ask what can you do, show me heel raise, add that to my routine asks first, added with undo" width="100%">
 
 ### 5. Check my form
-<img src="docs/flows/5-check-my-form.png" alt="Open a supported exercise with Check my form, then the form check shows good form and counts clean reps" width="66%">
+<img src="docs/flows/5-check-my-form.png" alt="Open Sit to stand in the Library, then see iPhone camera tracking while sitting at 00:27 and standing at 00:43" width="100%">
 
-Step 2 is a mockup: the camera picture is replaced by the app's own Sit to stand illustration, because automated browsers have no real camera. The tracking display (good form, 2 good reps, Done · save 2) is the app's own screen, driven by the movement data used in its pose tests.
+Steps 2 and 3 are frames from an iPhone recording of Sit to stand. The app shows the tracked movement, the current cue, and progress toward the rep target.
 
 ### 6. My log for the therapist
 <img src="docs/flows/6-my-log.png" alt="Today's log and notes, then choose what to send to the therapist" width="66%">
