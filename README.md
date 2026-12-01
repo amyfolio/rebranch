@@ -68,7 +68,7 @@ Rebranch turns the sheet the patient already has into a guided, voice-led sessio
 - **Voice membrane.** A procedural WebGL orb ([`app/voice-orb.js`](app/voice-orb.js)) shows listening, thinking and speaking, and stretches with every counted rep. No video files, no extra AI calls, reduced-motion aware.
 - **Works offline.** The app and the on-device model keep working with no connection after the first visit.
 - **Plan provenance.** Every plan shows where it came from (clinic, issue date, sheet format) and whether the patient has confirmed it.
-- **Check my form.** For Heel slide and Sit to stand, on-device pose tracking names faults (hips lifting, posture, feet, knees, drift, short range, rushed reps) and counts only clean reps. Results are labelled as estimates.
+- **Check my form.** For Heel slide and Sit to stand, on-device camera tracking estimates reps and gives cues about visible movement. For Sit to stand, it can flag a short rise or a rushed return.
 
 ## Brand concept
 
@@ -108,7 +108,7 @@ Step-by-step desktop captures of the main flows. Click an image to see it full s
 ### 5. Check my form
 <img src="docs/flows/5-check-my-form.png" alt="Open Sit to stand in the Library, then see iPhone camera tracking while sitting at 00:27 and standing at 00:43" width="100%">
 
-Steps 2 and 3 are frames from an iPhone recording of Sit to stand. The app shows the tracked movement, the current cue, and progress toward the rep target.
+Steps 2 and 3 show camera tracking, a movement cue, and estimated rep progress in an iPhone test. For the exercise technique, open the **How to do it** video in the Sit to stand Library entry.
 
 ### 6. My log for the therapist
 <img src="docs/flows/6-my-log.png" alt="Today's log and notes, then choose what to send to the therapist" width="66%">
