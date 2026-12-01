@@ -20,7 +20,7 @@ Voice-first home exercise for people doing physiotherapy, built on hybrid on-dev
 
 **Try it now: [rebranch.web.app](https://rebranch.web.app)** (Google Chrome desktop for on-device Gemini Nano)
 
-## Judge quick start ? import a therapist PDF
+## Quick start
 
 1. Download the [MercyOne post-op home exercise program PDF](https://github.com/amyfolio/rebranch/raw/refs/heads/main/docs/mercyone-post-op-home-exercise-program.pdf).
 2. Open [Rebranch](https://rebranch.web.app/) while online. On your first visit, tap **Next ? Next ? Got it**.
