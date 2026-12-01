@@ -93,15 +93,21 @@ Rebranch turns the sheet the patient already has into a guided, voice-led sessio
 
 Step-by-step desktop captures of the main flows. Click an image to see it full size. These were captured with the app's test AI, a fictional sheet and example data, so step 4 of the first flow shows a "Simulated" label.
 
-The [flow video collection](https://github.com/amyfolio/rebranch/releases/tag/flow-videos) has five individual MP4s.
+Play the five recordings below or [download the MP4s](https://github.com/amyfolio/rebranch/releases/tag/flow-videos).
 
 ### 1. Bring in a therapist's sheet
-[Download the sheet import recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/03-scan-a-sheet.mp4)
+https://github.com/user-attachments/assets/c120dcab-e813-4e6c-ad1e-65ac37118cab
 
 <img src="docs/flows/1-bring-in-a-sheet.png" alt="My plan, tap +, choose photo, upload, manual or voice, Gemini drafts the plan with unclear doses left open, confirm it is the current plan, saved beside your own plans" width="100%">
 
 ### 2. Library to my plan
-[Download the Library recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/01-library.mp4) · [Download the Choose from Library recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/02-choose-from-library.mp4)
+**Browse the Library**
+
+https://github.com/user-attachments/assets/93bd9467-30e6-4b7e-b3f3-49f78742279f
+
+**Choose exercises from My plan**
+
+https://github.com/user-attachments/assets/403aea6b-56c5-4007-aa2a-64db15b9a623
 
 <img src="docs/flows/2-library-to-plan.png" alt="Tap a body area, see its exercises, open steps and Check my form, add with a starting dose, added to Morning" width="100%">
 
@@ -111,12 +117,14 @@ The [flow video collection](https://github.com/amyfolio/rebranch/releases/tag/fl
 The screens use an example Sit to stand plan and check-in.
 
 ### 4. Talk to me
-[Download the Talk to me recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/05-talk-to-me.mp4) (simulated speech input and synthesized audio)
+This walkthrough uses simulated speech input and synthesized audio.
+
+https://github.com/user-attachments/assets/1e65e9dd-dcd4-4792-a776-fa21362a66fb
 
 <img src="docs/flows/4-talk-to-me.png" alt="Ask what can you do, show me heel raise, add that to my routine asks first, added with undo" width="100%">
 
 ### 5. Check my form
-[Download the iPhone form-check recording](https://github.com/amyfolio/rebranch/releases/download/flow-videos/04-check-my-form.mp4)
+https://github.com/user-attachments/assets/1eba3349-97b4-4f4e-bb47-eb1e76dfd21f
 
 <img src="docs/flows/5-check-my-form.png" alt="Open Sit to stand in the Library, then see iPhone camera tracking while sitting at 00:27 and standing at 00:43" width="100%">
 
